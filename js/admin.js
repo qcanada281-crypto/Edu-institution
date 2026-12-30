@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const studentsTableBody = document.getElementById("studentsTableBody");
     const levelFilter = document.getElementById("levelFilter");
     const studentsSearch = document.getElementById("studentsSearch");
+    const registrationFilter = document.getElementById("registrationFilter");
 
     const gradeForm = document.getElementById("gradeAdminForm");
     const gradeFeedback = document.getElementById("gradeFeedback");
@@ -486,6 +487,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const selectedLevel = String(levelFilter ? levelFilter.value : "");
 
         return studentsCache.filter((student) => {
+            if (registrationFilter?.value && (student.registration_status || "approved") !== registrationFilter.value) {
+                return false;
+            }
             const levelOk = selectedLevel === "" || String(student.level || "") === selectedLevel;
             if (!levelOk) {
                 return false;
@@ -918,6 +922,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function handleUnauthorized() {
+        queueListeners?.abort();
+        refreshRequests = null;
         activeRole = "";
         setDashboardState(false);
         applyRoleAccess("");
@@ -963,6 +969,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Share counts only. Opening the workspace reuses the lists already loaded by the dashboard.
+    function notifyQueue(tab, count, urgent = 0) {
+        if (dashboardPanel && !dashboardPanel.hidden) {
+            dashboardPanel.dispatchEvent(new CustomEvent('admin:queue', { detail: { tab, count, urgent } }));
+        }
+    }
+
+    function updateRegistrations(rows) {
+        studentsCache = Array.isArray(rows) ? rows : [];
+        const count = studentsCache.filter(item => item.registration_status === 'pending').length;
+        notifyQueue('studentsListTab', Array.isArray(rows) ? count : null);
+    }
+
+    let refreshRequests;
+    let queueListeners;
+    document.getElementById('workRefresh')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (!activeRole || button.disabled) return;
+        button.disabled = true;
+        const refreshStudents = async () => {
+            const form = new FormData();
+            form.append('action', 'list');
+            const { payload, status } = await postForm('backend/admin_students.php', form);
+            if (status === 403) return handleUnauthorized();
+            if (!payload?.success || !Array.isArray(payload.data?.students)) return notifyQueue('studentsListTab', null);
+            if (dashboardPanel.hidden) return;
+            updateRegistrations(payload.data.students);
+            applyStudentsFiltersAndRender();
+        };
+        try {
+            await Promise.all([refreshStudents(), refreshRequests?.()]);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
     async function loadDashboardData(showSuccessMessage = false) {
         clearFeedback(studentTableFeedback);
         clearLoginFeedbacks();
@@ -973,6 +1015,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const { status, payload } = await postForm("backend/admin_students.php", formData);
 
         if (!payload.success) {
+            notifyQueue('studentsListTab', null);
             if (status === 403) {
                 handleUnauthorized();
                 return;
@@ -987,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setDashboardState(true);
 
         const data = payload.data || {};
-        studentsCache = Array.isArray(data.students) ? data.students : [];
+        updateRegistrations(data.students);
         const sessionUser = data.user || data.admin || null;
 
         setIdentity(sessionUser);
@@ -1002,6 +1045,11 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Lessons auto-load error:", errLessons);
         }
 
+        // A save can reload the dashboard. Keep a single listener per action.
+        if (dashboardPanel.hidden) return;
+        queueListeners?.abort();
+        queueListeners = new AbortController();
+        const { signal } = queueListeners;
         /* ------------------ Teacher Absences Management (Admin) ------------------ */
         const teacherAbsencesTableBody = document.getElementById('teacherAbsencesAdminTableBody');
         const refreshTeacherAbsencesBtn = document.getElementById('refreshTeacherAbsencesBtn');
@@ -1025,6 +1073,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const { status, payload } = await postForm('backend/admin_teacher_absences.php', formData);
             if (!payload.success) {
+                notifyQueue('teacherAbsencesTab', null);
                 teacherAbsencesTableBody.innerHTML = `<tr><td colspan="6" class="muted">خطأ: ${escapeHtml(payload.message || 'تعذر جلب البيانات')}</td></tr>`;
                 return;
             }
@@ -1034,6 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
             canReviewTeacherAbsences = !!data.can_review;
 
             const urgentCount = Number(data.urgent_count || 0);
+            notifyQueue('teacherAbsencesTab', data.pending_count ?? data.absences?.filter(item => item.status === 'pending').length ?? null, urgentCount);
             if (urgentBadge) {
                 if (urgentCount > 0) {
                     urgentBadge.textContent = `🚨 ${urgentCount} عاجل`;
@@ -1188,20 +1238,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (absenceId && decision) {
                     void processReviewTeacherAbsence(absenceId, decision);
                 }
-            });
+            }, { signal });
         }
 
         if (refreshTeacherAbsencesBtn) {
-            refreshTeacherAbsencesBtn.addEventListener('click', () => void loadTeacherAbsencesAdmin());
+            refreshTeacherAbsencesBtn.addEventListener('click', () => void loadTeacherAbsencesAdmin(), { signal });
         }
         if (teacherAbsenceTabBtn) {
-            teacherAbsenceTabBtn.addEventListener('click', () => void loadTeacherAbsencesAdmin());
+            teacherAbsenceTabBtn.addEventListener('click', () => void loadTeacherAbsencesAdmin(), { signal });
         }
         if (filterStatusAbsence) {
-            filterStatusAbsence.addEventListener('change', renderTeacherAbsencesAdminTable);
+            filterStatusAbsence.addEventListener('change', renderTeacherAbsencesAdminTable, { signal });
         }
         if (filterUrgentAbsence) {
-            filterUrgentAbsence.addEventListener('change', renderTeacherAbsencesAdminTable);
+            filterUrgentAbsence.addEventListener('change', renderTeacherAbsencesAdminTable, { signal });
         }
 
         try {
@@ -1234,6 +1284,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const { status, payload } = await postForm('backend/admin_records.php', formData);
                 if (!payload.success) {
+                    notifyQueue('transcriptRequestsTab', null);
                     transcriptRequestsTableBody.innerHTML = `<tr><td colspan="6" class="muted">خطأ: ${escapeHtml(payload.message || 'تعذر جلب البيانات')}</td></tr>`;
                     return;
                 }
@@ -1243,6 +1294,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 canManageTranscriptRequests = data.can_manage !== false;
 
                 const pendingCount = Number(data.pending_count || 0);
+                notifyQueue('transcriptRequestsTab', data.pending_count ?? data.requests?.filter(item => item.status === 'pending').length ?? null);
                 if (pendingTranscriptBadge) {
                     if (pendingCount > 0) {
                         pendingTranscriptBadge.textContent = `${pendingCount}`;
@@ -1254,6 +1306,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 renderTranscriptRequestsAdminTable();
             } catch (err) {
+                notifyQueue('transcriptRequestsTab', null);
                 console.error("Transcript requests load error:", err);
                 transcriptRequestsTableBody.innerHTML = '<tr><td colspan="6" class="muted">تعذر الاتصال بالخادم.</td></tr>';
             }
@@ -1451,22 +1504,24 @@ document.addEventListener("DOMContentLoaded", () => {
                     void processDeleteTranscript(id);
                     return;
                 }
-            });
+            }, { signal });
         }
 
         if (refreshTranscriptRequestsBtn) {
-            refreshTranscriptRequestsBtn.addEventListener('click', () => void loadTranscriptRequestsAdmin());
+            refreshTranscriptRequestsBtn.addEventListener('click', () => void loadTranscriptRequestsAdmin(), { signal });
         }
         if (transcriptRequestsTabBtn) {
-            transcriptRequestsTabBtn.addEventListener('click', () => void loadTranscriptRequestsAdmin());
+            transcriptRequestsTabBtn.addEventListener('click', () => void loadTranscriptRequestsAdmin(), { signal });
         }
         if (filterStatusTranscript) {
-            filterStatusTranscript.addEventListener('change', renderTranscriptRequestsAdminTable);
+            filterStatusTranscript.addEventListener('change', renderTranscriptRequestsAdminTable, { signal });
         }
         if (searchCodeTranscript) {
-            searchCodeTranscript.addEventListener('input', renderTranscriptRequestsAdminTable);
+            searchCodeTranscript.addEventListener('input', renderTranscriptRequestsAdminTable, { signal });
         }
 
+        if (signal.aborted) return;
+        refreshRequests = () => Promise.all([loadTranscriptRequestsAdmin(), loadTeacherAbsencesAdmin()]);
         try {
             await loadTranscriptRequestsAdmin();
         } catch (errTr) {
@@ -1597,14 +1652,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (teachersPendingList) {
-            teachersPendingList.addEventListener('click', onTeachersPanelClick);
+            teachersPendingList.addEventListener('click', onTeachersPanelClick, { signal });
         }
 
         if (refreshTeachersBtn) {
-            refreshTeachersBtn.addEventListener('click', () => void loadTeachersList());
+            refreshTeachersBtn.addEventListener('click', () => void loadTeachersList(), { signal });
         }
         if (teachersTabBtn) {
-            teachersTabBtn.addEventListener('click', () => void loadTeachersList());
+            teachersTabBtn.addEventListener('click', () => void loadTeachersList(), { signal });
         }
 
         if (activeRole === "director") {
@@ -2338,6 +2393,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (levelFilter) {
         levelFilter.addEventListener("change", applyStudentsFiltersAndRender);
     }
+    registrationFilter?.addEventListener("change", applyStudentsFiltersAndRender);
 
     if (studentsSearch) {
         studentsSearch.addEventListener("input", applyStudentsFiltersAndRender);

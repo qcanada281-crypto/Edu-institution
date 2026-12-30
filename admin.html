@@ -74,6 +74,8 @@
         }
     </style>
     <link rel="stylesheet" href="css/admin-page.css?v=20260328">
+    <link rel="stylesheet" href="css/admin-workspace.css?v=2">
+    <link rel="stylesheet" href="css/admin-login.css?v=1">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
@@ -86,22 +88,16 @@
     <nav class="navbar">
         <div class="container nav-inner">
             <a href="index.html" class="brand">
-                <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
-                <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
+                <img src="images/kawkab_alouloum.jpeg" alt="" width="46" height="46">
+                <span>مؤسسة كوكب العلوم<small lang="fr" dir="ltr">Kawkab Al Ouloum</small></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="admin.html" class="active">لوحة الإدارة</a>
-            </div>
+            <a class="login-home" href="index.html">الرئيسية <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
         </div>
     </nav>
 
     <main>
         <section class="section-panel">
-                            <section id="adminLoginPanel" class="admin-login-card">
+                    <section id="adminLoginPanel" class="admin-login-card" aria-labelledby="loginTitle">
                         <div id="vercelNotice" style="display: none; margin-bottom: 1.25rem; padding: 0.9rem 1.2rem; background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(30, 58, 95, 0.08)); border: 1px solid rgba(14, 165, 233, 0.35); border-radius: 0.85rem; font-size: 0.92rem; color: #0c4a6e; text-align: center; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08);">
                             <p style="margin: 0; font-weight: 700;">
                                 <i class="fa-solid fa-cloud" style="color: #0284c7; margin-left: 0.4rem;"></i>
@@ -112,27 +108,42 @@
                             </p>
                         </div>
 
-                        <h3>تسجيل دخول الإدارة</h3>
-                        <p class="helper">اختر نوع الحساب وأدخل البريد الإلكتروني والكود.</p>
+                        <header class="login-intro">
+                            <div class="login-emblem" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div>
+                            <h1 id="loginTitle">تسجيل دخول الإدارة</h1>
+                            <p>اختر نوع حسابك وأدخل بيانات الدخول</p>
+                        </header>
 
                         <form id="adminLoginForm" class="role-login-form" action="backend/admin_auth.php" method="post">
                             <div class="form-grid compact">
-                                <div class="field">
-                                    <label for="admin_role">نوع الحساب *</label>
+                                <div class="field login-role">
+                                    <label id="roleLabel" for="admin_role">نوع الحساب</label>
                                     <select id="admin_role" name="role" required>
                                         <option value="director">المدير (Director)</option>
                                         <option value="secretary">السكرتارية (Secretary)</option>
                                     </select>
+                                    <div id="loginRoles" role="radiogroup" aria-label="نوع الحساب" hidden>
+                                        <button type="button" role="radio" aria-checked="true" data-login-role="director">
+                                            <i class="fa-solid fa-user-tie" aria-hidden="true"></i> المدير
+                                        </button>
+                                        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-login-role="secretary">
+                                            <i class="fa-solid fa-id-badge" aria-hidden="true"></i> السكرتارية
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="field">
-                                    <label for="admin_email">البريد الإلكتروني *</label>
-                                    <input id="admin_email" name="email" type="email"
-                                        placeholder="admin@kawkab-ouloum.ma" required>
+                                    <label for="admin_email">البريد الإلكتروني</label>
+                                    <div class="login-input">
+                                        <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                                        <input id="admin_email" name="email" type="email" dir="ltr" autocomplete="username"
+                                            placeholder="admin@kawkab-ouloum.ma" required>
+                                    </div>
                                 </div>
                                 <div class="field">
-                                    <label for="admin_code">الكود الإداري *</label>
-                                    <div class="input-with-toggle">
-                                        <input id="admin_code" name="code" type="password" placeholder="Admin@2026"
+                                    <label for="admin_code">الكود الإداري</label>
+                                    <div class="login-input input-with-toggle">
+                                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                        <input id="admin_code" name="code" type="password" dir="ltr" placeholder="••••••••"
                                             autocomplete="current-password" required>
                                         <button class="password-toggle" type="button" data-toggle-target="admin_code"
                                             aria-controls="admin_code" aria-label="إظهار الكود الإداري"
@@ -143,12 +154,14 @@
                                 </div>
                             </div>
                             <button class="btn btn-primary" type="submit">
-                                <i class="fa-solid fa-right-to-bracket"></i>
-                                دخول
+                                تسجيل الدخول
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             </button>
                         </form>
 
                         <div id="adminLoginFeedback" class="feedback" aria-live="polite"></div>
+                        <details class="login-demo">
+                            <summary>حسابات المعاينة المحلية</summary>
                         <div
                             style="margin-top: 2rem; padding: 1.2rem; background: rgba(21, 91, 155, 0.05); border-radius: 0.8rem;">
                             <p style="margin: 0 0 0.5rem 0; font-size: 0.95rem; color: #334e68; text-align: center;">
@@ -172,10 +185,25 @@
                                 </button>
                             </div>
                         </div>
+                        </details>
                     </section>
 
                     <section id="adminDashboard" class="admin-dashboard" hidden>
+                        <aside class="work-sidebar" id="workSidebar" aria-label="أقسام الإدارة">
+                            <a href="index.html" class="work-brand" aria-label="مؤسسة كوكب العلوم، الصفحة الرئيسية">
+                                <img src="images/kawkab_alouloum.jpeg" alt="" width="42" height="42">
+                                <span>كوكب العلوم<small>فضاء الإدارة</small></span>
+                            </a>
+                            <button type="button" class="work-icon work-close" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
+                        </aside>
+                        <button type="button" class="work-backdrop" tabindex="-1" aria-label="إغلاق القائمة" hidden></button>
+                        <div class="work-main">
                         <header class="dashboard-head slim-header">
+                            <button type="button" class="work-icon work-menu" aria-controls="workSidebar" aria-expanded="false" aria-label="فتح قائمة الأقسام"><i class="fa-solid fa-bars"></i></button>
+                            <div class="work-heading">
+                                <h1 id="workTitle" tabindex="-1"></h1>
+                                <p id="workHint"></p>
+                            </div>
                             <div class="dashboard-head-actions">
                                 <div id="adminIdentity" class="identity-box">
                                     <p class="muted">ADMIN LOGIN</p>
@@ -190,6 +218,25 @@
                             </div>
                         </header>
 
+                        <section class="work-inbox" aria-labelledby="inboxTitle">
+                            <header>
+                                <h2 id="inboxTitle"><i class="fa-regular fa-bell"></i> مركز الإشعارات</h2>
+                                <span id="workSummary" role="status">جارٍ التحميل…</span>
+                                <button type="button" id="workRefresh" aria-label="تحديث الإشعارات"><i class="fa-solid fa-rotate"></i> تحديث</button>
+                                <button type="button" class="work-icon" id="workToggle" aria-label="طي الإشعارات" aria-expanded="true" aria-controls="workQueue"><i class="fa-solid fa-chevron-up"></i></button>
+                            </header>
+                            <div id="workQueue">
+                                <button type="button" data-queue="studentsListTab">
+                                    <i class="fa-solid fa-user-plus"></i><span>طلبات التسجيل<small>جارٍ التحميل…</small></span><b>–</b>
+                                </button>
+                                <button type="button" data-queue="transcriptRequestsTab">
+                                    <i class="fa-solid fa-file-lines"></i><span>طلبات بيان النقط<small>جارٍ التحميل…</small></span><b>–</b>
+                                </button>
+                                <button type="button" data-queue="teacherAbsencesTab">
+                                    <i class="fa-solid fa-calendar-xmark"></i><span>غيابات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
+                                </button>
+                            </div>
+                        </section>
                         <nav class="admin-tabs" aria-label="الخدمات">
                             <button type="button" class="tab-btn is-active" data-tab-target="studentsTab">
                                 <i class="fa-solid fa-user-plus"></i>
@@ -266,7 +313,7 @@
                         <section id="studentsTab" class="tab-panel is-active" hidden>
                             <div class="tab-grid">
                                 <article class="admin-block">
-                                    <h3><i class="fa-solid fa-user-pen"></i> 3) إضافة / تعديل طالب</h3>
+                                    <h3><i class="fa-solid fa-user-pen"></i> بيانات التلميذ</h3>
                                     <form id="studentAdminForm" action="backend/admin_students.php" method="post">
                                         <input type="hidden" name="student_id" value="0">
                                         <input type="hidden" name="is_request" value="no">
@@ -356,7 +403,7 @@
                         <section id="studentsListTab" class="tab-panel" hidden>
                             <div class="tab-grid">
                                 <article class="admin-block">
-                                    <h3><i class="fa-solid fa-table-list"></i> لائحة التلاميذ</h3>
+                                    <h3><i class="fa-solid fa-table-list"></i> سجل التلاميذ وطلبات التسجيل</h3>
                                     <div class="table-tools">
                                         <div class="field">
                                             <label for="studentsSearch">بحث بالاسم/الكود</label>
@@ -370,6 +417,15 @@
                                                 <option value="Collège">Collège</option>
                                                 <option value="Lycée">Lycée</option>
                                                 <option value="Baccalauréat">Baccalauréat</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="registrationFilter">حالة التسجيل</label>
+                                            <select id="registrationFilter">
+                                                <option value="">جميع الحالات</option>
+                                                <option value="pending">طلبات في الانتظار</option>
+                                                <option value="approved">مقبول</option>
+                                                <option value="rejected">مرفوض</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1151,7 +1207,7 @@
                                     </div>
                                 </div>
                                 <p class="helper">
-                                    <strong>نظام حماية خصوصية بيانات التلاميذ:</strong> لمنع أي شخص من الاطلاع على نقط التلاميذ وابتزازهم، يخضع استخراج بيان النقط لموافقة الإدارة. يمكنك هنا منح ترخيص مؤقت (24 أو 48 ساعة) أو رفض الطلب مع توجيه أو تعليل.
+                                    لحماية خصوصية التلميذ، تحقّق من الطلب قبل منح ترخيص لمدة 24 أو 48 ساعة، أو ارفضه مع توضيح السبب.
                                 </p>
 
                                 <div class="table-tools" style="grid-template-columns: 1fr 1fr; margin-bottom: 1.2rem;">
@@ -1171,7 +1227,7 @@
                                 </div>
 
                                 <div class="table-wrap">
-                                    <table class="admin-table">
+                                    <table class="admin-table result-table">
                                         <thead>
                                             <tr>
                                                 <th>التلميذ ورمز مسار</th>
@@ -1388,6 +1444,7 @@
                             </div>
                         </section>
                         <!-- ========== END REPORTS TAB ========= -->
+                        </div>
                     </section>
                 </div>
             </div>
@@ -1404,7 +1461,7 @@
     <script src="js/script.js"></script>
     <script src="js/site-demo.js?v=20261114_secure"></script>
     <script src="js/admin-demo.js?v=20261114_secure"></script>
-    <script src="js/admin.js?v=20261114_secure"></script>
+    <script src="js/admin.js?v=20261230_workspace"></script>
     <script>
         // جلب الرسائل من backend وعرضها
         async function loadMessagesList() {
@@ -1709,6 +1766,8 @@
     <script src="js/admin-gallery.js"></script>
     <script src="js/admin-courses.js"></script>
     <script src="js/admin-notifications.js"></script>
+    <script src="js/admin-workspace.js?v=2"></script>
+    <script src="js/admin-login.js?v=1"></script>
 </body>
 
 </html>

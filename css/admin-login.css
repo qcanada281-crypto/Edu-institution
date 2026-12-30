@@ -1,0 +1,235 @@
+/* These layout changes end as soon as the authenticated workspace takes over. */
+.admin-page:not(.workspace-active) {
+    --login-ink: #122846;
+    --login-blue: #204fce;
+    --login-muted: #536580;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    background: radial-gradient(ellipse at center, #fcfdff, #edf3fc 82%);
+    color: var(--login-ink);
+    font-family: Cairo, Almarai, Tahoma, sans-serif;
+}
+.admin-page:not(.workspace-active) > .navbar {
+    position: static;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0;
+}
+.admin-page:not(.workspace-active) .nav-inner {
+    width: 100%;
+    max-width: 1600px;
+    min-height: 0;
+    padding: 21px clamp(20px,5vw,84px);
+}
+.admin-page:not(.workspace-active) .brand {
+    gap: 11px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.45;
+    color: var(--login-ink);
+}
+.admin-page:not(.workspace-active) .brand img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #dae4f3;
+    padding: 3px;
+    border-radius: 12px;
+}
+.admin-page .brand small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.55;
+    letter-spacing: .055em;
+    text-align: right;
+    font-weight: 600;
+    color: var(--login-muted);
+}
+.login-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    color: #284b83;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+.login-home:hover { color: var(--login-blue); }
+.admin-page:not(.workspace-active) main {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 0;
+    overflow: clip;
+}
+/* Fine, nested courtyard arches frame the form without competing with the inputs. */
+.admin-page:not(.workspace-active) main::before,
+.admin-page:not(.workspace-active) main::after {
+    --arch-line: #b7cdee66;
+    position: absolute;
+    content: "";
+    inset: auto;
+    width: min(46vw, 740px);
+    height: 95%;
+    top: 12%;
+    background: linear-gradient(#dce9fb61, transparent 90%);
+    border-radius: 50% 50% 0 0 / min(23vw,370px) min(23vw,370px) 0 0;
+    border: 1px solid var(--arch-line);
+    box-shadow: 0 0 0 17px #f6faff, 0 0 0 18px var(--arch-line),
+                0 0 0 70px #eff5fe, 0 0 0 71px var(--arch-line),
+                0 0 0 88px #eff5fe, 0 0 0 89px var(--arch-line);
+    mask-image: linear-gradient(transparent, #000 27%, #000 62%, transparent);
+}
+.admin-page:not(.workspace-active) main::before { right: max(-20vw,-320px); }
+.admin-page:not(.workspace-active) main::after { left: max(-20vw,-320px); }
+.admin-page:not(.workspace-active) .section-panel {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 16px;
+}
+#adminLoginPanel {
+    width: min(100%, 466px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 32px 38px 36px;
+    background: #fff;
+    border: 1px solid #dbe5f3;
+    border-radius: 22px;
+    box-shadow: 0 20px 52px -20px #193d7e36, 0 3px 10px #254a8608;
+    transform: none;
+    line-height: 1.5;
+}
+.login-intro { text-align: center; margin-bottom: 23px; }
+.login-emblem {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 13px;
+    border-radius: 30px 30px 12px 12px;
+    background: #e8efff;
+    color: var(--login-blue);
+    font-size: 26px;
+}
+#loginTitle { font-size: 26px; margin: 0; color: var(--login-ink); font-weight: 800; line-height: 1.5; }
+.login-intro p { font-size: 14px; color: var(--login-muted); margin: 5px 0 0; }
+#adminLoginForm .form-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
+#adminLoginForm .field { gap: 7px; margin: 0; min-width: 0; }
+#adminLoginForm .field label { font-size: 14px; font-weight: 700; color: var(--login-ink); margin: 0; }
+#loginRoles {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding: 4px;
+    background: #eff3fa;
+    border: 1px solid #e0e7f3;
+    border-radius: 12px;
+    gap: 5px;
+}
+#loginRoles button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 43px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: 700 15px/1.4 Cairo, Tahoma, sans-serif;
+    color: #50627f;
+    background: none;
+    cursor: pointer;
+}
+#loginRoles button:hover { color: var(--login-blue); }
+#loginRoles button[aria-checked=true] {
+    color: #1746bf;
+    background: white;
+    border-color: #b6cbfa;
+    box-shadow: 0 2px 5px #163e8b14;
+}
+.login-input { position: relative; }
+.login-input > i, #adminLoginForm .password-toggle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #607493;
+}
+.login-input > i { right: 16px; pointer-events: none; font-size: 16px; }
+#adminLoginForm .password-toggle {
+    left: 4px;
+    right: auto;
+    height: 40px;
+    width: 40px;
+    font-size: 16px;
+}
+#adminLoginForm .field input {
+    font: 500 15px/1.5 Cairo, Tahoma, sans-serif;
+    background: #fff;
+    border: 1px solid #cbd6e7;
+    border-radius: 10px;
+    color: var(--login-ink);
+    padding: 9px 45px 9px 15px;
+    text-align: right;
+    height: 50px;
+    box-shadow: none;
+    width: 100%;
+}
+#adminLoginForm #admin_code { padding-left: 48px; }
+#adminLoginForm input::placeholder { color: #647590; opacity: 1; }
+#adminLoginForm input:focus { border-color: var(--login-blue); box-shadow: 0 0 0 3px #deeaff; }
+#adminLoginForm .login-input:focus-within > i { color: var(--login-blue); }
+#adminLoginPanel button:focus-visible, .login-home:focus-visible, .login-demo summary:focus-visible {
+    outline: 3px solid #669afa;
+    outline-offset: 3px;
+}
+#adminLoginForm button[type=submit] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    font: 700 16px/1.4 Cairo, Tahoma, sans-serif;
+    width: 100%;
+    margin: 24px 0 0;
+    border-radius: 10px;
+    min-height: 50px;
+    background: var(--login-blue);
+    box-shadow: 0 4px 10px #204fce26;
+    color: #fff;
+    transform: none;
+}
+#adminLoginForm button[type=submit]:hover { background: #163fae; }
+#adminLoginForm button[type=submit]:disabled { opacity: .7; cursor: wait; }
+#adminLoginFeedback { font-size: 14px; padding: 10px 12px; border-radius: 9px; }
+#adminLoginFeedback:empty { display: none; }
+.login-demo { margin-top: 16px; text-align: center; color: var(--login-muted); font-size: 13px; overflow-wrap: anywhere; }
+.login-demo summary { cursor: pointer; }
+.admin-page:not(.workspace-active) .footer { background: none; margin: 0; padding: 20px 12px 24px; }
+.admin-page:not(.workspace-active) .footer-inner { justify-content: center; min-height: 0; text-align: center; }
+.admin-page:not(.workspace-active) .footer p { color: var(--login-muted); font-size: 12px; }
+.admin-page:not(.workspace-active) .footer a { display: none; }
+@media (max-width: 560px), (max-height: 770px) {
+    .admin-page:not(.workspace-active) .nav-inner { padding: 14px 18px; }
+    .admin-page:not(.workspace-active) .brand { font-size: 15px; gap: 8px; }
+    .admin-page:not(.workspace-active) .brand img { width: 40px; height: 40px; }
+    .admin-page:not(.workspace-active) .section-panel { padding: 10px 14px; }
+    #adminLoginPanel { padding: 23px clamp(16px, 5vw, 32px) 26px; border-radius: 17px; }
+    #loginTitle { font-size: 23px; }
+    .login-emblem { width: 49px; height: 49px; font-size: 21px; margin-bottom: 9px; }
+    .login-intro { margin-bottom: 18px; }
+    #adminLoginForm .form-grid { gap: 14px; }
+    #adminLoginForm button[type=submit] { margin-top: 19px; }
+    #adminLoginForm .field input { font-size: 16px; }
+    .admin-page:not(.workspace-active) .footer { padding: 14px 10px; }
+}
+@media (max-width: 360px) {
+    .admin-page:not(.workspace-active) .brand { font-size: 13px; }
+    #loginRoles button { font-size: 13px; gap: 6px; }
+    #adminLoginForm input::placeholder { font-size: 12px; }
+}

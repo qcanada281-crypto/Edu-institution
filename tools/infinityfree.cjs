@@ -1,0 +1,63 @@
+// Run with Node from the project root. Only htdocs/ is public.
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const {execFileSync: run} = require('node:child_process');
+const {randomBytes} = require('node:crypto');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'Kawkab-'));
+const web = path.join(root, 'htdocs');
+const php = 'D:/xammpp/php/php.exe';
+const write = (file, data) => fs.writeFileSync(path.join(web, file), data);
+const read = file => fs.readFileSync(file, 'utf8');
+for (const dir of ['backend','js','uploads']) fs.mkdirSync(path.join(web,dir),{recursive:true});
+for (const dir of ['css','images']) fs.cpSync(dir,path.join(web,dir),{recursive:true});
+fs.copyFileSync('uploads/.htaccess',path.join(web,'uploads/.htaccess'));
+write('.htaccess', 'RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://kawkab-alouloum.site.je%{REQUEST_URI} [R=302,L]\n');
+write('backend/.htaccess','<FilesMatch "^(config|database)\\.php$">\nOrder allow,deny\nDeny from all\n</FilesMatch>\n');
+write('backend/database.php', "<?php\n// Replace only the placeholder inside the quotes on the hosting account.\nreturn 'MYSQL_PASSWORD_HERE';\n");
+const endpoints = new Set(['config']);
+for (const file of [...fs.readdirSync('.').filter(f=>f.endsWith('.html')),
+    ...fs.readdirSync('js').filter(f=>f.endsWith('.js')&&!f.endsWith('-demo.js')).map(f=>'js/'+f)]) {
+    const s = require('./production-client.cjs')(file, read(file));
+    for(const m of s.matchAll(/backend\/([a-z_]+)\.php/g)) endpoints.add(m[1]);
+    write(file,s);
+}
+for(const name of endpoints){
+    const file='backend/'+name+'.php';
+    let s=read(file);
+    if(name==='config') s=s.replace(/const DB_HOST[\s\S]*?const DB_CHARSET/,[
+        "ini_set('display_errors','0');",
+        "const DB_HOST = 'sql212.infinityfree.com:3306';",
+        "const DB_NAME = 'if0_43810714_school';",
+        "const DB_USER = 'if0_43810714';",
+        "define('DB_PASS', require __DIR__ . '/database.php');",
+        'const DB_CHARSET'].join('\n'))
+        .replace(/getenv\('DB_\w+'\) \?: /g,'')
+        .replace(/\/\/ Add fallback ports[\s\S]*?\$lastException = null;/,'$lastException = null;')
+        .replace(/^\s*'code' => '(Admin|Secretary)@2026',/gm,'')
+        .replace('الرجاء التحقق من إعدادات XAMPP.', 'يرجى التواصل مع الإدارة.');
+    if(name==='admin_auth') s=s.replace(/\/\/ Keep known credentials[\s\S]*?\$admin = db_query/,'$admin = db_query')
+        .replace(/^\s*\$role(Code|Name) = .+$/gm,'');
+    if(name==='db_health') s=s.replace(/ensure_messages_table\(\);[\s\S]*?\];/,
+        "$databaseName = DB_NAME;\n$requiredTables = ['admins','students','registration_requests','grades','attendance','teachers','messages'];");
+    if(/defaultRoleHash|(?:Admin|Secretary)@2026|127\.0\.0\.1:3306/.test(s)) throw Error(file);
+    write(file,s);
+}
+const tables='admins announcements attendance grades lessons messages registration_requests school_courses students teachers teacher_absences teacher_homework teacher_requests teacher_timetable'.split(' ');
+let sql=run('D:/xammpp/mysql/bin/mysqldump.exe',['-h','127.0.0.1','-u','root','--no-data','--skip-triggers','--skip-add-drop-table','--skip-lock-tables','--skip-comments','portfolio_db',...tables],{encoding:'utf8'})
+    .replace(/ AUTO_INCREMENT=\d+/g,'');
+if(/INSERT INTO|DROP TABLE|CREATE DATABASE|^USE /im.test(sql) || sql.split('CREATE TABLE ').length!==tables.length+1) throw Error('Unexpected schema');
+let accounts='';
+for(const [role,user] of [['Director','admin'],['Secretary','secretary']]){
+    const email=user+'@kawkab-ouloum.ma', code=randomBytes(16).toString('hex');
+    const hash=run(php,['-r','echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);'],{input:code,encoding:'utf8'});
+    sql+="\nINSERT INTO admins (full_name,email,code,status) VALUES ('"+role+"','"+email+"','"+hash+"','active');\n";
+    accounts+=role+' '+email+' '+code+'\n';
+}
+fs.writeFileSync(path.join(root,'school.sql'),sql);
+fs.writeFileSync(path.join(root,'PRIVATE-logins.txt'),accounts);
+for(const file of fs.readdirSync(web,{recursive:true})){
+    const full=path.join(web,file);
+    if(file.endsWith('.php')) run(php,['-l',full]);
+    if(file.endsWith('.js')) run(process.execPath,['--check',full]);
+}
+console.log(root);
+console.log([...endpoints].sort().join(' '));
