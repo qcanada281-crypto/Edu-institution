@@ -3,12 +3,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 ensure_post_request();
-$role = require_admin_access();
+$role = require_admin_access(['director', 'secretary']);
 $profile = get_admin_login_profile($role);
 $id = (int) ($_SESSION['user_id'] ?? 0);
 if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest'
-    || !$profile || !$id || ($_SESSION['user_email'] ?? '') !== $profile['email']) {
+    || !$profile || $id <= 0 || ($_SESSION['user_role'] ?? '') !== $role
+    || ($_POST['expected_role'] ?? $role) !== $role
+    || strtolower((string) ($_SESSION['user_email'] ?? '')) !== $profile['email']) {
     json_response(false, 'يرجى تسجيل الدخول من جديد.', [], 403);
+}
+if (($_POST['action'] ?? '') === 'check_session') {
+    json_response(true, 'الجلسة صالحة.');
 }
 
 $current = $_POST['current_password'] ?? null;

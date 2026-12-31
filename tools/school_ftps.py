@@ -20,7 +20,11 @@ class SchoolFTPS(ftplib.FTP_TLS):
 
 
 def transfer(action, name, local, stage, password):
-    if name != "backend/admin_password.php" and not re.fullmatch(
+    if name not in {
+        "backend/admin_records.php", "backend/admin_password.php", "backend/notice_store.php", "backend/notice_push.php",
+        "backend/admin_notices.php", "backend/portal_notices.php",
+        "backend/portal_auth.php", "backend/portal_announcements.php",
+    } and not re.fullmatch(
         r"backend/preview-[a-f0-9]{32}\.php|(?:css/|js/|images/)?[\w ().-]+\.(?:html|css|js|webp|jpe?g|png)", name
     ):
         raise ValueError("Nom invalide")

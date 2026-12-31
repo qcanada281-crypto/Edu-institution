@@ -1,0 +1,315 @@
+/* Shared school sign-in shell. Keep the teacher dashboard navigation separate. */
+.access-stage,
+.teacher-page:not(.faculty-active) .section-panel {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: #f2f5fa;
+    color: #122c49;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    font: 500 16px/1.5 "DM Sans", "Segoe UI", "Cairo", sans-serif;
+}
+.teacher-page:not(.faculty-active) .section-panel { font-family: "Cairo", "Tajawal", Tahoma, sans-serif; }
+.access-stage::before, .teacher-page:not(.faculty-active) :is(.navbar,.footer), .faculty-active .access-back { display: none; }
+.teacher-page:not(.faculty-active) .admin-layout { width: 100%; margin: 0; padding: 0; }
+.teacher-page:not(.faculty-active) .admin-layout > .panel {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    background: transparent;
+    backdrop-filter: none;
+}
+.access-stage .access-card,
+.teacher-page .admin-login-card.access-card {
+    --access-inset: clamp(18px, 5vw, 34px);
+    --access-ink: #122c49;
+    --access-action: #204fc8;
+    width: min(100%, 476px);
+    padding: 0;
+    margin: 0 auto;
+    background: #fff;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 18px 50px #15315312, 0 2px 6px #132d4f0b;
+    transform: none;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.teacher-page #teacherRegisterPanel { width: min(100%, 670px); }
+.access-head {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #122c49;
+    border-radius: 20px 20px 0 0;
+    padding: 24px var(--access-inset) 26px;
+}
+.access-head::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .47;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='71' height='71' viewBox='0 0 94 94' stroke='%23f0d397' fill='none'%3E%3Cpath d='M47 0 61 14H80V33L94 47 80 61V80H61L47 94 33 80H14V61L0 47 14 33V14H33ZM47 14 80 47 47 80 14 47ZM24 24H70V70H24Z'/%3E%3Cpath d='M47 28 52 42 66 47 52 52 47 66 42 52 28 47 42 42Z'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(to right, black, transparent 57%);
+}
+.student-sky::after {
+    opacity: 1;
+    mask-image: linear-gradient(to left, black 8%,transparent 60%);
+    background: right top / auto 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='146' viewBox='0 0 250 146' fill='none'%3E%3Cg transform='translate(183 54) rotate(-28)' stroke='%23ebc789' stroke-opacity='.55' stroke-width='.9'%3E%3Cellipse rx='90' ry='31'/%3E%3Cellipse rx='158' ry='54'/%3E%3Ccircle r='51' opacity='.8' stroke-dasharray='1 4'/%3E%3Ccircle cx='-89' cy='-5' r='5' fill='%23e7c68e'/%3E%3C/g%3E%3Cpath fill='%23ffe0a0' d='M185 27a26 26 0 1 0 22 38A26 26 0 0 1 185 27ZM194 38l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM124 22l1 5 5 1-5 1-1 5-1-5-5-1 5-1ZM223 92l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z'/%3E%3Cg fill='white'%3E%3Ccircle cx='227' cy='18' r='1.5'/%3E%3Ccircle cx='93' cy='46' r='1.5'/%3E%3Ccircle cx='157' cy='11' r='1'/%3E%3Ccircle cx='142' cy='71' r='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+.access-head::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 43%, #122c49d6 70%);
+}
+.access-head::after { z-index: -2; }
+.access-card .access-home, .access-back, .access-card .login-links a, .access-card .register-link button,
+.access-card .access-roles button, .access-card button[type=submit] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+    min-height: 44px;
+}
+.access-card .access-home {
+    color: #ffe3ad;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .025em;
+    line-height: 1.2;
+}
+.access-home img { display: block; border-radius: 10px; padding: 3px; background: #fff; object-fit: contain; }
+.access-card .access-head h1 {
+    font: 600 clamp(24px, 5.7vw, 33px)/1.2 "Source Serif 4", Georgia, serif;
+    color: #fff;
+    margin: 18px 0 0;
+    letter-spacing: -.035em;
+}
+.teacher-page .access-head h1 { font: 700 clamp(24px, 5.7vw, 31px)/1.25 "Tajawal","Cairo",Tahoma,sans-serif; letter-spacing: normal; }
+.access-back {
+    width: fit-content;
+    display: flex;
+    margin: 12px auto 0;
+    color: #425873;
+    font-size: 15px;
+    font-weight: 600;
+}
+.access-icon {
+    width: 21px;
+    height: 21px;
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.access-card .access-note, .access-card .reset-message, .access-card .feedback:not(:empty) {
+    margin: 18px var(--access-inset) 0;
+    line-height: 1.6;
+    font-size: 15px;
+}
+.access-card .access-note { color: #455975; }
+.access-card .login-form, .teacher-page .access-card .role-login-form {
+    display: grid;
+    gap: 17px;
+    grid-template-columns: minmax(0,1fr);
+    padding: 24px var(--access-inset) 0;
+    background: none;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+}
+.access-note + .login-form, .teacher-page .access-note + .role-login-form { padding-top: 16px; }
+.access-stage [hidden], .access-card :is(.login-feedback,.feedback):empty, .access-card .login-form i { display: none; }
+.access-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    padding: 4px;
+    background: #eef2f8;
+    border-radius: 13px;
+}
+.access-roles #portalReader {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    font-size: 16px;
+}
+.access-roles button[data-reader] {
+    color: #475973;
+    border-radius: 10px;
+    background: transparent;
+    font-weight: 700;
+}
+.access-roles button[aria-pressed=true] {
+    color: #1946b4;
+    background: #fff;
+    box-shadow: 0 2px 6px #182d5410, inset 0 0 0 1px #cddaf9;
+}
+.teacher-page .access-card .form-grid { gap: 16px; }
+.access-card :is(.field,.form-group) { margin: 0; min-width: 0; gap: 0; }
+.access-card :is(.field,.form-group) label {
+    display: block;
+    margin: 0 0 7px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #243b59;
+    font-weight: 600;
+}
+.access-card :is(.form-group,.field) :is(input,select),
+.teacher-page .access-card .role-login-form .field :is(input,select) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #bfcbdd;
+    background: white;
+    color: var(--access-ink);
+    border-radius: 10px;
+    box-shadow: none;
+    font: inherit;
+    font-size: 16px;
+    padding: 10px 13px;
+    min-height: 48px;
+    line-height: 1.5;
+    margin: 0;
+    transition: border-color .15s, box-shadow .15s;
+    scroll-margin-block: 80px;
+}
+.access-card :is(.form-group,.field) input::placeholder { color: #657794; opacity: 1; }
+.access-card :is(.form-group,.field) :is(input,select):focus,
+.teacher-page .access-card .role-login-form .field :is(input,select):focus {
+    border-color: #2c60d6;
+    box-shadow: 0 0 0 3px #e2ebff;
+    outline: none;
+}
+.access-card :is(button,a):focus-visible, .access-back:focus-visible {
+    outline: 3px solid #739bff;
+    outline-offset: 3px;
+}
+.access-card :is(.password-input-wrapper,.input-with-toggle), #teacherProfileTab .input-with-toggle { position: relative; }
+.teacher-page .access-card .role-login-form .field .input-with-toggle input,
+.access-card .form-group .password-input-wrapper input,
+#teacherProfileTab .input-with-toggle input { padding-right: 50px; padding-left: 13px; text-align: left; }
+.access-card button.password-toggle, #teacherProfileTab button.password-toggle {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 50% 2px auto auto;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    border: none;
+    color: #445b7c;
+    cursor: pointer;
+    background: transparent;
+}
+.password-toggle[aria-pressed=false] .eye-slash { display: none; }
+.access-card button.password-toggle:hover, #teacherProfileTab button.password-toggle:hover { color: #143c9c; background: #eef4ff; }
+.access-card .login-form button[type=submit], .access-card .role-login-form button[type=submit] {
+    margin: 3px 0 0;
+    padding: 12px;
+    width: 100%;
+    border-radius: 10px;
+    background: var(--access-action);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    min-height: 50px;
+    transition: background .15s;
+    transform: none;
+    box-shadow: none;
+}
+.access-card button[type=submit]::before { content: none; }
+.access-card .login-form button[type=submit]:hover, .access-card .role-login-form button[type=submit]:hover { background: #163d9e; }
+.access-card form button:disabled { opacity: .7; cursor: wait; }
+.access-card .login-links, .access-card .register-link {
+    margin: 0;
+    padding: 7px var(--access-inset) 14px;
+    color: #516580;
+    text-align: center;
+    font-size: 14px;
+    gap: 0;
+}
+.access-card .login-links a, .access-card .register-link button { font-weight: 700; color: #2049ab; background: none; }
+.access-card .login-links a:hover, .access-back:hover, .access-card .register-link button:hover { text-decoration: underline; }
+.access-card .error-message, .access-card .login-feedback.error { background: #fff1f0; color: #9a2332; border-color: #f6cad1; }
+.access-card .success-message, .access-card .login-feedback.success { background: #ebfaf2; color: #135941; border-color: #b5e9d3; }
+.access-card .login-feedback { margin-top: 0; }
+.access-card .form-hint { display: block; color: #526481; line-height: 1.4; }
+.password-strength-meter { background: #e3e9f2; height: 4px; margin: 10px 0; }
+.strength-bar { height: 100%; width: 0; background: #bd3b43; }
+.strength-medium { background: #b97815; }
+.strength-good, .strength-excellent { background: #098269; }
+
+/* Narrow screens keep wide tables scrollable within their own tab. */
+#teacherDashboard :is(.tab-panel,.admin-block,.field,.tab-grid,.table-wrap,.form-grid) { min-width: 0; }
+#teacherDashboard .table-wrap { max-width: 100%; overflow: auto; overscroll-behavior-inline: contain; }
+#teacherDashboard .result-table { min-width: 620px; }
+#teacherDashboard :is(input,textarea,select) { max-width: 100%; }
+#teacherDashboard .feedback { overflow-wrap: anywhere; flex-wrap: wrap; }
+.dashboard-section #noticeDialog button, #teacherDashboard #noticeDialog button { min-height: 44px; min-width: 44px; }
+.dashboard-section #semesterSelect, #refreshRecords, #teacherDashboard .btn, #teacherLogoutBtn { min-height: 44px; }
+#teacherDashboard .faculty-camera { width: 44px; height: 44px; }
+#teacherDashboard .faculty-links a, #teacherDashboard #teacherInboxOpen { min-height: 44px; }
+.dashboard-section .card-body { overscroll-behavior-inline: contain; }
+@media (max-width: 820px) {
+    #teacherDashboard :is(input:not([type=checkbox],[type=radio]),select,textarea),
+    .dashboard-section #semesterSelect { min-height: 44px; min-width: 0; font-size: 16px; }
+    #teacherDashboard .form-grid { grid-template-columns: minmax(0,1fr); }
+    #teacherDashboard .tab-panel:not(#teacherProfileTab) .admin-block { padding: 16px; }
+    #teacherDashboard #teacherInboxOpen { font-size: 14px; }
+    #teacherDashboard .faculty-links { gap: 10px; }
+    #teacherDashboard .faculty-links a { font-size: 13px; }
+    #teacherDashboard .teacher-avatar-section .faculty-camera { inset: auto -11px -8px auto; }
+    #teacherDashboard #teacherAvatarDisplay { font-size: 22px; }
+    #teacherDashboard #noticeStrip { min-height: 44px; }
+    #filePreviewModal { padding: 8px !important; }
+    #filePreviewModal > div > div:first-child { flex-wrap: wrap; gap: 8px; padding: 12px !important; overflow-wrap: anywhere; }
+    #filePreviewModal :is(button,a) { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 520px), (max-height: 680px) {
+    .access-stage, .teacher-page:not(.faculty-active) .section-panel { padding-block: max(14px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom)); }
+    .access-card .access-head { padding-block: 16px 18px; }
+    .access-card .access-head h1 { margin-top: 10px; }
+    .access-card .login-form, .teacher-page .access-card .role-login-form { gap: 13px; padding-top: 18px; }
+    .teacher-page .access-card .form-grid { gap: 13px; }
+    .access-card .access-home { font-size: 14px; }
+    .access-card .login-links, .access-card .register-link { padding-block: 5px 10px; }
+    .access-back { margin-top: 6px; }
+    .access-head.student-sky::after { background-size: 190px auto; background-position: right -14px top -5px; mask-image: linear-gradient(to left,black,transparent 46%); }
+}
+@media (max-width: 365px) {
+    .dashboard-section .card-header { padding-inline: 10px; }
+    .dashboard-section .card-header h3 { font-size: 15px; }
+    .dashboard-section .data-table { min-width: 328px; }
+    #teacherDashboard .faculty-links { gap: 4px 10px; }
+    #teacherDashboard .faculty-links a { gap: 4px; }
+    .access-card .access-head h1 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .access-card *, #teacherDashboard .btn { animation: none; transition: none; }
+}

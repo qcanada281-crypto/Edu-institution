@@ -1,0 +1,287 @@
+/* The faculty journal is activated after authentication. */
+.teacher-page main::before, .teacher-page main::after { content: none; }
+.teacher-page .menu-toggle i { display: none; }
+.teacher-page .faculty-icon {
+    display: block;
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.teacher-page.faculty-active {
+    --faculty-ink: #132c4a;
+    --faculty-rule: #dce3ec;
+    --faculty-gold: #f0d6a5;
+    --faculty-shadow: 0 3px 12px #12284407, 0 1px 2px #12284406;
+    background: #f3f5f8;
+}
+.faculty-active .navbar { background: #fff; box-shadow: none; padding-block: 0; }
+.faculty-active .nav-inner, .faculty-active .admin-layout {
+    width: min(1200px, 92%);
+    padding: 0;
+    margin-inline: auto;
+}
+.faculty-active .brand img { box-shadow: none; border: none; width: 46px; height: 46px; }
+.faculty-active .brand strong, .faculty-active .nav-menu a.active { color: var(--faculty-ink); }
+.faculty-active .nav-menu a.active { background: #eef2f8; box-shadow: none; }
+.faculty-active .section-panel { padding: 24px 0 42px; }
+.faculty-active .admin-layout > .panel {
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    transform: none;
+    backdrop-filter: none;
+}
+#teacherDashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    color: var(--faculty-ink);
+    font-family: "Cairo","Tajawal",Tahoma,sans-serif;
+}
+#teacherDashboard :is(button,a):focus-visible, .faculty-camera:focus-within {
+    outline: 3px solid #8cade8;
+    outline-offset: 2px;
+}
+#teacherDashboard .teacher-header {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--faculty-shadow);
+}
+.faculty-cover {
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    position: relative;
+    background: var(--faculty-ink);
+    color: #fff;
+    padding: 32px 36px;
+    gap: 28px;
+    min-height: 188px;
+}
+.faculty-pattern {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(53%, 580px);
+    height: 100%;
+    color: var(--faculty-gold);
+    opacity: .42;
+    mask-image: linear-gradient(to right, black, transparent);
+    pointer-events: none;
+    z-index: -1;
+}
+.teacher-avatar-section { position: relative; flex: none; }
+#teacherAvatarDisplay {
+    width: 116px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fbf5e8;
+    color: #193959;
+    border: 4px solid var(--faculty-ink);
+    box-shadow: 0 0 0 1px var(--faculty-gold);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font: 700 36px/1.35 "Tajawal",Tahoma,sans-serif;
+}
+#teacherAvatarDisplay img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.faculty-camera {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--faculty-ink);
+    background: white;
+    border: 3px solid var(--faculty-ink);
+    overflow: hidden;
+}
+.faculty-camera:hover { background: var(--faculty-gold); }
+#avatarUpload { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.faculty-identity { min-width: 0; overflow-wrap: anywhere; }
+.faculty-school { color: var(--faculty-gold); font-size: 15px; font-weight: 600; }
+.faculty-school span { margin-inline: 5px; }
+#teacherHeaderName {
+    font: 700 clamp(28px, 2.7vw, 40px)/1.4 "Tajawal","Cairo",Tahoma,sans-serif;
+    color: white;
+    margin: 5px 0;
+    text-transform: capitalize;
+}
+.faculty-assignment { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #e0eafa; font-size: 16px; }
+#teacherHeaderSubject:not([hidden]) + #teacherHeaderSpecialty { border-inline-start: 1px solid #91a2b8; padding-inline-start: 16px; }
+#teacherLogoutBtn, .faculty-links, .faculty-links a, .faculty-toolbar, #teacherDashboard #noticeBell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+#teacherLogoutBtn {
+    align-self: flex-start;
+    margin-inline-start: auto;
+    flex: none;
+    font: 600 14px/1.6 "Cairo", Tahoma, sans-serif;
+    border: 1px solid #ffffff73;
+    border-radius: 9px;
+    background: #122b49;
+    color: white;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+#teacherLogoutBtn:hover { background: #213e5f; border-color: white; }
+.faculty-toolbar {
+    padding: 13px 26px;
+    border: 1px solid var(--faculty-rule);
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+#teacherDashboard .teacher-inbox { gap: 10px; padding: 0; border: none; margin: 0; }
+#teacherDashboard #noticeBell {
+    justify-content: center;
+    background: #eef3fa;
+    color: #244971;
+    font-size: 17px;
+    padding: 0;
+}
+#teacherDashboard #noticeBell b { border: 2px solid white; top: -5px; right: -5px; }
+#teacherInboxOpen { font-size: 15px; font-weight: 700; }
+#teacherDashboard #noticeStrip { background: #f7f9fd; color: #254870; padding: 8px 14px; font-size: 14px; }
+.faculty-links { margin-inline-start: auto; flex-wrap: wrap; gap: 18px; }
+.faculty-links a { font-size: 14px; font-weight: 700; color: #26547d; text-decoration: none; }
+.faculty-links a:hover, #teacherInboxOpen:hover, #teacherDashboard #noticeStrip:hover { text-decoration: underline; }
+#teacherDashboard .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0,1fr));
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid #cfd9e6;
+    overflow: visible;
+}
+#teacherDashboard .tab-btn {
+    background: none;
+    box-shadow: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    transform: none;
+    color: #53647a;
+    padding: 10px 4px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+    font: 700 15px/1.55 "Cairo", Tahoma, sans-serif;
+    transition: color .15s, border-color .15s;
+}
+#teacherDashboard .tab-btn:hover { color: #194f87; }
+#teacherDashboard .tab-btn.is-active { color: #163e6e; border-bottom-color: #1a4978; }
+#teacherAbsenceTabBadge { color: #992933; background: #ffe7e9; border-radius: 5px; padding: 2px 6px; font-size: 12px; }
+#teacherProfileTab .tab-grid { grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 22px; }
+#teacherProfileTab .admin-block {
+    border: 1px solid var(--faculty-rule);
+    box-shadow: var(--faculty-shadow);
+    transform: none;
+    background: #fff;
+    padding: 23px 28px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+}
+#teacherProfileTab h3 {
+    display: flex;
+    color: var(--faculty-ink);
+    font: 700 20px/1.5 "Cairo", Tahoma, sans-serif;
+    margin: 0 0 16px;
+    border-bottom: 1px solid #e6ecf3;
+    padding-bottom: 16px;
+    gap: 10px;
+}
+#teacherProfileTab h3 .faculty-icon { color: #315d88; width: 22px; }
+#teacherProfileTab form { display: flex; flex-direction: column; flex: 1; gap: 18px; }
+#teacherProfileTab .form-grid { gap: 13px 18px; }
+#teacherProfileTab .field { min-width: 0; gap: 6px; }
+#teacherProfileTab .field:has(#teacher_subject_name) { grid-column: 1/-1; }
+#teacherProfileTab #teacherCodeForm .form-grid { grid-template-columns: minmax(0,1fr); }
+#teacherProfileTab label { font-size: 14px; font-weight: 700; color: #32465f; }
+#teacherProfileTab :is(input, textarea, select) {
+    border: 1px solid #ced8e4;
+    border-radius: 9px;
+    color: #172d47;
+    font: 500 15px/1.6 "Cairo", Tahoma, sans-serif;
+    padding: 10px 13px;
+    min-height: 46px;
+    min-width: 0;
+    text-align: right;
+    box-shadow: none;
+}
+#teacherProfileTab textarea { min-height: 88px; resize: vertical; }
+#teacherProfileTab :is(input,textarea,select):focus { border-color: #3d6798; box-shadow: 0 0 0 3px #dce8fa; }
+#teacherProfileTab .btn {
+    margin-top: auto;
+    align-self: flex-start;
+    min-height: 46px;
+    background: var(--faculty-ink);
+    color: #fff;
+    border: 1px solid var(--faculty-ink);
+    border-radius: 9px;
+    box-shadow: none;
+    transform: none;
+    padding: 11px 21px;
+    font: 700 15px/1.5 "Cairo",Tahoma,sans-serif;
+}
+#teacherProfileTab .btn-outline { background: white; color: var(--faculty-ink); border-color: #aebdd2; }
+#teacherProfileTab .btn:hover { background: #254c74; color: white; }
+#teacherProfileTab .btn::before, #teacherProfileTab .feedback:empty, #facultyAvatarStatus:empty { display: none; }
+@media (max-width: 960px) {
+    .faculty-toolbar { gap: 10px; padding: 12px 16px; }
+    #teacherDashboard #noticeStrip { order: 1; flex-basis: 100%; }
+    #teacherDashboard .admin-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #teacherDashboard .tab-btn { padding: 9px 3px; }
+    #teacherProfileTab .tab-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .faculty-cover { padding: 24px; gap: 20px; }
+    #teacherAvatarDisplay { width: 98px; }
+}
+@media (max-width: 860px) {
+    .faculty-active .nav-menu { position: static; display: flex; flex-direction: row; width: auto; height: auto; padding: 0; background: none; border: none; box-shadow: none; }
+    .faculty-active .menu-toggle { display: none; }
+    .faculty-active .nav-menu a { width: auto; white-space: nowrap; }
+}
+@media (max-width: 700px) {
+    .faculty-active .nav-inner { min-height: 65px; gap: 4px; }
+    .faculty-active .brand { font-size: 14px; gap: 6px; }
+    .faculty-active .brand img { width: 38px; height: 38px; }
+    .faculty-active .nav-menu { margin: 0; }
+    .faculty-active .nav-menu a { font-size: 13px; padding: 5px; }
+    .faculty-active .nav-menu a.active { display: none; }
+    .faculty-active .section-panel { padding-top: 14px; }
+    #teacherDashboard { gap: 12px; }
+    .faculty-cover { display: grid; grid-template-columns: auto minmax(0,1fr); padding: 17px; gap: 14px; }
+    .faculty-pattern { width: 60%; opacity: .23; }
+    #teacherLogoutBtn { grid-row: 1; grid-column: 2; font-size: 13px; padding: 7px 10px; }
+    .teacher-avatar-section { grid-row: 1; grid-column: 1; }
+    #teacherAvatarDisplay { width: 80px; font-size: 25px; }
+    .faculty-camera { width: 34px; height: 34px; font-size: 13px; }
+    .faculty-identity { grid-column: 1/-1; }
+    .faculty-school { font-size: 13px; }
+    #teacherHeaderName { font-size: 25px; }
+    .faculty-assignment { font-size: 14px; gap: 4px 8px; }
+    #teacherHeaderSubject:not([hidden]) + #teacherHeaderSpecialty { padding-inline-start: 8px; }
+    #teacherDashboard .teacher-inbox { width: 100%; gap: 6px; }
+    #teacherInboxState { font-size: 12px; margin-inline-start: auto; }
+    .faculty-links { order: 2; margin-inline: auto; gap: 14px; }
+    .faculty-links a { font-size: 13px; gap: 6px; padding-block: 6px; }
+    #teacherDashboard .tab-btn { flex-direction: column; font-size: 13px; gap: 6px; white-space: normal; }
+    #teacherProfileTab .admin-block { padding: 18px; }
+    #teacherProfileTab h3 { font-size: 18px; padding-bottom: 12px; }
+    #teacherProfileTab .btn { width: 100%; }
+    #teacherProfileTab :is(input,textarea,select) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #teacherDashboard .tab-panel.is-active { animation: none; }
+}

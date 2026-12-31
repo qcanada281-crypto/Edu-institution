@@ -9,7 +9,10 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # Publish an explicit list only. Server settings and user uploads stay on the host.
 function Get-PublishBytes([string]$name) {
-    if ($name -cin @('sw.js','backend/admin_password.php')) { return ,[IO.File]::ReadAllBytes((Join-Path $root $name)) }
+    if ($name -cin @('sw.js','backend/admin_records.php','backend/admin_password.php','backend/notice_store.php','backend/notice_push.php',
+        'backend/admin_notices.php','backend/portal_notices.php','backend/portal_auth.php','backend/portal_announcements.php')) {
+        return ,[IO.File]::ReadAllBytes((Join-Path $root $name))
+    }
     if ($name -cin @('admin.html','js/admin.js')) {
         $encoded = & node.exe (Join-Path $PSScriptRoot 'production-client.cjs') $name
         if ($LASTEXITCODE -ne 0 -or !$encoded) { throw "Production build failed: $name" }

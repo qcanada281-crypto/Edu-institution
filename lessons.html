@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="css/inner-pages.css?v=2026">
     <link rel="stylesheet" href="css/lessons-page.css?v=20260321">
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 <body class="inner-page lessons-page">
     <header class="topbar">
@@ -29,9 +31,7 @@
                 <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
                 <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
                 <a href="index.html">الرئيسية</a>
                 <a href="lessons.html" class="active">منصة الدروس</a>

@@ -15,6 +15,8 @@
     
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 <body class="inner-page">
 
@@ -24,9 +26,7 @@
                 <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
                 <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
                 <a href="index.html">الرئيسية</a>
                 <a href="programs.html" class="active">تتبع الغياب</a>
@@ -52,7 +52,7 @@
                         <div class="form-grid compact">
                             <div class="field">
                                 <label for="attendance_student_code">كود الطالب *</label>
-                                <input id="attendance_student_code" name="student_code" type="text" required>
+                                <input id="attendance_student_code" name="student_code" type="text" required dir="ltr" spellcheck="false" autocapitalize="characters">
                             </div>
                         </div>
                         <button class="btn btn-primary" type="submit">

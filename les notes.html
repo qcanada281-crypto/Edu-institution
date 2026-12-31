@@ -17,6 +17,8 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 <body class="inner-page">
 
@@ -26,9 +28,7 @@
                 <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
                 <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
                 <a href="index.html">الرئيسية</a>
                 <a href="les notes.html" class="active">استخراج بيان النقط</a>
@@ -64,11 +64,11 @@
                         <div class="form-grid compact">
                             <div class="field">
                                 <label for="transcript_student_code">كود الطالب (رمز مسار) *</label>
-                                <input id="transcript_student_code" name="student_code" type="text" placeholder="مثال: G145000000 أو STU2026001" autocomplete="off" required>
+                                <input id="transcript_student_code" name="student_code" type="text" placeholder="مثال: G145000000 أو STU2026001" autocomplete="off" required dir="ltr" spellcheck="false" autocapitalize="characters">
                             </div>
                             <div class="field">
                                 <label for="transcript_birth_date">تاريخ الازدياد *</label>
-                                <input id="transcript_birth_date" name="birth_date" type="date" required>
+                                <input id="transcript_birth_date" name="birth_date" type="date" required autocomplete="bday">
                             </div>
                         </div>
                         <button class="btn btn-primary" type="submit" id="transcriptSubmitBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">

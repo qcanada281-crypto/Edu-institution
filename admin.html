@@ -75,7 +75,9 @@
     </style>
     <link rel="stylesheet" href="css/admin-page.css?v=20260328">
     <link rel="stylesheet" href="css/admin-workspace.css?v=4">
-    <link rel="stylesheet" href="css/admin-login.css?v=1">
+    <link rel="stylesheet" href="css/notices.css?v=1">
+    <link rel="stylesheet" href="css/admin-login.css?v=2">
+    <link rel="stylesheet" href="css/mobile-admin.css?v=1" media="screen">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
@@ -109,9 +111,9 @@
                         </div>
 
                         <header class="login-intro">
-                            <div class="login-emblem" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div>
+                            <div class="login-emblem" aria-hidden="true"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9l10-6 10 6zM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></div>
                             <h1 id="loginTitle">تسجيل دخول الإدارة</h1>
-                            <p>اختر نوع حسابك وأدخل بيانات الدخول</p>
+                            <p>اختر حسابك وأدخل بياناتك</p>
                         </header>
 
                         <form id="adminLoginForm" class="role-login-form" action="backend/admin_auth.php" method="post">
@@ -134,21 +136,21 @@
                                 <div class="field">
                                     <label for="admin_email">البريد الإلكتروني</label>
                                     <div class="login-input">
-                                        <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-                                        <input id="admin_email" name="email" type="email" dir="ltr" autocomplete="username"
+                                        <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>
+                                        <input id="admin_email" name="email" type="email" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next"
                                             placeholder="admin@kawkab-ouloum.ma" required>
                                     </div>
                                 </div>
                                 <div class="field">
                                     <label for="admin_code">الكود الإداري</label>
                                     <div class="login-input input-with-toggle">
-                                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                        <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
                                         <input id="admin_code" name="code" type="password" dir="ltr" placeholder="••••••••"
-                                            autocomplete="current-password" required>
+                                            autocomplete="current-password" enterkeyhint="go" required>
                                         <button class="password-toggle" type="button" data-toggle-target="admin_code"
                                             aria-controls="admin_code" aria-label="إظهار الكود الإداري"
                                             aria-pressed="false">
-                                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-eye" aria-hidden="true"></i><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0z"/><path class="eye-slash" d="M3 3l18 18"/></svg>
                                         </button>
                                     </div>
                                 </div>
@@ -194,12 +196,12 @@
                                 <img src="images/kawkab_alouloum.jpeg" alt="" width="42" height="42">
                                 <span>كوكب العلوم<small>فضاء الإدارة</small></span>
                             </a>
-                            <button type="button" class="work-icon work-close" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
+                            <button type="button" class="work-icon work-close" aria-label="إغلاق القائمة"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
                         </aside>
                         <button type="button" class="work-backdrop" tabindex="-1" aria-label="إغلاق القائمة" hidden></button>
                         <div class="work-main">
                         <header class="dashboard-head slim-header">
-                            <button type="button" class="work-icon work-menu" aria-controls="workSidebar" aria-expanded="false" aria-label="فتح قائمة الأقسام"><i class="fa-solid fa-bars"></i></button>
+                            <button type="button" class="work-icon work-menu" aria-controls="workSidebar" aria-expanded="false" aria-label="فتح قائمة الأقسام"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
                             <div class="work-heading">
                                 <h1 id="workTitle" tabindex="-1"></h1>
                                 <p id="workHint"></p>
@@ -212,10 +214,10 @@
                                     <i class="fa-solid fa-cloud"></i> وضع المعاينة (Vercel Demo)
                                 </div>
                                 <button id="adminPasswordBtn" class="work-icon" type="button" aria-haspopup="dialog" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور">
-                                    <i class="fa-solid fa-key"></i><span>تغيير كلمة المرور</span>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 13a6 6 0 1 1 2 2L7 21H3v-4zM16 8h.5"/></svg><span>تغيير كلمة المرور</span>
                                 </button>
                                 <button id="adminLogoutBtn" class="btn btn-outline" type="button">
-                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7M8 12h13m-5-5 5 5-5 5"/></svg>
                                     تسجيل الخروج
                                 </button>
                             </div>
@@ -223,23 +225,23 @@
 
                         <section class="work-inbox" aria-labelledby="inboxTitle">
                             <header>
-                                <h2 id="inboxTitle"><i class="fa-regular fa-bell"></i> مركز الإشعارات</h2>
+                                <h2 id="inboxTitle"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17h14l-1-4V9a6 6 0 0 0-12 0v4zM10 20a2 2 0 0 0 4 0"/></svg> مركز الإشعارات</h2>
                                 <span id="workSummary" role="status">جارٍ التحميل…</span>
-                                <button type="button" id="workRefresh" aria-label="تحديث الإشعارات"><i class="fa-solid fa-rotate"></i> تحديث</button>
-                                <button type="button" class="work-icon" id="workToggle" aria-label="طي الإشعارات" aria-expanded="true" aria-controls="workQueue"><i class="fa-solid fa-chevron-up"></i></button>
+                                <button type="button" id="workRefresh" aria-label="تحديث الإشعارات"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg> تحديث</button>
+                                <button type="button" class="work-icon" id="workToggle" aria-label="طي الإشعارات" aria-expanded="true" aria-controls="workQueue"><svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
                             </header>
                             <div id="workQueue">
                                 <button type="button" data-queue="studentsListTab">
-                                    <i class="fa-solid fa-user-plus"></i><span>طلبات التسجيل<small>جارٍ التحميل…</small></span><b>–</b>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM3 20a7 6 0 0 1 14 0M20 7v6m-3-3h6"/></svg><span>طلبات التسجيل<small>جارٍ التحميل…</small></span><b>–</b>
                                 </button>
                                 <button type="button" data-queue="transcriptRequestsTab">
-                                    <i class="fa-solid fa-file-lines"></i><span>طلبات بيان النقط<small>جارٍ التحميل…</small></span><b>–</b>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg><span>طلبات بيان النقط<small>جارٍ التحميل…</small></span><b>–</b>
                                 </button>
                                 <button type="button" data-queue="teacherAbsencesTab">
-                                    <i class="fa-solid fa-calendar-xmark"></i><span>غيابات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-11 3 4 5m-4 0 4-5"/></svg><span>غيابات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
                                 </button>
                                 <button type="button" data-queue="teachersTab" data-role-only="director" hidden>
-                                    <i class="fa-solid fa-chalkboard-teacher"></i><span>طلبات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
+                                    <svg class="admin-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10V4h18v13h-6M7 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 21a5 4 0 1 1 10 0"/></svg><span>طلبات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
                                 </button>
                             </div>
                         </section>
@@ -286,6 +288,9 @@
                                 data-role-only="director" hidden>
                                 <i class="fa-solid fa-envelope"></i>
                                 رسائل التواصل
+                            </button>
+                            <button type="button" class="tab-btn" data-tab-target="noticesTab" data-role-only="director" hidden>
+                                <i class="fa-solid fa-bullhorn"></i> الإعلانات والإشعارات
                             </button>
                             <button type="button" class="tab-btn" data-tab-target="teachersTab"
                                 data-role-only="director" hidden>
@@ -809,7 +814,7 @@
                                         </button>
                                     </div>
                                     <div id="galleryPhotosList"
-                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.2rem; margin-top: 1.5rem;">
+                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1.2rem; margin-top: 1.5rem;">
                                         <p class="muted">اضغط على زر "تحميل الصور" لعرض جميع الصور في المعرض</p>
                                     </div>
                                     <div id="galleryListFeedback" class="feedback" aria-live="polite"></div>
@@ -1028,7 +1033,7 @@
                                         </button>
                                     </div>
                                     <div id="adminCoursesList"
-                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; margin-top: 1.5rem;">
+                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.2rem; margin-top: 1.5rem;">
                                         <p class="muted">جاري تحميل الشعب والبرامج...</p>
                                     </div>
                                     <div id="adminCoursesListFeedback" class="feedback" aria-live="polite"></div>
@@ -1121,6 +1126,47 @@
                         </section>
 
                         <!-- ========== TEACHERS TAB ========== -->
+                        <section id="noticesTab" class="tab-panel" data-role-only="director" hidden>
+                            <article class="admin-block">
+                                <h2>إعلان جديد</h2>
+                                <form id="noticeCompose">
+                                    <input type="hidden" name="absence">
+                                    <label>الأولوية<select name="priority">
+                                        <option value="normal">عادي</option><option value="important">مهم</option><option value="urgent">عاجل</option>
+                                    </select></label>
+                                    <label>المستفيدون<select name="audience">
+                                        <option value="school">الجميع (التلاميذ وأولياء الأمور والأساتذة)</option>
+                                        <option value="teacher">الأساتذة فقط</option>
+                                        <option value="both" selected>التلاميذ وأولياء الأمور</option><option value="student">التلاميذ فقط</option><option value="parent">أولياء الأمور فقط</option>
+                                    </select></label>
+                                    <label>نطاق النشر<select name="scope">
+                                        <option value="class">أقسام محددة</option><option value="level">مستويات محددة</option>
+                                        <option value="student">رمز تلميذ واحد</option><option value="all">كل المؤسسة</option>
+                                    </select></label>
+                                    <div id="noticeTargets"></div>
+                                    <label class="wide">العنوان<input name="title" required maxlength="150" dir="auto"></label>
+                                    <label class="wide">نص الإعلان<textarea name="body" required rows="5" maxlength="3000" dir="auto"></textarea></label>
+                                    <div class="wide notice-tools">
+                                        <button class="btn btn-primary" type="submit">معاينة الإعلان</button>
+                                        <button class="btn btn-outline" type="button" id="noticeReset">إعلان جديد</button>
+                                    </div>
+                                </form>
+                                <p id="publishStatus" role="status"></p>
+                                <dialog id="noticePreview" aria-label="معاينة الإعلان">
+                                    <h2>معاينة قبل النشر</h2><p></p>
+                                    <div class="notice-tools"><button type="button" class="btn btn-primary" id="noticeSend">تأكيد النشر والإرسال</button>
+                                    <button type="button" class="btn btn-outline" id="noticeEdit">رجوع للتعديل</button></div>
+                                </dialog>
+                            </article>
+                            <article class="admin-block">
+                                <div class="notice-tools"><h2>آخر الإعلانات</h2>
+                                    <button class="btn btn-outline" id="noticeRefresh">تحديث</button>
+                                    <button class="btn btn-outline" id="noticeRetry" hidden>إعادة محاولة الإرسال</button>
+                                </div>
+                                <p id="deliveryStatus" role="status"></p>
+                                <div id="noticeHistory"></div>
+                            </article>
+                        </section>
                         <section id="teachersTab" class="tab-panel" data-role-only="director" hidden>
                             <article class="admin-block teachers-admin-block">
                                 <div class="teachers-admin-head">
@@ -1486,7 +1532,7 @@
             </div>
         </form>
     </dialog>
-    <script src="js/admin.js?v=20261231_teachers"></script>
+    <script src="js/admin.js?v=20261231_records"></script>
     <script>
         // جلب الرسائل من backend وعرضها
         async function loadMessagesList() {
@@ -1750,48 +1796,12 @@
             }
         }
 
-        // ضبط الأسماء والقيم قبل الإرسال دائماً
-        document.addEventListener('DOMContentLoaded', function () {
-            var gradeForm = document.getElementById('gradeAdminForm');
-            if (gradeForm) {
-                gradeForm.addEventListener('submit', function () {
-                    var select = document.getElementById('subject_name_select');
-                    var otherInput = document.getElementById('subject_name_other_grades');
-                    if (select && otherInput) {
-                        if (select.value === 'أخرى') {
-                            otherInput.name = 'subject_name';
-                            select.name = 'subject_name_select';
-                        } else {
-                            select.name = 'subject_name';
-                            otherInput.name = 'subject_name_other_grades';
-                            otherInput.value = '';
-                        }
-                    }
-                });
-            }
-            var attendanceForm = document.getElementById('attendanceAdminForm');
-            if (attendanceForm) {
-                attendanceForm.addEventListener('submit', function () {
-                    var select = document.getElementById('absence_subject_select');
-                    var otherInput = document.getElementById('absence_subject_other_attendance');
-                    if (select && otherInput) {
-                        if (select.value === 'أخرى') {
-                            otherInput.name = 'absence_subject';
-                            select.name = 'absence_subject_select';
-                        } else {
-                            select.name = 'absence_subject';
-                            otherInput.name = 'absence_subject_other_attendance';
-                            otherInput.value = '';
-                        }
-                    }
-                });
-            }
-        });
     </script>
     <script src="js/admin-gallery.js"></script>
     <script src="js/admin-courses.js"></script>
     <script src="js/admin-notifications.js"></script>
-    <script src="js/admin-workspace.js?v=3"></script>
+    <script src="js/admin-workspace.js?v=4"></script>
+    <script src="js/admin-notices.js?v=2"></script>
     <script src="js/admin-login.js?v=1"></script>
 </body>
 

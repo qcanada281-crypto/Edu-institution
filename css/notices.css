@@ -1,0 +1,68 @@
+#portalReader, #noticeCompose :is(select,textarea,input:not([type=checkbox])) {
+    box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #cbd7e6;
+    border-radius: 10px; background: white; color: #172e59; font: inherit;
+}
+#portalReader { background: #17232e; color: white; border-color: #587078; }
+#noticeBell, #noticeStrip, #noticeDialog button, #noticeHistory button {
+    cursor: pointer; font: inherit; border: 0; border-radius: 10px;
+    background: #e7f5f4; color: #05665e; padding: 9px 13px;
+}
+#noticeBell { position: relative; border-radius: 50%; width: 44px; height: 44px; flex-shrink: 0; font-size: 20px; }
+#noticeBell b {
+    position: absolute; top: -6px; right: -7px; padding: 2px 5px; min-width: 21px;
+    background: #c92343; color: white; border-radius: 24px; font: bold 13px/18px Arial;
+}
+#noticeStrip { width: 100%; margin-bottom: 18px; text-align: start; overflow-wrap: anywhere; }
+#noticeDialog, #noticePreview {
+    position: fixed; inset: 0; margin: auto; color: #163250; background: white; border: none;
+    border-radius: 20px; width: min(540px,94vw); max-height: 85dvh; padding: 22px;
+    box-sizing: border-box; text-align: start; font-family: Cairo, Tahoma, sans-serif;
+    box-shadow: 0 22px 65px #071b3238; overflow: auto; overscroll-behavior: contain;
+}
+#noticeDialog::backdrop, #noticePreview::backdrop { background: #0c213a99; }
+#noticeDialog header, .notice-tools, #noticeTargets {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+#noticeDialog header { justify-content: space-between; margin-bottom: 16px; }
+#noticeDialog h2, #noticesTab h2 { font-size: 1.2rem; margin: 0; color: #112d4b; }
+#noticeDialog button { font-size: .88rem; font-weight: bold; }
+#noticeDialog button:hover { background: #c8ebe7; }
+#noticeDialog button:disabled { opacity: .55; cursor: default; }
+#noticeDialog #noticeClose { font-size: 22px; padding: 2px 11px; }
+#noticeStatus, #deliveryStatus, #publishStatus { font-size: .9rem; color: #385474; margin: 12px 0; }
+#noticeFeed details, #noticeHistory > div {
+    border: 1px solid #dbe5ef; border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    overflow-wrap: anywhere; background: white;
+}
+#noticeFeed summary { cursor: pointer; }
+#noticeFeed small, #noticeHistory p { color: #536983; font-size: .84rem; }
+#noticeFeed strong { display: block; margin-top: 4px; }
+#noticeFeed p, #noticePreview p { white-space: pre-wrap; line-height: 1.85; margin: 14px 0; overflow-wrap: anywhere; }
+#noticeFeed .unread { background: #edf6ff; border-inline-start: 4px solid #265ac8; }
+#noticeFeed .urgent small { color: #b61f38; font-weight: bold; }
+#noticeFeed .important small { color: #945000; font-weight: bold; }
+#noticeCompose { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 20px; }
+#noticeCompose .wide { grid-column: 1/-1; }
+#noticeCompose label { display: grid; gap: 5px; color: #213e5d; font-weight: bold; }
+#noticeTargets { max-height: 150px; overflow: auto; padding: 5px; }
+#noticeTargets label { display: flex; align-items: center; background: #eef4fa; border-radius: 7px; padding: 5px 9px; }
+#noticeTargets input[type=checkbox] { width: 17px; height: 17px; accent-color: #204dd0; }
+#noticeHistory button { color: #a32039; background: #fff0f0; margin-inline-start: 12px; }
+#noticesTab .admin-block + .admin-block { margin-top: 16px; }
+@media(max-width:700px) {
+    #noticeCompose { grid-template-columns: 1fr; }
+    #dashboardSection .student-info { flex-wrap: wrap; justify-content: center; gap: 12px; }
+    #noticeDialog, #noticePreview { padding: 15px; }
+}
+
+#teacherDashboard .teacher-inbox {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    background: white; border: 1px solid #dce6f4; border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 16px; min-width: 0;
+}
+#teacherInboxOpen { font: inherit; font-weight: 800; color: #18345d; background: none; border: none; cursor: pointer; }
+#teacherDashboard #noticeStrip { flex: 1 1 250px; margin: 0; min-width: 0; }
+#teacherInboxState { color: #526581; font-size: .9rem; }
+#teacherInboxState:empty { display: none; }
+#teacherDashboard #noticeBell { background: #e9efff; color: #284dc5; }
+#teacherInboxTab { margin-bottom: 16px; }

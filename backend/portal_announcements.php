@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
+session_name('SchoolPortal');
 require_once __DIR__ . '/config.php';
+header('Cache-Control: no-store');
+if (empty($_SESSION['portal_token']) || !hash_equals($_SESSION['portal_token'], $_SERVER['HTTP_X_PORTAL_TOKEN'] ?? '')) {
+    json_response(false, 'Session expirée.', [], 401);
+}
 ensure_announcements_table();
 
 // Check if student is logged in

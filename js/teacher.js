@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
         let payload = null;
         try {
             payload = await response.json();
-            console.log("DEBUG: JSON parsed:", payload);
         } catch (error) {
             console.error("DEBUG: JSON parse error:", error);
             throw new Error("Invalid JSON response");
@@ -56,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showRegisterBtn.addEventListener("click", () => {
             loginPanel.style.display = "none";
             registerPanel.style.display = "block";
+            registerPanel.querySelector("h1").focus();
         });
     }
 
@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showLoginBtn.addEventListener("click", () => {
             registerPanel.style.display = "none";
             loginPanel.style.display = "block";
+            loginPanel.querySelector("h1").focus();
         });
     }
 
@@ -76,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 input.type = isPassword ? "text" : "password";
                 btn.classList.toggle("is-visible", isPassword);
                 btn.setAttribute("aria-pressed", isPassword ? "true" : "false");
+                btn.setAttribute("aria-label", isPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
             }
         });
     });
@@ -94,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 const formData = new FormData(loginForm);
                 console.log("DEBUG: Sending login request...");
                 const { payload, status } = await postForm(loginForm.action, formData);
-                console.log("DEBUG: Response payload:", payload);
                 console.log("DEBUG: Response status:", status);
 
                 if (!payload || !payload.success) {
@@ -104,7 +105,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 const user = payload.data && payload.data.user ? payload.data.user : null;
-                console.log("DEBUG: User data:", user);
                 if (!user) {
                     console.log("DEBUG: No user data in response");
                     showFeedback(loginFeedback, "تعذر تحميل بيانات الأستاذ.", "error");
@@ -119,11 +119,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 registerPanel.style.display = "none";
                 dashboardPanel.style.display = "grid";
                 console.log("DEBUG: dashboardPanel display after change:", dashboardPanel.style.display);
-                const identityEl = document.getElementById("teacherIdentity");
-                if (identityEl) {
-                    identityEl.innerHTML = `<p class="identity-line"><i class="fa-solid fa-chalkboard-user"></i> ${user.full_name}</p>`;
-                }
+                document.body.classList.add("faculty-active");
+                showTeacherIdentity(user);
+                window.scrollTo({ top: 0, behavior: "instant" });
                 void loadTeacherData();
+                if (typeof portalAlerts !== "undefined") void portalAlerts.connectTeacher(user.id);
             } catch (error) {
                 console.error("DEBUG: Error during login:", error);
                 showFeedback(loginFeedback, error.message, "error");
@@ -178,6 +178,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const logoutBtn = document.getElementById("teacherLogoutBtn");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
+            if (typeof portalAlerts !== "undefined" && await portalAlerts.stop()) {
+                window.location.reload();
+                return;
+            }
             const formData = new FormData();
             formData.append("action", "logout");
             try {
@@ -193,7 +197,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
-            tabBtns.forEach(b => b.classList.remove("is-active"));
+            tabBtns.forEach(b => {
+                b.classList.remove("is-active");
+                b.setAttribute("aria-pressed", "false");
+            });
+            btn.setAttribute("aria-pressed", "true");
             tabPanels.forEach(p => {
                 p.classList.remove("is-active");
                 p.hidden = true;
@@ -220,6 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             try {
                 const { payload } = await postForm(profileForm.action, formData);
+                if (payload?.success) showTeacherIdentity(payload.data?.teacher || Object.fromEntries(formData));
                 showFeedback(feedback, (payload && payload.message) ? payload.message : "تعذر حفظ المعلومات.", payload && payload.success ? "success" : "error");
             } catch (error) {
                 showFeedback(feedback, error.message, "error");
@@ -270,25 +279,59 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Load data
+    let currentTeacher = {};
+    function showTeacherIdentity(changes) {
+        currentTeacher = { ...currentTeacher, ...changes };
+        const name = (currentTeacher.full_name || "").trim();
+        document.querySelector("#teacherHeaderName bdi").textContent = name;
+        const subject = (currentTeacher.subject_name || "").trim();
+        const specialty = (currentTeacher.specialty || "").trim();
+        const subjectLabel = document.getElementById("teacherHeaderSubject");
+        const specialtyLabel = document.getElementById("teacherHeaderSpecialty");
+        subjectLabel.textContent = subject;
+        subjectLabel.hidden = !subject;
+        specialtyLabel.textContent = specialty;
+        specialtyLabel.hidden = !specialty || specialty === subject;
+
+        const avatar = document.getElementById("teacherAvatarDisplay");
+        const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join(" ").toUpperCase();
+        avatar.textContent = initials;
+        if (currentTeacher.avatar) {
+            const image = new Image();
+            image.alt = "";
+            image.onerror = () => {
+                if (avatar.contains(image)) avatar.textContent = initials;
+            };
+            image.src = currentTeacher.avatar;
+            avatar.replaceChildren(image);
+        }
+    }
+
     async function loadTeacherData() {
         const formData = new FormData();
         formData.append("action", "get");
-        
+        const feedback = document.getElementById("teacherProfileFeedback");
         try {
             const { payload } = await postForm("backend/teacher_profile.php", formData);
-            const teacher = payload && payload.data && payload.data.teacher ? payload.data.teacher : null;
-            if (payload && payload.success && teacher) {
-                const t = teacher;
-                document.getElementById("teacher_full_name").value = t.full_name || "";
-                document.getElementById("teacher_phone").value = t.phone || "";
-                document.getElementById("teacher_subject_name").value = t.subject_name || "";
-                document.getElementById("teacher_bio").value = t.bio || "";
+            const teacher = payload?.data?.teacher;
+            if (!payload?.success || !teacher) throw new Error(payload?.message || "تعذر تحميل معلومات الأستاذ.");
+            showTeacherIdentity(teacher);
+            document.getElementById("teacher_full_name").value = teacher.full_name || "";
+            document.getElementById("teacher_phone").value = teacher.phone || "";
+            document.getElementById("teacher_bio").value = teacher.bio || "";
+            const subject = document.getElementById("teacher_subject_name");
+            if (teacher.subject_name && !Array.from(subject.options).some(o => o.value === teacher.subject_name)) {
+                subject.add(new Option(teacher.subject_name, teacher.subject_name));
             }
-            void loadTeacherTimetable();
-        } catch (e) {
-            console.error("Failed to load teacher data", e);
+            subject.value = teacher.subject_name || "";
+        } catch (error) {
+            showFeedback(feedback, error.message, "error");
         }
+        void loadTeacherTimetable();
+        void loadTeacherAbsences();
+        void loadTeacherHomework();
+        void loadTeacherLessons();
+        void loadTeacherAnnouncements();
     }
 
     async function loadTeacherTimetable() {
@@ -375,21 +418,20 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData();
             formData.append("action", "upload_avatar");
             formData.append("avatar", file);
-            
+            const status = document.getElementById("facultyAvatarStatus");
+            avatarUpload.disabled = true;
             try {
                 const { payload } = await postForm("backend/teacher_profile.php", formData);
-                if (payload && payload.success) {
-                    // Update avatar display
-                    const avatarDisplay = document.getElementById("teacherAvatarDisplay");
-                    if (avatarDisplay && payload.data && payload.data.avatar_url) {
-                        avatarDisplay.innerHTML = `<img src="${payload.data.avatar_url}" alt="" style="width:100%; height:100%; object-fit:cover;">`;
-                    }
-                    alert("تم رفع الصورة بنجاح!");
-                } else {
-                    alert((payload && payload.message) ? payload.message : "فشل رفع الصورة.");
+                if (!payload?.success || !payload.data?.avatar_url) {
+                    throw new Error(payload?.message || "تعذر رفع الصورة.");
                 }
+                showTeacherIdentity({ avatar: payload.data.avatar_url });
+                showFeedback(status, "تم تحديث الصورة الشخصية.");
             } catch (error) {
-                alert("وقع خطأ أثناء رفع الصورة.");
+                showFeedback(status, error.message, "error");
+            } finally {
+                avatarUpload.value = "";
+                avatarUpload.disabled = false;
             }
         });
     }
@@ -470,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             if (tabBadge) {
                 if (answeredUrgentAbsences.length > 0) {
-                    tabBadge.textContent = `🚨 رد جديد (${answeredUrgentAbsences.length})`;
+                    tabBadge.textContent = `رد جديد (${answeredUrgentAbsences.length})`;
                     tabBadge.style.display = 'inline-block';
                 } else {
                     tabBadge.style.display = 'none';
@@ -570,61 +612,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-// Load Header Data (Name, Subject, Rating)
-     async function loadTeacherHeader() {
-         const formData = new FormData();
-         formData.append("action", "get");
-         
-         try {
-             const { payload } = await postForm("backend/teacher_profile.php", formData);
-             const teacher = payload && payload.data && payload.data.teacher ? payload.data.teacher : null;
-             if (teacher) {
-                 // Update header
-                 const nameEl = document.getElementById("teacherHeaderName");
-                 const subjectEl = document.getElementById("teacherHeaderSubject");
-                 const specialtyEl = document.getElementById("teacherHeaderSpecialty");
-                 const ratingEl = document.getElementById("teacherRating");
-                 const avatarEl = document.getElementById("teacherAvatarDisplay");
-                 
-                 if (nameEl) nameEl.textContent = teacher.full_name || "اسم الأستاذ";
-                 if (subjectEl) subjectEl.innerHTML = `<i class="fa-solid fa-book"></i> ${teacher.subject_name || 'أستاذ'}`;
-                 if (specialtyEl) specialtyEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${teacher.specialty || 'مؤسسة Kawkab Al Ouloum'}`;
-                 if (ratingEl) ratingEl.textContent = teacher.rating || '5.0';
-                 
-                 // Update avatar if exists
-                 if (avatarEl && teacher.avatar) {
-                     avatarEl.innerHTML = `<img src="${teacher.avatar}" alt="" style="width:100%; height:100%; object-fit:cover;">`;
-                 }
-             }
-         } catch (e) {
-             console.error("Failed to load header data", e);
-         }
-     }
- 
-     // Contact & WhatsApp handlers
-     window.showContactModal = function() {
-         alert("معلومات التواصل:\n\nيمكنك التواصل مع الإدارة عبر صفحة 'اتصل بنا'");
-     };
-     
-     window.openWhatsApp = function() {
-         alert("فتح واتساب...\n\n(هذه الميزة تتطلب رقم هاتف مسجل)");
-     };
-     
-     window.showSearchModal = function() {
-         window.location.href = "teachers.html";
-     };
- 
-     // Override loadTeacherData to include header
-    const originalLoadTeacherData = loadTeacherData;
-    loadTeacherData = async function() {
-        await originalLoadTeacherData();
-        await loadTeacherHeader();
-        await loadTeacherAbsences();
-        await loadTeacherHomework();
-        await loadTeacherLessons();
-        await loadTeacherAnnouncements();
-    };
-     
      // Lessons functionality
      const lessonForm = document.getElementById("teacherLessonForm");
      if (lessonForm) {

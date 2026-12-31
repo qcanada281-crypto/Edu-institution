@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- CSS Files -->
-    <link rel="stylesheet" href="css/style.css?v=20260722_header">
+    <link rel="stylesheet" href="css/style.css?v=20261231_faculty">
     <link rel="stylesheet" href="css/responsive.css">
 
     <!-- Favicon -->
@@ -33,21 +33,6 @@
 
     <!-- Custom styles for index page logo -->
     <style>
-        .logo img {
-            height: 90px !important;
-            width: auto;
-        }
-
-        .logo {
-            margin-right: -50px !important;
-        }
-        @media (max-width: 768px) {
-            html, body { overflow-x: clip; }
-            .navbar .logo { margin-right: 0 !important; gap: 8px; }
-            .navbar .logo img { height: 54px !important; }
-            .navbar .logo-text { font-size: 17px; }
-            .navbar .menu-toggle { min-width: 44px; min-height: 44px; z-index: 1002; }
-        }
         #installSchool { background: white; color: #172e59; cursor: pointer; }
         #installSchool[hidden] { display: none; }
         #installHelp {
@@ -58,6 +43,9 @@
         #installHelp p { margin: 12px 0 20px; }
         #installHelp button { cursor: pointer; }
     </style>
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <link rel="stylesheet" href="css/school-footer.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 
 <body>
@@ -80,6 +68,8 @@
                             <br>Kawkab Al Ouloum</span></span>
                 </a>
                 <!-- Menu de navigation -->
+                <a href="login.html" class="quick-login">دخول</a>
+                <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
                 <div class="nav-menu" id="navMenu">
                     <ul class="nav-list">
                         <li><a href="index.html" class="active">الرئيسية</a></li>
@@ -93,9 +83,9 @@
 
                     <!-- User Actions -->
                     <div class="nav-actions">
-                        <a href="login.html" target="_blank" rel="noopener noreferrer" class="btn-login">
+                        <a href="login.html" class="btn-login">
                             <i class="fas fa-school"></i>
-                            <span>LOGIN </span>
+                            <span>تسجيل الدخول</span>
                         </a>
                         <a href="inscription.html" class="btn-register">
                             <i class="fas fa-user-plus"></i>
@@ -103,11 +93,6 @@
                         </a>
                     </div>
                 </div>
-
-                <!-- Menu mobile toggle -->
-                <button type="button" class="menu-toggle" id="menuToggle" aria-label="القائمة" aria-controls="navMenu">
-                    <i class="fas fa-bars"></i>
-                </button>
             </div>
         </div>
     </nav>
@@ -121,26 +106,21 @@
 
         <div class="container">
             <div class="hero-content">
-                <div class="hero-badge" data-aos="fade-up">
-                    <div class="marquee">
-                        <span>✨ مجتمع من التميز والابتكار✨ مجتمع من التميز والابتكار✨ مجتمع من التميز والابتكار✨</span>
-                    </div>
-                </div>
+                <p class="school-kicker">مجتمع من التميز والابتكار</p>
 
                 <h1 class="hero-title" data-aos="fade-up" data-aos-delay="100">
-                    ابنِ <span class="highlight" style="color: rgb(0, 0, 0);">مستقبلك</span><br>
-                    مع <span style="color: black;">كوكب العلوم</span>
+                    ابنِ مستقبلك<br>مع <span>كوكب العلوم</span>
                 </h1>
 
-                <p class="hero-description" data-aos="fade-up" data-aos-delay="200"
-                    style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-size:140%;">
+                <p class="hero-description">
                     تعليم عصري في بيئة آمنة. منصة رقمية متكاملة للتسجيل،
                     استخراج بيان النقط، وتتبع الغياب.
                 </p>
 
                 <div class="hero-buttons" data-aos="fade-up" data-aos-delay="300">
-                    <a href="lessons.html" class="btn btn-primary">
-                        Plate-forme lessons
+                    <a href="login.html" class="btn btn-primary">دخول التلميذ وولي الأمر <span aria-hidden="true">←</span></a>
+                    <a href="lessons.html" class="btn btn-outline">
+                        منصة الدروس
                         <i class="fas fa-arrow-left"></i>
                     </a>
                     <a href="gallery.html" class="btn btn-outline">
@@ -158,19 +138,16 @@
     </section>
 
     <!-- ========== IMPORTANT NOTICE ========== -->
-    <section class="departments"
-        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem 0;">
+    <section class="school-notice">
         <div class="container">
-            <div
-                style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: center; text-align: center;">
-                <i class="fas fa-bullhorn" style="font-size: 2rem;"></i>
+            <div class="school-news">
+                <i class="fas fa-bullhorn"></i></i>
                 <div>
                     <strong style="font-size: 1.1rem;">إعلان هام للطلاب والأساتذة:</strong>
                     <span>المنصة الرقمية الآن متاحة! يمكنكم متابعة الدروس، الواجبات، والنتائج مباشرة من الفضاء
                         الرقمي.</span>
                 </div>
-                <a href="teacher.html"
-                    style="background: white; color: #667eea; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; font-weight: 600;">
+                <a href="teacher.html">
                     <i class="fas fa-sign-in-alt"></i> دخول الأساتذة
                 </a>
             </div>
@@ -228,10 +205,7 @@
             <div class="about-content">
                 <div class="about-image" data-aos="fade-left">
                     <img src="images/kaoukab_alouloum6.jpg" alt="عن كوكب العلوم">
-                    <div class="experience-badge">
-                        <span class="years">+25</span>
-                        <span class="text">عاماً من<br>التميز</span>
-                    </div>
+                    <div class="experience-badge">أساتذة ذوو خبرة عالية</div>
                 </div>
 
                 <div class="about-text" data-aos="fade-right">
@@ -544,89 +518,74 @@
         </div>
     </section>
 
-    <!-- ========== FOOTER (معدل بالكامل مع جميع المعلومات) ========== -->
-    <footer class="footer">
+    <footer class="school-footer">
         <div class="container">
-            <div class="footer-grid">
-                <!-- Column 1: About -->
-                <div class="footer-col">
-                    <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum" class="footer-logo">
-                    <p>مؤسسة تعليمية رائدة في المغرب تأسست عام 1999، نقدم تعليماً عصرياً بجودة عالية لجميع الأطوار
-                        التعليمية.</p>
-                    <div class="footer-social">
-                        <a
-                            href="https://www.facebook.com/p/%C3%89tablissement-Kawkab-Alouloum-%D9%85%D8%A4%D8%B3%D8%B3%D8%A9-%D9%83%D9%88%D9%83%D8%A8-%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85-61550978880371/"><i
-                                class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+            <div class="sf-directory">
+                <div class="sf-intro">
+                    <div class="sf-signature">
+                        <img src="images/kawkab_alouloum.jpeg" width="56" height="56" alt="">
+                        <div>
+                            <strong>مؤسسة كوكب العلوم</strong>
+                            <span lang="fr" dir="ltr">Établissement Kawkab Al Ouloum Private School</span>
+                        </div>
                     </div>
+                    <p>منذ 1999، نقدم تعليماً عصرياً لجميع الأطوار التعليمية في المغرب.</p>
+                    <a href="https://www.facebook.com/p/%C3%89tablissement-Kawkab-Alouloum-%D9%85%D8%A4%D8%B3%D8%B3%D8%A9-%D9%83%D9%88%D9%83%D8%A8-%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85-61550978880371/">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-3h2.4V9.7c0-2.6 1.6-4.1 4-4.1l2.3.2v2.6h-1.5c-1.2 0-1.6.7-1.6 1.6v1.9h3l-.5 3h-2.5v7A10 10 0 0 0 22 12Z"/></svg>
+                        تابعنا على فيسبوك
+                    </a>
                 </div>
 
-                <!-- Column 2: Quick Links -->
-                <div class="footer-col">
-                    <h4>روابط سريعة</h4>
-                    <ul>
-                        <li><a href="index.html"><i class="fas fa-chevron-left"></i> الرئيسية</a></li>
-                        <li><a href="teachers.html"><i class="fas fa-chevron-left"></i> أساتذتنا</a></li>
-                        <li><a href="inscription.html"><i class="fas fa-chevron-left"></i> تسجيل التلاميذ</a></li>
-                        <li><a href="lessons.html"><i class="fas fa-chevron-left"></i> الدروس الرقمية</a></li>
-                        <li><a href="programs.html"><i class="fas fa-chevron-left"></i> تتبع الغياب</a></li>
-                        <li><a href="les notes.html"><i class="fas fa-chevron-left"></i> استخراج بيان النقط</a></li>
-                        <li><a href="gallery.html"><i class="fas fa-chevron-left"></i> معرض الصور</a></li>
-                        <li><a href="contact.html"><i class="fas fa-chevron-left"></i> اتصل بنا</a></li>
-                        <li><a href="admin.html"><i class="fas fa-user-shield"
-                                    style="font-size: xx-large; position: right;"></i> </a></li>
-                    </ul>
-                </div>
+                <nav aria-labelledby="sf-school">
+                    <h2 id="sf-school">المؤسسة</h2>
+                    <a href="index.html">الرئيسية</a>
+                    <a href="teachers.html">أساتذتنا</a>
+                    <a href="gallery.html">معرض الصور</a>
+                    <a href="contact.html">اتصل بنا</a>
+                    <a href="admin.html">فضاء الإدارة</a>
+                </nav>
 
-                <!-- Column 3: Services -->
-                <div class="footer-col">
-                    <h4>خدماتنا</h4>
-                    <ul>
-                        <li><a href="inscription.html"><i class="fas fa-chevron-left"></i> التسجيل الإلكتروني</a></li>
-                        <li><a href="les notes.html"><i class="fas fa-chevron-left"></i> استخراج بيان النقط</a></li>
-                        <li><a href="lessons.html"><i class="fas fa-chevron-left"></i> مكتبة الدروس</a></li>
-                        <li><a href="https://moutamadris.men.gov.ma/moutamadris/Account" target="_blank"><i
-                                    class="fas fa-chevron-left"></i> MASAR</a></li>
-                        <li><a href="programs.html"><i class="fas fa-chevron-left"></i> تتبع الغياب</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-left"></i> قاعة المطالعة</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-left"></i> الدعم المدرسي</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-left"></i> الأنشطة الرياضية</a></li>
-                    </ul>
-                </div>
+                <nav aria-labelledby="sf-services">
+                    <h2 id="sf-services">خدمات التلميذ</h2>
+                    <a href="inscription.html">التسجيل الإلكتروني</a>
+                    <a href="les notes.html">بيان النقط</a>
+                    <a href="lessons.html">مكتبة الدروس</a>
+                    <a href="programs.html">تتبع الغياب</a>
+                    <a href="https://moutamadris.men.gov.ma/moutamadris/Account" target="_blank" rel="noopener noreferrer">
+                        مسار
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+                    </a>
+                </nav>
 
-                <!-- Column 4: Contact Info -->
-                <div class="footer-col">
-                    <h4>اتصل بنا</h4>
-                    <ul class="footer-contact">
-                        <li><i class="fas fa-map-marker-alt"></i> Établissement Kawkab Al Ouloum Private School</li>
-                        <li><i class="fas fa-phone"></i> 0676769888</li>
-                        <li><i class="fas fa-envelope"></i> contact@kawkab-ouloum.ma</li>
-                        <li><i class="fas fa-envelope"></i> support@kawkab-ouloum.ma</li>
-                        <li><i class="fas fa-clock"></i> الإثنين - السبت: 8:00 - 17:00</li>
-                    </ul>
+                <div class="sf-contact">
+                    <h2>تواصل معنا</h2>
+                    <a href="tel:0676769888">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-2.6 2.4a16 16 0 0 0 6.2 6.2L16 14l5 2v4c0 1-.7 1.6-2 1.5C10 20.7 3.3 14 2.5 5 2.4 3.7 3 3 4 3Z"/></svg>
+                        <bdi dir="ltr">06 76 76 98 88</bdi>
+                    </a>
+                    <a href="mailto:contact@kawkab-ouloum.ma">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                        <bdi dir="ltr">contact@kawkab-ouloum.ma</bdi>
+                    </a>
+                    <a href="mailto:support@kawkab-ouloum.ma">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-4a9 9 0 0 1 18 0v4M21 16c0 4-3 5-9 5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></svg>
+                        <bdi dir="ltr">support@kawkab-ouloum.ma</bdi>
+                    </a>
+                    <p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>
+                        <span>الإثنين إلى السبت <bdi dir="ltr">08:00 – 17:00</bdi></span>
+                    </p>
                 </div>
             </div>
-
-            <!-- Footer Bottom -->
-            <div class="footer-bottom">
-                <div class="copyright">
-                    <p>&copy; 1999 - 2026 مؤسسة كوكب العلوم التعليمية. جميع الحقوق محفوظة.</p>
-                </div>
-                <div class="footer-links">
-                    <a href="#">سياسة الخصوصية</a>
-                    <a href="#">شروط الاستخدام</a>
-                    <a href="#">خريطة الموقع</a>
-                    <a href="#">الشهادة</a>
-                </div>
+            <div class="sf-end">
+                <p>© <bdi dir="ltr">1999 – 2026</bdi> مؤسسة كوكب العلوم التعليمية<span>جميع الحقوق محفوظة</span></p>
+                <a href="login.html">
+                    فضاء التلميذ وولي الأمر
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                </a>
             </div>
         </div>
     </footer>
-    <br>
-
-    <br>
 
     <!-- Scripts -->
     <script src="js/site-demo.js?v=20260926_all"></script>

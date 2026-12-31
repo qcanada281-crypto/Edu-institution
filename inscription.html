@@ -164,6 +164,8 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 <body class="inner-page">
 
@@ -173,9 +175,7 @@
                 <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
                 <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
                 <a href="index.html">الرئيسية</a>
                 <a href="inscription.html" class="active">التسجيل الأولي</a>
@@ -200,7 +200,7 @@
                         <div class="form-grid">
                             <div class="field">
                                 <label for="student_code">كود الطالب *</label>
-                                <input id="student_code" name="student_code" type="text" placeholder="مثال: STU2026002" required>
+                                <input id="student_code" name="student_code" type="text" placeholder="مثال: STU2026002" required dir="ltr" spellcheck="false" autocapitalize="characters">
                             </div>
                             <div class="field">
                                 <label for="class_name">القسم *</label>
@@ -208,15 +208,15 @@
                             </div>
                             <div class="field">
                                 <label for="first_name">الاسم *</label>
-                                <input id="first_name" name="first_name" type="text" required>
+                                <input id="first_name" name="first_name" type="text" required autocomplete="given-name">
                             </div>
                             <div class="field">
                                 <label for="last_name">اللقب *</label>
-                                <input id="last_name" name="last_name" type="text" required>
+                                <input id="last_name" name="last_name" type="text" required autocomplete="family-name">
                             </div>
                             <div class="field">
                                 <label for="birth_date">تاريخ الازدياد *</label>
-                                <input id="birth_date" name="birth_date" type="date" required onchange="fillTestDate()">
+                                <input id="birth_date" name="birth_date" type="date" required onchange="fillTestDate()" autocomplete="bday">
                                 <small style="color: #666; font-size: 0.8rem;">مثال: 2008-04-16</small>
                             </div>
                             <div class="field">
@@ -238,27 +238,27 @@
                             </div>
                             <div class="field">
                                 <label for="phone">هاتف التلميذ</label>
-                                <input id="phone" name="phone" type="tel" placeholder="05xxxxxxxx">
+                                <input id="phone" name="phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel" dir="ltr">
                             </div>
                             <div class="field">
                                 <label for="email">بريد التلميذ</label>
-                                <input id="email" name="email" type="email" placeholder="student@email.com">
+                                <input id="email" name="email" type="email" placeholder="student@email.com" autocomplete="email" dir="ltr">
                             </div>
                             <div class="field field-full">
                                 <label for="address">العنوان</label>
-                                <input id="address" name="address" type="text" placeholder="الحي / المدينة">
+                                <input id="address" name="address" type="text" placeholder="الحي / المدينة" autocomplete="street-address">
                             </div>
                             <div class="field">
                                 <label for="guardian_name">اسم ولي الأمر *</label>
-                                <input id="guardian_name" name="guardian_name" type="text" required>
+                                <input id="guardian_name" name="guardian_name" type="text" required autocomplete="section-guardian name">
                             </div>
                             <div class="field">
                                 <label for="guardian_phone">هاتف ولي الأمر *</label>
-                                <input id="guardian_phone" name="guardian_phone" type="tel" required>
+                                <input id="guardian_phone" name="guardian_phone" type="tel" required autocomplete="section-guardian tel" dir="ltr">
                             </div>
                             <div class="field field-full">
                                 <label for="guardian_email">بريد ولي الأمر</label>
-                                <input id="guardian_email" name="guardian_email" type="email">
+                                <input id="guardian_email" name="guardian_email" type="email" autocomplete="section-guardian email" dir="ltr">
                             </div>
                         </div>
                         <button class="btn btn-primary btn-block" type="submit">

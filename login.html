@@ -2,135 +2,158 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Etudiant - KAWKAB AL OUOLOUM</title>
-    <link rel="stylesheet" href="css/portal.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Espace élève et parent | Kawkab Al Ouloum</title>
+    <link rel="stylesheet" href="css/portal.css?v=20261231-records">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@36,500;36,600&amp;display=swap">
+    <link rel="stylesheet" href="css/notices.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Cairo:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" href="css/portal-access.css?v=20261231-mobile">
 </head>
 <body>
     <div class="portal-container">
         <!-- Login Section -->
-        <div class="login-section" id="loginSection">
-            <div class="login-header">
-                <div class="logo">
-                    <img src="images/kawkab_alouloum.jpeg" alt="KAWKAB AL OULOU" onerror="this.style.display='none'">
-                    <h1>KAWKAB AL OULOU</h1>
+        <main class="login-section access-stage" id="loginSection">
+            <section class="access-card">
+                <header class="access-head student-sky">
+                    <a href="index.html" class="access-home"><img src="images/kawkab_alouloum.jpeg" width="44" height="44" alt="">Kawkab Al Ouloum</a>
+                    <h1>Espace élève et parent</h1>
+                </header>
+                <form id="loginForm" class="login-form">
+                    <div class="access-roles" role="group" aria-label="Choisir votre espace">
+                        <select id="portalReader" tabindex="-1" aria-hidden="true">
+                            <option value="student">Élève</option><option value="parent">Parent</option>
+                        </select>
+                        <button type="button" data-reader="student" aria-pressed="true"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9M6 11v6q6 5 12 0v-6m4-2v7"/></svg>Élève</button>
+                        <button type="button" data-reader="parent" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21a7 6 0 0 1 14 0M16 4c4 1 4 7 0 8m2 4q4 1 4 5"/></svg>Parent</button>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentCode">Code élève</label>
+                        <input type="text" id="studentCode" name="student_code" required autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Votre code élève">
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDate">Date de naissance de l’élève</label>
+                        <input type="date" id="birthDate" name="birth_date" autocomplete="bday" required>
+                    </div>
+                    <div class="form-group" hidden>
+                        <label for="guardianPhone">Téléphone du parent enregistré à l’école</label>
+                        <input type="tel" id="guardianPhone" autocomplete="tel" inputmode="tel">
+                    </div>
+                    <button type="submit" class="btn-login">Se connecter <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+                    <div id="loginFeedback" class="login-feedback" aria-live="polite" dir="auto"></div>
+                </form>
+                <div class="login-links">
+                    <a href="reset_password.html">Besoin d’aide pour vous connecter ?</a>
                 </div>
-                <h2>Portail Etudiant/Parent</h2>
-                <p>Connexion simplifiee: code eleve + date de naissance</p>
-            </div>
-            
-            <form id="loginForm" class="login-form">
-                <div class="form-group">
-                    <label for="studentCode">
-                        <i class="fas fa-id-card"></i>
-                        Code eleve
-                    </label>
-                    <input type="text" id="studentCode" name="student_code" required 
-                           placeholder="Ex: STU2026001">
-                </div>
-                
-                <div class="form-group">
-                    <label for="birthDate">
-                        <i class="fas fa-cake-candles"></i>
-                        Date de naissance
-                    </label>
-                    <input type="date" id="birthDate" name="birth_date" required>
-                </div>
-
-                <button type="submit" class="btn-login">
-                    <i class="fas fa-sign-in-alt"></i>
-                    Se connecter
-                </button>
-
-                <div id="loginFeedback" class="login-feedback" aria-live="polite"></div>
-            </form>
-
-            <div class="test-credentials" id="testCredentials">
-                <h3><i class="fas fa-flask"></i> Compte test</h3>
-                <p><strong>Code:</strong> <code>G132026001</code></p>
-                <p><strong>Date naissance:</strong> <code>2008-04-16</code></p>
-                <button type="button" class="btn-test-fill" id="fillTestStudent">
-                    Remplir automatiquement
-                </button>
-            </div>
-            <br>
-            <br>
-            
-             <div class="login-links">
-                <a href="reset_password.html" class="forgot-password-link">
-                    <i class="fas fa-key"></i>
-                    Mot de passe oublié ?
-                </a>
-                <a href="index.html" class="back-link">
-                    <i class="fas fa-arrow-right"></i>
-                    Retour au site principal
-                </a>
-            </div>
-        </div>
+            </section>
+            <a class="access-back" href="index.html"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à l’accueil</a>
+        </main>
 
         <!-- Dashboard Section -->
         <div class="dashboard-section" id="dashboardSection" style="display: none;">
-            <nav class="dashboard-nav">
-                <div class="nav-brand">
-                    <img src="images/kawkab_alouloum.jpeg" alt="KAWKAB AL OULOU" onerror="this.style.display='none'" style="border-radius: 25%;">
-                    <span>KAWKAB AL OULOUM</span>
-                </div>
-                <div class="student-info">
-                    <div class="student-details">
-                        <span class="student-name" id="displayStudentName">Nom Étudiant</span>
-                        <span class="student-class" id="displayStudentClass">Classe</span>
+            <nav class="dashboard-nav" aria-label="Compte">
+                <div class="portal-width">
+                    <a class="nav-brand" href="index.html">
+                        <img src="images/kawkab_alouloum.jpeg" alt="">
+                        Kawkab Al Ouloum
+                    </a>
+                    <div class="student-info">
+                        <button id="noticeBell" type="button" aria-label="Notifications" aria-haspopup="dialog">
+                            <svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7ZM10 20a2.5 2.5 0 0 0 4 0M12 2v2"/></svg><b hidden>0</b>
+                        </button>
+                        <div class="student-details">
+                            <span id="displayStudentName" dir="auto"></span>
+                            <span id="displayStudentClass" dir="auto"></span>
+                        </div>
+                        <button class="btn-logout" type="button" onclick="logout()" aria-label="Déconnexion" title="Déconnexion">
+                            <svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M9 12h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span>
+                        </button>
                     </div>
-                    <button class="btn-logout" onclick="logout()">
-                        <i class="fas fa-sign-out-alt"></i>
-                        Déconnexion
-                    </button>
                 </div>
             </nav>
-            
-            <div class="dashboard-content">
-                <!-- Stats Cards -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <i class="fas fa-chart-line"></i>
-                        <div class="stat-info">
-                            <span class="stat-value" id="averageGrade">--</span>
-                            <span class="stat-label">Moyenne Générale</span>
+
+            <main class="dashboard-content portal-width">
+                <section class="journal" aria-labelledby="greeting">
+                    <div class="journal-cover">
+                        <svg class="sky" viewBox="0 0 560 190" aria-hidden="true" fill="none">
+                            <defs>
+                                <path id="nova" d="M0 -8 Q.5 -.5 7 0 Q.5 .5 0 8 Q-.5 .5 -7 0 Q-.5 -.5 0 -8" fill="#ffe5aa"/>
+                                <pattern id="dust" patternUnits="userSpaceOnUse" width="136" height="108" fill="#fff">
+                                    <circle cx="28" cy="46" r="1.3"/><circle cx="61" cy="84" r=".75"/>
+                                    <circle cx="126" cy="17" r="1"/><circle cx="93" cy="58" r=".7"/>
+                                </pattern>
+                            </defs>
+                            <path fill="url(#dust)" d="M0 0h560v190H0z"/>
+                            <g transform="translate(340 93) rotate(-19)" stroke="#f0cd85" stroke-width=".9">
+                                <ellipse rx="130" ry="43" opacity=".85"/>
+                                <ellipse rx="217" ry="73" opacity=".56"/>
+                                <ellipse rx="325" ry="108" opacity=".4"/>
+                                <circle r="93" opacity=".33" stroke-dasharray="2 5"/>
+                                <circle r="76" opacity=".3"/>
+                                <circle cx="-178" cy="-42" r="9" fill="#afbdf9"/>
+                                <circle cx="108" cy="24" r="5" fill="#ffdb92"/>
+                                <circle cx="202" cy="27" r="12" fill="#363d80"/>
+                                <ellipse cx="202" cy="27" rx="22" ry="3"/>
+                            </g>
+                            <path fill="#ffdf98" d="M344 37a56 56 0 1 0 47 81A54 54 0 0 1 344 37Z"/>
+                            <use href="#nova" x="369" y="73"/><use href="#nova" x="231" y="105"/>
+                            <use href="#nova" x="86" y="128"/><use href="#nova" x="449" y="144"/>
+                            <use href="#nova" x="488" y="22"/><use href="#nova" x="275" y="34"/>
+                        </svg>
+                        <div class="journal-copy">
+                            <p id="portalRole"></p>
+                            <h1 id="greeting"></h1>
+                            <div class="journal-meta">
+                                <span id="journalClass"></span>
+                                <time id="journalDate"></time>
+                            </div>
                         </div>
                     </div>
-                    <div class="stat-card">
-                        <i class="fas fa-calendar-check"></i>
-                        <div class="stat-info">
-                            <span class="stat-value" id="attendanceRate">--%</span>
-                            <span class="stat-label">Taux de présence</span>
+                    <dl class="stats-grid">
+                        <div class="grade-stat">
+                            <dt><span class="stat-icon"><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M4 3v17h17M8 14l4-5 3 3 6-7M17 5h4v4"/></svg></span>Moyenne du semestre</dt>
+                            <dd><span id="averageGrade">—</span><small> / 20</small></dd>
                         </div>
-                    </div>
-                    <div class="stat-card">
-                        <i class="fas fa-clipboard-list"></i>
-                        <div class="stat-info">
-                            <span class="stat-value" id="totalAbsences">--</span>
-                            <span class="stat-label">Absences</span>
+                        <div class="presence-stat">
+                            <dt><span class="stat-icon"><span id="presenceRing"></span></span>Taux de présence</dt>
+                            <dd id="attendanceRate">—</dd>
                         </div>
-                    </div>
-                    <div class="stat-card">
-                        <i class="fas fa-layer-group"></i>
-                        <div class="stat-info">
-                            <span class="stat-value" id="studentLevel">--</span>
-                            <span class="stat-label">Niveau</span>
+                        <div class="absence-stat">
+                            <dt><span class="stat-icon"><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M4 8h16M8 2v4m8-4v4M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 13h2m4 0h2m-8 4h2"/></svg></span>Absences</dt>
+                            <dd id="totalAbsences">—</dd>
                         </div>
+                        <div class="level-stat">
+                            <dt><span class="stat-icon"><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg></span>Niveau</dt>
+                            <dd id="studentLevel" dir="auto">—</dd>
+                        </div>
+                    </dl>
+                </section>
+                <button id="noticeStrip" type="button" dir="auto" hidden></button>
+                <dialog id="noticeDialog" aria-labelledby="noticeHeading" dir="rtl">
+                    <header><h2 id="noticeHeading">الإشعارات</h2><button id="noticeClose" aria-label="إغلاق">×</button></header>
+                    <div class="notice-tools">
+                        <button id="noticeAll">تحديد الكل كمقروء</button>
+                        <button id="noticePush" hidden>تفعيل إشعارات الجهاز</button>
                     </div>
-                </div>
-                
+                    <p id="noticeStatus" role="status"></p>
+                    <div id="noticeFeed"></div>
+                    <button id="noticeMore" hidden>عرض المزيد</button>
+                </dialog>
                 <!-- Main Content Grid -->
+                <div class="record-sync">
+                    <span id="recordStatus" role="status"></span>
+                    <button type="button" id="refreshRecords">↻ Actualiser</button>
+                </div>
                 <div class="content-grid">
                     <!-- Grades Section -->
                     <div class="content-card">
                         <div class="card-header">
-                            <h3><i class="fas fa-star"></i> Notes et Résultats</h3>
+                            <h3><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Notes et résultats</h3>
                             <label for="semesterSelect" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Sélectionner le semestre</label>
                             <select id="semesterSelect" name="semesterSelect" aria-label="Sélectionner le semestre" onchange="loadGrades()">
                                 <option value="S1">Semestre 1</option>
@@ -142,10 +165,10 @@
                                 <thead>
                                     <tr>
                                         <th>Matière</th>
-                                        <th>Continu</th>
-                                        <th>Examen</th>
-                                        <th>Coeff</th>
-                                        <th>Moyenne</th>
+                                        <th scope="col" aria-label="Contrôle continu"><span>Continu</span><abbr title="Contrôle continu">Cont.</abbr></th>
+                                        <th scope="col" aria-label="Examen"><span>Examen</span><abbr title="Examen">Exam.</abbr></th>
+                                        <th scope="col" aria-label="Coefficient"><span>Coeff.</span><abbr title="Coefficient">Coef.</abbr></th>
+                                        <th scope="col" aria-label="Moyenne"><span>Moyenne</span><abbr title="Moyenne">Moy.</abbr></th>
                                     </tr>
                                 </thead>
                                 <tbody id="gradesBody">
@@ -158,7 +181,7 @@
                     <!-- Attendance Section -->
                     <div class="content-card">
                         <div class="card-header">
-                            <h3><i class="fas fa-user-clock"></i> Absences et Retards</h3>
+                            <h3><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2"/></svg>Absences et retards</h3>
                         </div>
                         <div class="card-body" id="attendanceTable">
                             <table class="data-table">
@@ -180,18 +203,18 @@
                     <!-- Announcements Section -->
                     <div class="content-card announcements-card">
                         <div class="card-header">
-                            <h3><i class="fas fa-bullhorn"></i> Annonces Importantes</h3>
+                            <h3><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M4 9h6l10-5v16l-10-5H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2ZM10 9v6M5 15l2 6h4l-2-6"/></svg>Annonces des enseignants</h3>
                         </div>
                         <div class="card-body" id="announcementsList">
                             <p class="text-center">Chargement des annonces...</p>
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
         </div>
     </div>
 
-    <script src="js/site-demo.js?v=20260926_all"></script>
-    <script src="js/portal.js?v=20260720-attachments"></script>
+    <script src="js/portal-notices.js?v=2"></script>
+    <script src="js/portal.js?v=20261231-mobile"></script>
 </body>
 </html>

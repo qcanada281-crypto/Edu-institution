@@ -69,15 +69,12 @@ if ($action === 'add_grade') {
     }
 
     try {
-        if ($studentId <= 0 && $studentCode !== '') {
-            $studentByCode = db_query(
-                'SELECT id FROM students WHERE student_code = :student_code LIMIT 1',
-                ['student_code' => $studentCode]
-            )->fetch();
-
-            if ($studentByCode) {
-                $studentId = (int) ($studentByCode['id'] ?? 0);
+        if ($studentCode !== '') {
+            $resolved = (int) db_query('SELECT id FROM students WHERE student_code=?', [$studentCode])->fetchColumn();
+            if (!$resolved || ($studentId > 0 && $studentId !== $resolved)) {
+                json_response(false, 'تأكد من كود التلميذ المسجل ثم حدّث اللائحة.', [], 409);
             }
+            $studentId = $resolved;
         }
 
         if ($studentId <= 0) {
@@ -260,15 +257,12 @@ if ($action === 'add_attendance') {
     }
 
     try {
-        if ($studentId <= 0 && $studentCode !== '') {
-            $studentByCode = db_query(
-                'SELECT id FROM students WHERE student_code = :student_code LIMIT 1',
-                ['student_code' => $studentCode]
-            )->fetch();
-
-            if ($studentByCode) {
-                $studentId = (int) ($studentByCode['id'] ?? 0);
+        if ($studentCode !== '') {
+            $resolved = (int) db_query('SELECT id FROM students WHERE student_code=?', [$studentCode])->fetchColumn();
+            if (!$resolved || ($studentId > 0 && $studentId !== $resolved)) {
+                json_response(false, 'تأكد من كود التلميذ المسجل ثم حدّث اللائحة.', [], 409);
             }
+            $studentId = $resolved;
         }
 
         if ($studentId <= 0) {

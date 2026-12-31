@@ -1,35 +1,43 @@
 <?php
 declare(strict_types=1);
 
+session_name('SchoolPortal');
 require_once __DIR__ . '/config.php';
+header('Cache-Control: no-store');
 
 ensure_students_table();
 
 ensure_post_request();
 
-$missing = require_fields($_POST, ['student_code', 'birth_date']);
-if (!empty($missing)) {
-    json_response(false, 'المرجو إدخال كود الطالب وتاريخ الازدياد.');
-}
+function login_portal_student(): array
+{
+    $missing = require_fields($_POST, ['student_code', 'birth_date']);
+    if (!empty($missing)) {
+        json_response(false, 'المرجو إدخال كود الطالب وتاريخ الازدياد.');
+    }
 
-$studentCode = strtoupper(clean_input((string) ($_POST['student_code'] ?? '')));
-$birthDate = clean_input((string) ($_POST['birth_date'] ?? ''));
+    $studentCode = strtoupper(clean_input((string) ($_POST['student_code'] ?? '')));
+    $birthDate = clean_input((string) ($_POST['birth_date'] ?? ''));
 
-if (!preg_match('/^[A-Z0-9\-]{5,20}$/', $studentCode)) {
-    json_response(false, 'صيغة كود الطالب غير صحيحة.');
-}
+    if (!preg_match('/^[A-Z0-9\-]{5,20}$/', $studentCode)) {
+        json_response(false, 'صيغة كود الطالب غير صحيحة.');
+    }
 
-if (!preg_match('/^\d{4}\-\d{2}\-\d{2}$/', $birthDate)) {
-    json_response(false, 'تاريخ الازدياد غير صالح.');
-}
+    if (!preg_match('/^\d{4}\-\d{2}\-\d{2}$/', $birthDate)) {
+        json_response(false, 'تاريخ الازدياد غير صالح.');
+    }
 
-try {
+    $reader = ($_POST['reader'] ?? '') === 'parent' ? 'parent' : 'student';
+    if (!check_rate_limit('portal_login', 20, 60)) {
+        json_response(false, 'Veuillez patienter une minute.', [], 429);
+    }
     $student = db_query(
         'SELECT
             id,
             student_code,
             first_name,
             last_name,
+            guardian_phone,
             class_name,
             level,
             birth_date
@@ -43,8 +51,32 @@ try {
         ]
     )->fetch();
 
-    if (!$student) {
+    $phone = static fn($value) => preg_replace('/[^0-9]/', '', (string)$value);
+    $registered = $phone($student['guardian_phone'] ?? '');
+    if (!$student || ($reader === 'parent' && (strlen($registered)<8
+        || !hash_equals($registered, $phone($_POST['guardian_phone'] ?? ''))))) {
         json_response(false, 'المعطيات غير صحيحة. تأكد من كود الطالب وتاريخ الازدياد.', [], 401);
+    }
+    return [$student, $reader];
+}
+
+try {
+    $refresh = ($_POST['action'] ?? '') === 'records';
+    if ($refresh) {
+        $token = $_SERVER['HTTP_X_PORTAL_TOKEN'] ?? '';
+        if (empty($_SESSION['portal_token']) || !hash_equals($_SESSION['portal_token'], $token)
+            || ($_SESSION['user_role'] ?? '') !== 'student' || empty($_SESSION['logged_in'])) {
+            json_response(false, 'Session expirée.', [], 401);
+        }
+        $student = db_query(
+            'SELECT id, student_code, first_name, last_name, class_name, level FROM students WHERE id=?',
+            [(int)$_SESSION['user_id']]
+        )->fetch();
+        if (!$student) json_response(false, 'Session expirée.', [], 401);
+        $reader = $_SESSION['reader'];
+        session_write_close();
+    } else {
+        [$student, $reader] = login_portal_student();
     }
 
     $gradeRows = db_query(
@@ -94,9 +126,11 @@ try {
         ];
     }
 
+    $subjectColumn = has_table_column('attendance', 'absence_subject') ? 'absence_subject' : 'NULL AS absence_subject';
     $attendanceRows = db_query(
         'SELECT
             absence_date,
+            ' . $subjectColumn . ',
             session_label,
             justified,
             notes
@@ -118,6 +152,7 @@ try {
         $attendanceRecords[] = [
             'absence_date' => (string) $row['absence_date'],
             'session_label' => (string) $row['session_label'],
+            'absence_subject' => (string) ($row['absence_subject'] ?? ''),
             'justified' => $isJustified,
             'notes' => $row['notes'] !== null ? (string) $row['notes'] : '',
         ];
@@ -134,7 +169,16 @@ try {
     $semesters = array_keys($gradesBySemester);
     sort($semesters);
 
-    json_response(true, 'تم تسجيل الدخول بنجاح.', [
+    if (!$refresh) {
+        secure_session_regenerate();
+        $_SESSION = [
+            'user_id'=>(int)$student['id'], 'user_role'=>'student', 'logged_in'=>true,
+            'reader'=>$reader, 'portal_token'=>bin2hex(random_bytes(24))
+        ];
+    }
+    json_response(true, $refresh ? '' : 'تم تسجيل الدخول بنجاح.', [
+        'reader'=>$reader,
+        'token'=>$_SESSION['portal_token'],
         'student' => [
             'student_code' => (string) $student['student_code'],
             'full_name' => (string) $student['first_name'] . ' ' . (string) $student['last_name'],
@@ -159,6 +203,6 @@ try {
     ]);
 } catch (Throwable $exception) {
     error_log('Portal Auth Error: ' . $exception->getMessage());
-    json_response(false, 'وقع خطأ أثناء تسجيل الدخول للبوابة.', [], 500);
+    json_response(false, $refresh ? 'Actualisation impossible.' : 'وقع خطأ أثناء تسجيل الدخول للبوابة.', [], 500);
 }
 

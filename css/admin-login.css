@@ -1,3 +1,6 @@
+@media print {
+    .admin-line { display: none; }
+}
 /* These layout changes end as soon as the authenticated workspace takes over. */
 .admin-page:not(.workspace-active) {
     --login-ink: #122846;
@@ -100,7 +103,8 @@
     width: min(100%, 466px);
     min-width: 0;
     margin: 0 auto;
-    padding: 32px 38px 36px;
+    --login-pad: clamp(18px,5vw,34px);
+    padding: 0 var(--login-pad) 30px;
     background: #fff;
     border: 1px solid #dbe5f3;
     border-radius: 22px;
@@ -108,20 +112,36 @@
     transform: none;
     line-height: 1.5;
 }
-.login-intro { text-align: center; margin-bottom: 23px; }
+.login-intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+    padding: 27px var(--login-pad);
+    margin: 0 calc(-1 * var(--login-pad)) 24px;
+    border-radius: 21px 21px 0 0;
+    background:
+        linear-gradient(to left,#122c49 62%,transparent),
+        repeating-linear-gradient(45deg,#e5c58824 0 1px, transparent 1px 19px),
+        repeating-linear-gradient(-45deg,#e5c58824 0 1px, transparent 1px 19px),
+        #122c49;
+    border-bottom: 2px solid #dab579;
+    text-align: start;
+}
 .login-emblem {
     display: grid;
     place-items: center;
     width: 60px;
     height: 60px;
-    margin: 0 auto 13px;
+    grid-row: span 2;
     border-radius: 30px 30px 12px 12px;
-    background: #e8efff;
-    color: var(--login-blue);
+    background: #ffffff09;
+    border: 1px solid #e7c59180;
+    color: #f6d394;
     font-size: 26px;
 }
-#loginTitle { font-size: 26px; margin: 0; color: var(--login-ink); font-weight: 800; line-height: 1.5; }
-.login-intro p { font-size: 14px; color: var(--login-muted); margin: 5px 0 0; }
+#loginTitle { font-size: 25px; margin: 0; color: white; font-weight: 800; line-height: 1.5; }
+.login-intro p { font-size: 14px; color: #dce9fa; margin: 4px 0 0; }
 #adminLoginForm .form-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
 #adminLoginForm .field { gap: 7px; margin: 0; min-width: 0; }
 #adminLoginForm .field label { font-size: 14px; font-weight: 700; color: var(--login-ink); margin: 0; }
@@ -139,7 +159,7 @@
     justify-content: center;
     align-items: center;
     gap: 9px;
-    min-height: 43px;
+    min-height: 44px;
     border: 1px solid transparent;
     border-radius: 8px;
     font: 700 15px/1.4 Cairo, Tahoma, sans-serif;
@@ -155,22 +175,22 @@
     box-shadow: 0 2px 5px #163e8b14;
 }
 .login-input { position: relative; }
-.login-input > i, #adminLoginForm .password-toggle {
+.login-input > svg, #adminLoginForm .password-toggle {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     color: #607493;
 }
-.login-input > i { right: 16px; pointer-events: none; font-size: 16px; }
+.login-input > svg { right: 14px; }
 #adminLoginForm .password-toggle {
     left: 4px;
     right: auto;
-    height: 40px;
-    width: 40px;
+    height: 44px;
+    width: 44px;
     font-size: 16px;
 }
 #adminLoginForm .field input {
-    font: 500 15px/1.5 Cairo, Tahoma, sans-serif;
+    font: 500 16px/1.5 Cairo, Tahoma, sans-serif;
     background: #fff;
     border: 1px solid #cbd6e7;
     border-radius: 10px;
@@ -184,7 +204,9 @@
 #adminLoginForm #admin_code { padding-left: 48px; }
 #adminLoginForm input::placeholder { color: #647590; opacity: 1; }
 #adminLoginForm input:focus { border-color: var(--login-blue); box-shadow: 0 0 0 3px #deeaff; }
-#adminLoginForm .login-input:focus-within > i { color: var(--login-blue); }
+#adminLoginForm .login-input:focus-within > svg { color: var(--login-blue); }
+#adminLoginForm .password-toggle i,
+#adminLoginForm .password-toggle:not(.is-visible) .eye-slash { display: none; }
 #adminLoginPanel button:focus-visible, .login-home:focus-visible, .login-demo summary:focus-visible {
     outline: 3px solid #669afa;
     outline-offset: 3px;
@@ -219,13 +241,13 @@
     .admin-page:not(.workspace-active) .brand { font-size: 15px; gap: 8px; }
     .admin-page:not(.workspace-active) .brand img { width: 40px; height: 40px; }
     .admin-page:not(.workspace-active) .section-panel { padding: 10px 14px; }
-    #adminLoginPanel { padding: 23px clamp(16px, 5vw, 32px) 26px; border-radius: 17px; }
-    #loginTitle { font-size: 23px; }
-    .login-emblem { width: 49px; height: 49px; font-size: 21px; margin-bottom: 9px; }
-    .login-intro { margin-bottom: 18px; }
+    #adminLoginPanel { padding-bottom: 22px; border-radius: 17px; }
+    #loginTitle { font-size: clamp(18px,5.5vw,23px); }
+    .login-emblem { width: 44px; height: 46px; }
+    .login-intro { margin-bottom: 16px; padding-block: 18px; column-gap: 10px; border-radius: 16px 16px 0 0; }
+    .login-intro p { font-size: 13px; }
     #adminLoginForm .form-grid { gap: 14px; }
     #adminLoginForm button[type=submit] { margin-top: 19px; }
-    #adminLoginForm .field input { font-size: 16px; }
     .admin-page:not(.workspace-active) .footer { padding: 14px 10px; }
 }
 @media (max-width: 360px) {

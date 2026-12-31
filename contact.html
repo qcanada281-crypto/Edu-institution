@@ -18,6 +18,8 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 
 <body class="inner-page contact-page">
@@ -35,9 +37,7 @@
                 <img src="images/kawkab_alouloum.jpeg" alt="Kawkab Al Ouloum Logo">
                 <span>مؤسسة <strong>Kawkab Al Ouloum</strong></span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
                 <a href="index.html">الرئيسية</a>
                 <a href="contact.html" class="active">اتصل بنا</a>
@@ -62,15 +62,15 @@
                         <div class="form-grid">
                             <div class="field">
                                 <label for="contact_name">الاسم الكامل *</label>
-                                <input id="contact_name" name="name" type="text" required>
+                                <input id="contact_name" name="name" type="text" required autocomplete="name">
                             </div>
                             <div class="field">
                                 <label for="contact_email">البريد الإلكتروني *</label>
-                                <input id="contact_email" name="email" type="email" required>
+                                <input id="contact_email" name="email" type="email" required autocomplete="email" dir="ltr">
                             </div>
                             <div class="field">
                                 <label for="contact_phone">الهاتف</label>
-                                <input id="contact_phone" name="phone" type="tel">
+                                <input id="contact_phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
                             </div>
                             <div class="field">
                                 <label for="contact_subject">الموضوع</label>

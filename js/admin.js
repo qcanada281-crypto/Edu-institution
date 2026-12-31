@@ -446,7 +446,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const matchedStudent =
-            studentsCache.find((student) => normalizeStudentCode(student.student_code) === normalizedCode) || null;
+            studentsCache.find((student) => student.is_request !== "yes" &&
+                normalizeStudentCode(student.student_code) === normalizedCode) || null;
 
         if (!matchedStudent || Number(matchedStudent.id) <= 0) {
             idInput.value = "";
@@ -575,7 +576,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function populateStudentSelects(students) {
-        const allStudents = Array.isArray(students) ? students : [];
+        const allStudents = Array.isArray(students) ? students.filter(student => student.is_request !== "yes") : [];
         const reportOptions = ['<option value="">اختر تلميذا</option>']
             .concat(
                 allStudents.map((student) => {
@@ -1178,6 +1179,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         <td>
                             ${contactButtons}
                             ${reviewSection}
+                            ${activeRole === 'director' && item.status === 'approved' ?
+                                `<button type="button" class="btn btn-outline" data-absence-notice="${Number(item.id)}">إعداد إعلان الغياب</button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -1788,6 +1791,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function recordFormData(form, field, otherId) {
+        const data = new FormData(form);
+        const selected = document.getElementById(field + "_select").value;
+        data.set(field, selected === "أخرى" ? document.getElementById(otherId).value.trim() : selected);
+        return data;
+    }
+
     async function onGradeSubmit(event) {
         event.preventDefault();
         clearFeedback(gradeFeedback);
@@ -1811,7 +1821,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const formData = new FormData(gradeForm);
+        const formData = recordFormData(gradeForm, "subject_name", "subject_name_other_grades");
         if (matchedStudent && Number(matchedStudent.id) > 0) {
             formData.set("student_id", String(matchedStudent.id));
         } else if (normalizedCode !== "") {
@@ -1834,6 +1844,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             setFeedback(gradeFeedback, payload.message || "تمت إضافة النقطة بنجاح.", "success");
             gradeForm.reset();
+            window.toggleOtherSubjectInput?.("grades");
             resetStudentCodeSelection(
                 gradeStudentCodeInput,
                 gradeStudentIdInput,
@@ -1872,7 +1883,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const formData = new FormData(attendanceForm);
+        const formData = recordFormData(attendanceForm, "absence_subject", "absence_subject_other_attendance");
         if (matchedStudent && Number(matchedStudent.id) > 0) {
             formData.set("student_id", String(matchedStudent.id));
         } else if (normalizedCode !== "") {
@@ -1895,6 +1906,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             setFeedback(attendanceFeedback, payload.message || "تم تسجيل الغياب بنجاح.", "success");
             attendanceForm.reset();
+            window.toggleOtherSubjectInput?.("attendance");
             resetStudentCodeSelection(
                 attendanceStudentCodeInput,
                 attendanceStudentIdInput,
@@ -2367,9 +2379,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const passwordDialog = document.getElementById("adminPasswordDialog");
     const passwordForm = document.getElementById("adminPasswordForm");
     const passwordFeedback = document.getElementById("adminPasswordFeedback");
-    document.getElementById("adminPasswordBtn")?.addEventListener("click", () => {
-        clearFeedback(passwordFeedback);
-        passwordDialog.showModal();
+    async function passwordRequest(data) {
+        const role = activeRole;
+        data.set("expected_role", role);
+        const { status, payload } = await postForm(passwordForm.action, data);
+        if (role !== activeRole || dashboardPanel.hidden) return null;
+        if (status !== 403 && status !== 401) return payload;
+        passwordDialog.close();
+        passwordForm.reset();
+        handleUnauthorized();
+        loginRoleInput.value = role;
+        loginRoleInput.dispatchEvent(new Event("change", { bubbles: true }));
+        setFeedback(getLoginFeedbackElement(role),
+            "انتهت جلسة الإدارة أو تغيّر الحساب. سجّل الدخول مجدداً ثم افتح تغيير كلمة المرور.", "error");
+        loginEmailInput.focus();
+        return null;
+    }
+    document.getElementById("adminPasswordBtn")?.addEventListener("click", async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const check = new FormData();
+            check.set("action", "check_session");
+            const result = await passwordRequest(check);
+            if (!result) return;
+            if (!result.success) return alert(result.message);
+            clearFeedback(passwordFeedback);
+            passwordDialog.showModal();
+        } catch {
+            alert("تعذر التحقق من جلسة الإدارة. أعد تحميل الصفحة.");
+        } finally {
+            button.disabled = false;
+        }
     });
     document.getElementById("adminPasswordClose")?.addEventListener("click", () => passwordDialog.close());
     passwordDialog?.addEventListener("close", () => passwordForm.reset());
@@ -2385,7 +2426,8 @@ document.addEventListener("DOMContentLoaded", () => {
         save.disabled = true;
         clearFeedback(passwordFeedback);
         try {
-            const { payload } = await postForm(passwordForm.action, data);
+            const payload = await passwordRequest(data);
+            if (!payload) return;
             if (payload.success) passwordForm.reset();
             setFeedback(passwordFeedback, payload.message, payload.success ? "success" : "error");
         } catch {
@@ -2467,45 +2509,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    if (gradeForm) {
-        gradeForm.addEventListener("submit", function (event) {
-            // معالجة المادة: إذا اختار "أخرى"، نأخذ النص من input، وإلا من select
-            var select = document.getElementById('subject_name_select');
-            var otherInput = document.getElementById('subject_name_other_grades');
-            if (select && otherInput) {
-                if (select.value === 'أخرى') {
-                    // إذا اختار أخرى، نأخذ النص من input
-                    // نضبط قيمة input المخفي subject_name
-                    otherInput.name = 'subject_name';
-                    select.name = 'subject_name_select';
-                } else {
-                    // إذا اختار مادة من القائمة، نرسلها باسم subject_name
-                    select.name = 'subject_name';
-                    otherInput.name = 'subject_name_other_grades';
-                    otherInput.value = '';
-                }
-            }
-            void onGradeSubmit(event);
-        });
-    }
-
-    if (attendanceForm) {
-        attendanceForm.addEventListener("submit", function (event) {
-            var select = document.getElementById('absence_subject_select');
-            var otherInput = document.getElementById('absence_subject_other_attendance');
-            if (select && otherInput) {
-                if (select.value === 'أخرى') {
-                    otherInput.name = 'absence_subject';
-                    select.name = 'absence_subject_select';
-                } else {
-                    select.name = 'absence_subject';
-                    otherInput.name = 'absence_subject_other_attendance';
-                    otherInput.value = '';
-                }
-            }
-            void onAttendanceSubmit(event);
-        });
-    }
+    gradeForm?.addEventListener("submit", onGradeSubmit);
+    attendanceForm?.addEventListener("submit", onAttendanceSubmit);
 
     if (lessonForm) {
         lessonForm.addEventListener("submit", (e) => void onLessonSubmit(e));

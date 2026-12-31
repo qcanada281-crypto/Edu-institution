@@ -8,15 +8,38 @@ const PORTAL_AUTH_ENDPOINT = "backend/portal_auth.php";
 
 let currentSession = null;
 let currentSemester = "S1";
+let loadingRecords = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     setupLoginForm();
-    setupTestStudentFill();
+    document.getElementById("refreshRecords").onclick = refreshRecords;
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) void refreshRecords();
+    });
+    setInterval(() => {
+        if (!document.hidden) void refreshRecords();
+    }, 60000);
     restoreSession();
 });
 
 function setupLoginForm() {
     const form = document.getElementById("loginForm");
+    const reader = document.getElementById("portalReader");
+    const roles = document.querySelectorAll("#loginForm [data-reader]");
+    const phone = document.getElementById("guardianPhone");
+    const syncReader = () => {
+        phone.required = reader.value === "parent";
+        phone.parentElement.hidden = !phone.required;
+        roles.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.reader === reader.value)));
+    };
+    roles.forEach(button => button.addEventListener("click", () => {
+        reader.value = button.dataset.reader;
+        syncReader();
+        clearLoginFeedback();
+    }));
+    reader.addEventListener("change", syncReader);
+    form.addEventListener("reset", () => queueMicrotask(syncReader));
+    syncReader();
     if (!form) {
         return;
     }
@@ -47,6 +70,8 @@ function setupLoginForm() {
         const formData = new FormData();
         formData.append("student_code", studentCode);
         formData.append("birth_date", birthDate);
+        formData.append("reader", reader.value);
+        if (phone.required) formData.append("guardian_phone", phone.value);
 
         try {
             const response = await fetch(PORTAL_AUTH_ENDPOINT, {
@@ -69,12 +94,12 @@ function setupLoginForm() {
                 return;
             }
 
-            sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify(currentSession));
+            rememberPortalToken();
             setLoginFeedback("Connexion reussie.", "success");
             showDashboard();
         } catch (error) {
             console.error("Portal login error:", error);
-            setLoginFeedback("Erreur reseau. Verifie Apache/MySQL.", "error");
+            setLoginFeedback("Connexion indisponible. Veuillez réessayer.", "error");
         } finally {
             if (submitButton) {
                 submitButton.disabled = false;
@@ -84,29 +109,68 @@ function setupLoginForm() {
     });
 }
 
-function setupTestStudentFill() {
-    const fillButton = document.getElementById("fillTestStudent");
-    if (!fillButton) {
-        return;
-    }
-
-    fillButton.addEventListener("click", () => {
-        const studentCodeInput = document.getElementById("studentCode");
-        const birthDateInput = document.getElementById("birthDate");
-
-        if (studentCodeInput) {
-            studentCodeInput.value = "STU2026001";
-        }
-
-        if (birthDateInput) {
-            birthDateInput.value = "2008-04-16";
-        }
-
-        clearLoginFeedback();
-    });
+function rememberPortalToken() {
+    sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({token: currentSession.token}));
 }
 
-function restoreSession() {
+async function fetchRecords(token) {
+    const response = await fetch(PORTAL_AUTH_ENDPOINT, {
+        method: "POST",
+        cache: "no-store",
+        headers: {"X-Portal-Token": token, "X-Requested-With": "XMLHttpRequest"},
+        body: new URLSearchParams({action: "records"})
+    });
+    if (response.status === 401) return null;
+    const {success, data} = await response.json();
+    if (!success || !data?.student || data.token !== token || !Array.isArray(data.semesters)
+        || !data.grades_by_semester || !Array.isArray(data.attendance?.records)) {
+        throw new Error("Records unavailable");
+    }
+    return data;
+}
+
+function showSyncTime() {
+    document.getElementById("recordStatus").textContent = "Mis à jour à " +
+        new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+}
+
+async function refreshRecords() {
+    const session = currentSession;
+    if (!session || loadingRecords === session) return;
+    const button = document.getElementById("refreshRecords");
+    loadingRecords = session;
+    button.disabled = true;
+    try {
+        const data = await fetchRecords(session.token);
+        if (session !== currentSession) return;
+        if (!data) {
+            logout();
+            setLoginFeedback("Session expirée. Veuillez vous reconnecter.", "error");
+            return;
+        }
+        const changed = JSON.stringify(session) !== JSON.stringify(data);
+        if (changed) {
+            Object.assign(session, data);
+            fillStudentHeader();
+            setupSemesterSelector(currentSemester);
+            loadGrades();
+            loadAttendance();
+            loadStats();
+        }
+        showSyncTime();
+    } catch {
+        if (session === currentSession) {
+            document.getElementById("recordStatus").textContent = "Actualisation impossible. Données précédentes affichées.";
+        }
+    } finally {
+        if (loadingRecords === session) {
+            loadingRecords = null;
+            button.disabled = false;
+        }
+    }
+}
+
+async function restoreSession() {
     const serialized = sessionStorage.getItem(PORTAL_SESSION_KEY);
     if (!serialized) {
         return;
@@ -114,16 +178,19 @@ function restoreSession() {
 
     try {
         const parsed = JSON.parse(serialized);
-        if (!parsed || !parsed.student) {
+        const data = parsed?.token && await fetchRecords(parsed.token);
+        if (currentSession) return;
+        if (!data) {
             sessionStorage.removeItem(PORTAL_SESSION_KEY);
             return;
         }
 
-        currentSession = parsed;
+        currentSession = data;
+        rememberPortalToken();
         showDashboard();
     } catch (error) {
         console.error("Restore session error:", error);
-        sessionStorage.removeItem(PORTAL_SESSION_KEY);
+        if (!currentSession) setLoginFeedback("Données indisponibles. Actualisez la page ou reconnectez-vous.", "error");
     }
 }
 
@@ -144,6 +211,8 @@ function showDashboard() {
     }
 
     fillStudentHeader();
+    portalAlerts.start(currentSession);
+    showSyncTime();
     setupSemesterSelector();
     void loadGrades();
     void loadAttendance();
@@ -163,9 +232,19 @@ function fillStudentHeader() {
     if (classElement) {
         classElement.textContent = student && student.class_name ? student.class_name : "-";
     }
+    const parent = currentSession.reader === "parent";
+    const name = document.createElement("bdi");
+    name.textContent = student.full_name || "—";
+    document.getElementById("portalRole").textContent = parent ? "Espace parent" : "Espace élève";
+    document.getElementById("greeting").replaceChildren(parent ? "Suivi de " : "Bonjour, ", name);
+    document.getElementById("journalClass").textContent = "Classe " + (student.class_name || "—");
+    const today = new Date();
+    document.getElementById("journalDate").textContent = today.toLocaleDateString("fr-FR", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
 }
 
-function setupSemesterSelector() {
+function setupSemesterSelector(preferred = "S1") {
     const select = document.getElementById("semesterSelect");
     if (!select) {
         return;
@@ -178,19 +257,19 @@ function setupSemesterSelector() {
     select.innerHTML = "";
 
     if (semesters.length === 0) {
-        select.innerHTML = '<option value="S1">S1</option>';
+        select.innerHTML = '<option value="S1">Semestre 1</option>';
         currentSemester = "S1";
         select.disabled = true;
         return;
     }
 
     const optionsHtml = semesters
-        .map((semester) => `<option value="${escapeHtml(semester)}">${escapeHtml(semester)}</option>`)
+        .map((semester) => `<option value="${escapeHtml(semester)}">${escapeHtml(semester).replace(/^S(\d+)$/, "Semestre $1")}</option>`)
         .join("");
     select.innerHTML = optionsHtml;
     select.disabled = false;
 
-    currentSemester = semesters.includes("S1") ? "S1" : semesters[0];
+    currentSemester = semesters.includes(preferred) ? preferred : semesters[0];
     select.value = currentSemester;
 
     select.onchange = () => {
@@ -212,7 +291,10 @@ function loadGrades() {
         : [];
 
     if (grades.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Aucune note pour ce semestre</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center">
+            <div class="empty-symbol"><svg class="portal-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3Zm8 0v5h5M9 12h6m-6 4h4"/></svg></div>
+            Aucune note pour ce semestre
+        </td></tr>`;
         return;
     }
 
@@ -229,10 +311,10 @@ function loadGrades() {
             return `
                 <tr>
                     <td>${escapeHtml(grade.subject_name || "-")}</td>
-                    <td>${escapeHtml(String(grade.continuous_score || "-"))}</td>
-                    <td>${escapeHtml(String(grade.exam_score || "-"))}</td>
-                    <td>${escapeHtml(String(grade.coefficient || "-"))}</td>
-                    <td><span class="${averageClass}">${escapeHtml(String(grade.average || "-"))}</span></td>
+                    <td>${escapeHtml(String(grade.continuous_score ?? "-"))}</td>
+                    <td>${escapeHtml(String(grade.exam_score ?? "-"))}</td>
+                    <td>${escapeHtml(String(grade.coefficient ?? "-"))}</td>
+                    <td><span class="${averageClass}">${escapeHtml(String(grade.average ?? "-"))}</span></td>
                 </tr>
             `;
         })
@@ -251,7 +333,10 @@ function loadAttendance() {
     const records = Array.isArray(attendance.records) ? attendance.records : [];
 
     if (records.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center">Aucune absence enregistree</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center">
+            <div class="empty-symbol"><svg class="portal-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6"/></svg></div>
+            Aucune absence enregistrée
+        </td></tr>`;
         return;
     }
 
@@ -262,7 +347,7 @@ function loadAttendance() {
             return `
                 <tr>
                     <td>${escapeHtml(formatDate(record.absence_date || ""))}</td>
-                    <td>${escapeHtml(record.session_label || "-")}</td>
+                    <td>${escapeHtml(record.session_label || "-")}${record.absence_subject ? `<br><small dir="auto">${escapeHtml(record.absence_subject)}</small>` : ""}</td>
                     <td>${justified ? '<span class="badge-success">Oui</span>' : '<span class="badge-danger">Non</span>'}</td>
                     <td>${escapeHtml(record.notes || "-")}</td>
                 </tr>
@@ -287,7 +372,7 @@ function loadStats() {
         ? (currentSession.grades_by_semester || {})[currentSemester]
         : [];
 
-    let semesterAverage = "--";
+    let semesterAverage = "—";
     if (semesterGrades.length > 0) {
         let weighted = 0;
         let coefficients = 0;
@@ -317,6 +402,7 @@ function loadStats() {
     }
     if (attendanceRateValue) {
         attendanceRateValue.textContent = `${attendanceRate}%`;
+        document.getElementById("presenceRing").style.setProperty("--presence", `${Math.min(100,Math.max(0,attendanceRate))}%`);
     }
     if (totalAbsencesValue) {
         totalAbsencesValue.textContent = String(totalAbsences);
@@ -327,6 +413,9 @@ function loadStats() {
 }
 
 function logout() {
+    portalAlerts.stop();
+    loadingRecords = null;
+    document.getElementById("refreshRecords").disabled = false;
     currentSession = null;
     currentSemester = "S1";
     sessionStorage.removeItem(PORTAL_SESSION_KEY);
@@ -397,57 +486,41 @@ function escapeHtml(value) {
 
 async function loadAnnouncements() {
     const container = document.getElementById("announcementsList");
-    if (!container || !currentSession) {
-        return;
-    }
-
+    const session = currentSession;
+    if (!container || !session) return;
+    container.innerHTML = '<p class="text-center">Chargement des annonces…</p>';
     try {
-        const res = await fetch("backend/portal_announcements.php");
-        const data = await res.json();
-        
-        if (data.success) {
-            const announcements = data.data.announcements;
-            if (announcements.length === 0) {
-                container.innerHTML = '<p class="text-center">Aucune annonce pour le moment.</p>';
-                return;
-            }
-            
-            let html = "";
-            announcements.forEach(ann => {
-                const isUrgent = ann.type === 'urgent';
-                const icon = isUrgent ? 'exclamation-circle' : 'info-circle';
-                const date = formatDate(ann.created_at);
-                const attachmentUrl = escapeHtml(ann.file_path || ann.attachment_url || '');
-                const attachmentHtml = attachmentUrl ? `
-                    <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-                        <a href="${attachmentUrl}" target="_blank" rel="noopener noreferrer"
-                           style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; background: #667eea; color: white; text-decoration: none;">
-                            <i class="fa-solid fa-eye"></i> عرض المرفق
-                        </a>
-                        <a href="${attachmentUrl}" download rel="noopener noreferrer"
-                           style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; background: #f3f4f6; color: #374151; text-decoration: none;">
-                            <i class="fa-solid fa-download"></i> تحميل
-                        </a>
-                    </div>` : '';
-                
-                html += `
-                    <div class="announcement-item ${isUrgent ? 'urgent' : ''}" style="margin-bottom: 15px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 8px; border-right: 4px solid ${isUrgent ? '#ef4444' : '#10b981'};">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                            <strong><i class="fas fa-${icon}" style="color: ${isUrgent ? '#ef4444' : '#3b82f6'};"></i> ${escapeHtml(ann.title)}</strong>
-                            <small class="text-muted"><i class="fas fa-calendar-alt"></i> ${escapeHtml(date)}</small>
-                        </div>
-                        <p style="margin: 0; line-height: 1.5;">${escapeHtml(ann.content).replace(/\n/g, '<br>')}</p>
-                        ${attachmentHtml}
-                        <small class="text-muted" style="display: block; margin-top: 8px;">De: ${escapeHtml(ann.teacher_name)}</small>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        } else {
-            container.innerHTML = '<p class="text-center" style="color: red;">Erreur lors du chargement des annonces.</p>';
-        }
-    } catch (e) {
-        console.error("Failed to load announcements", e);
-        container.innerHTML = '<p class="text-center" style="color: red;">Erreur réseau.</p>';
+        const response = await fetch("backend/portal_announcements.php", {
+            headers: { "X-Portal-Token": session.token }
+        });
+        const result = await response.json();
+        if (session !== currentSession) return;
+        if (!result.success) throw new Error("Announcements unavailable");
+        const announcements = result.data.announcements;
+        container.innerHTML = announcements.length
+            ? announcements.map(renderAnnouncement).join("")
+            : '<p class="text-center">Aucune annonce pour le moment.</p>';
+    } catch {
+        if (session !== currentSession) return;
+        container.innerHTML = '<p class="text-center">Annonces indisponibles. <button type="button">Réessayer</button></p>';
+        container.querySelector("button").onclick = loadAnnouncements;
     }
+}
+
+function renderAnnouncement(announcement) {
+    const urgent = announcement.type === "urgent";
+    const path = announcement.file_path || announcement.attachment_url || "";
+    const attachmentUrl = /^(?:\.\.\/)?uploads\/[\w./-]+$/.test(path) ? escapeHtml(path) : "";
+    const links = attachmentUrl ? `
+        <a href="${attachmentUrl}" target="_blank" rel="noopener noreferrer">Voir la pièce jointe</a>
+        <a href="${attachmentUrl}" download>Télécharger</a>` : "";
+    return `
+        <article class="announcement-item ${urgent ? "urgent" : ""}">
+            <header>
+                <strong>${urgent ? "Urgent · " : ""}<bdi>${escapeHtml(announcement.title)}</bdi></strong>
+                <time>${escapeHtml(formatDate(announcement.created_at))}</time>
+            </header>
+            <p dir="auto">${escapeHtml(announcement.content)}</p>
+            <footer><small><bdi>${escapeHtml(announcement.teacher_name)}</bdi></small>${links}</footer>
+        </article>`;
 }

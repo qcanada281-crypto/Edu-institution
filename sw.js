@@ -14,3 +14,27 @@ self.addEventListener('fetch', event => {
         { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
     )));
 });
+self.addEventListener('push', event => {
+    event.waitUntil(Promise.all([
+        self.registration.showNotification('مؤسسة كوكب العلوم', {
+            body: 'إعلان جديد من الإدارة. افتح حسابك للاطلاع عليه.',
+            icon: 'images/school-app.png', tag: 'school-notices', dir: 'rtl', lang: 'ar'
+        }),
+        self.clients.matchAll({type:'window', includeUncontrolled:true}).then(clients => {
+            for (const client of clients) client.postMessage('school-notice');
+        }),
+        self.navigator.setAppBadge?.().catch(()=>{})
+    ]));
+});
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients => {
+        const route = await caches.match(new URL('notice-destination',self.registration.scope)).catch(()=>null);
+        const page = route && await route.text() === 'teacher' ? 'teacher.html' : 'login.html';
+        const url = new URL(page+'#notifications', self.registration.scope);
+        const portal = clients.find(client => new URL(client.url).pathname === url.pathname);
+        if (!portal) return self.clients.openWindow(url.href);
+        await portal.focus();
+        portal.postMessage('open-notices');
+    }));
+});

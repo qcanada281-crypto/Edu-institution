@@ -23,13 +23,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     
     <style>
-        .logo img {
-            height: 85px !important;
-            width: auto;
-        }
-        .logo {
-            margin-right: -40px !important;
-        }
+
         .page-title-banner {
             position: relative;
             background: linear-gradient(135deg, rgba(10,36,114,0.85) 0%, rgba(30,74,118,0.8) 100%), url('images/library-bg.jpg') center/cover no-repeat;
@@ -171,6 +165,8 @@
             transform: translateY(-2px);
         }
     </style>
+    <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
+    <script defer src="js/mobile-public.js?v=1"></script>
 </head>
 <body>
     <!-- ========== NAVIGATION ========== -->
@@ -183,6 +179,7 @@
                     <span class="logo-text">مؤسسة <span><br>Kawkab Al Ouloum</span></span>
                 </a>
                 <!-- Menu de navigation -->
+                <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
                 <div class="nav-menu" id="navMenu">
                     <ul class="nav-list">
                         <li><a href="index.html">الرئيسية</a></li>
@@ -196,11 +193,6 @@
                             <span>تسجيل</span>
                         </a>
                     </div>
-                </div>
-
-                <!-- Menu mobile toggle -->
-                <div class="menu-toggle" id="menuToggle">
-                    <i class="fas fa-bars"></i>
                 </div>
             </div>
         </div>
