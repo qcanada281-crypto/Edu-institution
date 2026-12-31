@@ -20,7 +20,9 @@ class SchoolFTPS(ftplib.FTP_TLS):
 
 
 def transfer(action, name, local, stage, password):
-    if not re.fullmatch(r"(?:css/|js/|images/)?[\w ().-]+\.(?:html|css|js|webp|jpe?g|png)", name):
+    if name != "backend/admin_password.php" and not re.fullmatch(
+        r"backend/preview-[a-f0-9]{32}\.php|(?:css/|js/|images/)?[\w ().-]+\.(?:html|css|js|webp|jpe?g|png)", name
+    ):
         raise ValueError("Nom invalide")
     if action == "send" and not re.fullmatch(r"preview-[a-f0-9]{32}\.[a-z]+", PurePosixPath(name).name):
         raise ValueError("Envoi direct refuse")

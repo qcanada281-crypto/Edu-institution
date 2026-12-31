@@ -74,7 +74,7 @@
         }
     </style>
     <link rel="stylesheet" href="css/admin-page.css?v=20260328">
-    <link rel="stylesheet" href="css/admin-workspace.css?v=2">
+    <link rel="stylesheet" href="css/admin-workspace.css?v=4">
     <link rel="stylesheet" href="css/admin-login.css?v=1">
 
     <!-- Favicon -->
@@ -211,6 +211,9 @@
                                 <div id="demoModeBadge" style="display: none; align-items: center; gap: 0.4rem; padding: 0.4rem 0.9rem; border-radius: 9999px; background: rgba(14, 165, 233, 0.12); color: #0284c7; font-size: 0.82rem; font-weight: 700; border: 1px solid rgba(14, 165, 233, 0.35);">
                                     <i class="fa-solid fa-cloud"></i> وضع المعاينة (Vercel Demo)
                                 </div>
+                                <button id="adminPasswordBtn" class="work-icon" type="button" aria-haspopup="dialog" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور">
+                                    <i class="fa-solid fa-key"></i><span>تغيير كلمة المرور</span>
+                                </button>
                                 <button id="adminLogoutBtn" class="btn btn-outline" type="button">
                                     <i class="fa-solid fa-right-from-bracket"></i>
                                     تسجيل الخروج
@@ -234,6 +237,9 @@
                                 </button>
                                 <button type="button" data-queue="teacherAbsencesTab">
                                     <i class="fa-solid fa-calendar-xmark"></i><span>غيابات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
+                                </button>
+                                <button type="button" data-queue="teachersTab" data-role-only="director" hidden>
+                                    <i class="fa-solid fa-chalkboard-teacher"></i><span>طلبات الأساتذة<small>جارٍ التحميل…</small></span><b>–</b>
                                 </button>
                             </div>
                         </section>
@@ -1461,7 +1467,26 @@
     <script src="js/script.js"></script>
     <script src="js/site-demo.js?v=20261114_secure"></script>
     <script src="js/admin-demo.js?v=20261114_secure"></script>
-    <script src="js/admin.js?v=20261230_workspace"></script>
+    <dialog id="adminPasswordDialog" aria-labelledby="adminPasswordTitle" dir="rtl">
+        <form id="adminPasswordForm" method="post" action="backend/admin_password.php">
+            <h2 id="adminPasswordTitle">تغيير كلمة المرور</h2>
+            <label>كلمة المرور الحالية
+                <input type="password" dir="ltr" name="current_password" autocomplete="current-password" required autofocus>
+            </label>
+            <label>كلمة المرور الجديدة (10 أحرف على الأقل)
+                <input type="password" dir="ltr" name="new_password" autocomplete="new-password" minlength="10" maxlength="72" required>
+            </label>
+            <label>تأكيد كلمة المرور الجديدة
+                <input type="password" dir="ltr" name="confirmation" autocomplete="new-password" minlength="10" maxlength="72" required>
+            </label>
+            <div id="adminPasswordFeedback" class="feedback" role="status"></div>
+            <div>
+                <button type="submit" class="btn btn-primary">حفظ التغيير</button>
+                <button type="button" class="btn btn-outline" id="adminPasswordClose">إغلاق</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="js/admin.js?v=20261231_teachers"></script>
     <script>
         // جلب الرسائل من backend وعرضها
         async function loadMessagesList() {
@@ -1766,7 +1791,7 @@
     <script src="js/admin-gallery.js"></script>
     <script src="js/admin-courses.js"></script>
     <script src="js/admin-notifications.js"></script>
-    <script src="js/admin-workspace.js?v=2"></script>
+    <script src="js/admin-workspace.js?v=3"></script>
     <script src="js/admin-login.js?v=1"></script>
 </body>
 

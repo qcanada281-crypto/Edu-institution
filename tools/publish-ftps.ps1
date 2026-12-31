@@ -9,6 +9,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # Publish an explicit list only. Server settings and user uploads stay on the host.
 function Get-PublishBytes([string]$name) {
+    if ($name -cin @('sw.js','backend/admin_password.php')) { return ,[IO.File]::ReadAllBytes((Join-Path $root $name)) }
     if ($name -cin @('admin.html','js/admin.js')) {
         $encoded = & node.exe (Join-Path $PSScriptRoot 'production-client.cjs') $name
         if ($LASTEXITCODE -ne 0 -or !$encoded) { throw "Production build failed: $name" }
@@ -77,10 +78,15 @@ function Send-SchoolFile([string]$name,[byte[]]$bytes,$credential) {
         $phase = 'Controle apres envoi'
         $status.Text = "Verification de $name ..."
         $form.Refresh()
-        $exists = Invoke-SchoolFtps $stage $dst $credential
-        if (!$exists -or (Get-FileHash -LiteralPath $dst).Hash -ne $expected) {
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            if ($attempt -gt 1) { Start-Sleep -Seconds $attempt }
+            $exists = Invoke-SchoolFtps $stage $dst $credential
+            $verified = $exists -and (Get-FileHash -LiteralPath $dst).Hash -eq $expected
+            if ($verified) { break }
+        }
+        if (!$verified) {
             if ($failure) { $phase = 'Envoi'; throw $failure }
-            throw 'Copie incomplete. Original conserve.'
+            throw "Copie incomplete ($((Get-Item -LiteralPath $dst).Length)/$($bytes.Length) octets). Original conserve."
         }
         $phase = 'Remplacement'
         $status.Text = "Copie verifiee. Publication de $name ..."
@@ -96,7 +102,7 @@ function Send-SchoolFile([string]$name,[byte[]]$bytes,$credential) {
         }
         if ((Get-FileHash -LiteralPath $dst).Hash -ne $expected) { throw 'Controle final incorrect.' }
         $script:summary = "$initial -> $($bytes.Length) octets. "
-    } catch { throw "$phase : $($_.Exception.Message)" }
+    } catch { throw "$name - $phase : $($_.Exception.Message)" }
     finally {
         [IO.File]::Delete($src)
         [IO.File]::Delete($dst)
@@ -154,12 +160,14 @@ $submit.Add_Click({
             $status.Text = "Lecture initiale : $name"
             $form.Refresh()
             Send-SchoolFile $name $batch[$name] $credential
+            [Console]::WriteLine("Verified: $name")
         }
         $status.Text = "Publication verifiee ($($batch.Count) fichier(s)). Actualisez le site avec Ctrl + F5."
         $submit.Text = 'Termine'
         $password.Enabled = $false
     } catch {
         $status.Text = $_.Exception.Message
+        [Console]::WriteLine("Publication failed: $name")
         $submit.Enabled = $true
         [void]$password.Focus()
     } finally { $credential.Password = '' }

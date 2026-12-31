@@ -4,6 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172e59">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="كوكب العلوم">
+    <link rel="apple-touch-icon" href="images/kawkab_alouloum.jpeg">
+    <script defer src="js/school-app.js?v=2"></script>
     <title>مؤسسة Kawkab Al Ouloum التعليمية | التميز في التعليم منذ 1999</title>
     <meta name="description"
         content="مؤسسة Kawkab Al Ouloum التعليمية: تعليم عصري، بيئة آمنة، ومنصة رقمية متكاملة للتسجيل وبيان النقط وتتبع الغياب.">
@@ -35,10 +41,31 @@
         .logo {
             margin-right: -50px !important;
         }
+        @media (max-width: 768px) {
+            html, body { overflow-x: clip; }
+            .navbar .logo { margin-right: 0 !important; gap: 8px; }
+            .navbar .logo img { height: 54px !important; }
+            .navbar .logo-text { font-size: 17px; }
+            .navbar .menu-toggle { min-width: 44px; min-height: 44px; z-index: 1002; }
+        }
+        #installSchool { background: white; color: #172e59; cursor: pointer; }
+        #installSchool[hidden] { display: none; }
+        #installHelp {
+            margin: auto; width: min(92vw, 420px); padding: 26px;
+            color: #172e59; border: none; border-radius: 20px; line-height: 1.8;
+        }
+        #installHelp::backdrop { background: rgba(9, 27, 59, .55); }
+        #installHelp p { margin: 12px 0 20px; }
+        #installHelp button { cursor: pointer; }
     </style>
 </head>
 
 <body>
+    <dialog id="installHelp" aria-labelledby="installTitle" aria-describedby="installSteps">
+        <h2 id="installTitle">تثبيت كوكب العلوم</h2>
+        <p id="installSteps"></p>
+        <form method="dialog"><button class="btn btn-primary">إغلاق</button></form>
+    </dialog>
     <!-- ========== TOP BAR ========== -->
 
 
@@ -78,9 +105,9 @@
                 </div>
 
                 <!-- Menu mobile toggle -->
-                <div class="menu-toggle" id="menuToggle">
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="القائمة" aria-controls="navMenu">
                     <i class="fas fa-bars"></i>
-                </div>
+                </button>
             </div>
         </div>
     </nav>
@@ -120,6 +147,10 @@
                         معرض الصور
                         <i class="fas fa-images"></i>
                     </a>
+                    <button type="button" class="btn" id="installSchool" hidden>
+                        <i class="fas fa-download" aria-hidden="true"></i>
+                        تثبيت التطبيق
+                    </button>
                 </div>
 
             </div>

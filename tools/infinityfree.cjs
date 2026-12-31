@@ -9,6 +9,7 @@ const write = (file, data) => fs.writeFileSync(path.join(web, file), data);
 const read = file => fs.readFileSync(file, 'utf8');
 for (const dir of ['backend','js','uploads']) fs.mkdirSync(path.join(web,dir),{recursive:true});
 for (const dir of ['css','images']) fs.cpSync(dir,path.join(web,dir),{recursive:true});
+fs.copyFileSync('sw.js',path.join(web,'sw.js'));
 fs.copyFileSync('uploads/.htaccess',path.join(web,'uploads/.htaccess'));
 write('.htaccess', 'RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://kawkab-alouloum.site.je%{REQUEST_URI} [R=302,L]\n');
 write('backend/.htaccess','<FilesMatch "^(config|database)\\.php$">\nOrder allow,deny\nDeny from all\n</FilesMatch>\n');
@@ -34,7 +35,7 @@ for(const name of endpoints){
         .replace(/\/\/ Add fallback ports[\s\S]*?\$lastException = null;/,'$lastException = null;')
         .replace(/^\s*'code' => '(Admin|Secretary)@2026',/gm,'')
         .replace('الرجاء التحقق من إعدادات XAMPP.', 'يرجى التواصل مع الإدارة.');
-    if(name==='admin_auth') s=s.replace(/\/\/ Keep known credentials[\s\S]*?\$admin = db_query/,'$admin = db_query')
+    if(name==='admin_auth') s=s.replace(/\/\/ Only seed missing local accounts[\s\S]*?\$admin = db_query/,'$admin = db_query')
         .replace(/^\s*\$role(Code|Name) = .+$/gm,'');
     if(name==='db_health') s=s.replace(/ensure_messages_table\(\);[\s\S]*?\];/,
         "$databaseName = DB_NAME;\n$requiredTables = ['admins','students','registration_requests','grades','attendance','teachers','messages'];");

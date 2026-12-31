@@ -870,40 +870,18 @@ document.addEventListener("DOMContentLoaded", () => {
             };
         }
 
-        let payload = null;
-        const contentType = (response.headers && response.headers.get)
-            ? (response.headers.get('Content-Type') || '')
-            : '';
-
-        if (contentType.includes('application/json')) {
-            try {
-                payload = await response.json();
-            } catch (error) {
-                // Server responded but not with valid JSON
-                let text = '';
-                try {
-                    text = await response.text();
-                } catch (e) {
-                    /* ignore */
-                }
-                payload = {
-                    success: false,
-                    message: 'رد الخادم ليس بصيغة JSON صالحة.',
-                    debug: text,
-                };
-            }
-        } else {
-            // Unexpected content-type (HTML error page, etc.)
-            let text = '';
-            try {
-                text = await response.text();
-            } catch (e) {
-                /* ignore */
-            }
+        let payload;
+        const text = await response.text();
+        try {
+            payload = JSON.parse(text);
+        } catch {
+            const needsRefresh = response.ok && /(?:\/aes\.js|__test=|enable javascript)/i.test(text);
             payload = {
                 success: false,
-                message: `رد الخادم غير متوقع (Content-Type: ${contentType}).`,
-                debug: text,
+                needsRefresh,
+                message: needsRefresh
+                    ? "تحتاج الاستضافة إلى التحقق من المتصفح. اسمح بملفات تعريف الارتباط وأعد تحميل الصفحة ثم حاول مجدداً."
+                    : `تعذر قراءة رد الخادم (HTTP ${response.status}). حاول مجدداً لاحقاً.`,
             };
         }
 
@@ -1521,19 +1499,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (signal.aborted) return;
-        refreshRequests = () => Promise.all([loadTranscriptRequestsAdmin(), loadTeacherAbsencesAdmin()]);
-        try {
-            await loadTranscriptRequestsAdmin();
-        } catch (errTr) {
-            console.error("Transcript requests auto-load error:", errTr);
-        }
-
         /* ------------------ Teachers management (admin) ------------------ */
         const teachersPendingStatus = document.getElementById('teachersPendingStatus');
         const teachersPendingList = document.getElementById('teachersPendingList');
         const teachersRegisteredList = document.getElementById('teachersRegisteredList');
         const refreshTeachersBtn = document.getElementById('refreshTeachersBtn');
         const teachersTabBtn = document.querySelector('[data-tab-target="teachersTab"]');
+        let teacherLoad = 0;
+        refreshRequests = () => Promise.all([
+            loadTranscriptRequestsAdmin(), loadTeacherAbsencesAdmin(),
+            activeRole === "director" && loadTeachersList()
+        ]);
+
+        try {
+            await loadTranscriptRequestsAdmin();
+        } catch (errTr) {
+            console.error("Transcript requests auto-load error:", errTr);
+        }
 
         function renderTeacherMeta(email, subject) {
             const parts = [];
@@ -1543,7 +1525,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function loadTeachersList() {
-            if (!teachersRegisteredList) return;
+            if (!teachersRegisteredList || signal.aborted || activeRole !== "director") return;
+            const request = ++teacherLoad;
 
             if (teachersPendingStatus) {
                 teachersPendingStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات...';
@@ -1557,16 +1540,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData();
             formData.append('action', 'list');
 
-            const { status, payload } = await postForm('backend/admin_teachers.php', formData);
-            if (!payload.success) {
-                const err = escapeHtml(payload.message || 'تعذر جلب البيانات');
+            const { payload } = await postForm('backend/admin_teachers.php', formData).catch(() => ({}));
+            if (signal.aborted || request !== teacherLoad) return;
+            if (!payload?.success || !Array.isArray(payload.data?.pending)) {
+                notifyQueue('teachersTab', null);
+                const err = escapeHtml(payload?.message || 'تعذر جلب البيانات');
                 if (teachersPendingStatus) teachersPendingStatus.textContent = 'ملاحظة: ' + err;
                 teachersRegisteredList.innerHTML = `<p class="teacher-empty muted">ملاحظة: ${err}</p>`;
                 return;
             }
 
-            const allRequests = Array.isArray(payload.data && payload.data.pending) ? payload.data.pending : [];
-            const pending = allRequests.filter((r) => String(r.status || 'pending').toLowerCase() === 'pending');
+            const pending = payload.data.pending.filter(r => r.status === 'pending');
+            notifyQueue('teachersTab', pending.length);
             const teachers = Array.isArray(payload.data && payload.data.teachers) ? payload.data.teachers : [];
 
             if (teachersPendingStatus) {
@@ -1691,6 +1676,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const { payload } = await postForm(form.action, new FormData(form));
             if (!payload.success) {
                 setFeedback(feedbackElement, payload.message || "فشل تسجيل الدخول.", "error");
+                if (payload.needsRefresh && feedbackElement) {
+                    const reload = document.createElement("button");
+                    reload.type = "button";
+                    reload.className = "btn btn-outline";
+                    reload.textContent = "إعادة تحميل الصفحة";
+                    reload.addEventListener("click", () => window.location.reload());
+                    feedbackElement.append(" ", reload);
+                }
                 return;
             }
 
@@ -2370,6 +2363,37 @@ document.addEventListener("DOMContentLoaded", () => {
             clearLoginFeedbacks();
         });
     }
+
+    const passwordDialog = document.getElementById("adminPasswordDialog");
+    const passwordForm = document.getElementById("adminPasswordForm");
+    const passwordFeedback = document.getElementById("adminPasswordFeedback");
+    document.getElementById("adminPasswordBtn")?.addEventListener("click", () => {
+        clearFeedback(passwordFeedback);
+        passwordDialog.showModal();
+    });
+    document.getElementById("adminPasswordClose")?.addEventListener("click", () => passwordDialog.close());
+    passwordDialog?.addEventListener("close", () => passwordForm.reset());
+    passwordForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const save = passwordForm.querySelector('[type="submit"]');
+        if (save.disabled) return;
+        const data = new FormData(passwordForm);
+        if (data.get("new_password") !== data.get("confirmation")) {
+            setFeedback(passwordFeedback, "كلمتا المرور الجديدتان غير متطابقتين.", "error");
+            return;
+        }
+        save.disabled = true;
+        clearFeedback(passwordFeedback);
+        try {
+            const { payload } = await postForm(passwordForm.action, data);
+            if (payload.success) passwordForm.reset();
+            setFeedback(passwordFeedback, payload.message, payload.success ? "success" : "error");
+        } catch {
+            setFeedback(passwordFeedback, "تعذر تأكيد تغيير كلمة المرور.", "error");
+        } finally {
+            save.disabled = false;
+        }
+    });
 
     if (logoutBtn) {
         logoutBtn.addEventListener("click", onLogoutClick);

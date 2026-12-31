@@ -45,26 +45,15 @@ try {
         json_response(false, 'البريد الإلكتروني لا يطابق حساب ' . $roleLabel . '.', [], 401);
     }
 
-    // Keep known credentials for each role available for recovery.
-    $defaultRoleHash = password_hash($roleCode, PASSWORD_DEFAULT);
+    // Only seed missing local accounts. Production provisions accounts separately.
+
     $existingRoleAccount = db_query(
         'SELECT id FROM admins WHERE email = :email LIMIT 1',
         ['email' => $roleEmail]
     )->fetch();
 
-    if ($existingRoleAccount) {
-        db_query(
-            'UPDATE admins
-             SET full_name = :full_name, code = :code, status = :status
-             WHERE id = :id',
-            [
-                'id' => (int) $existingRoleAccount['id'],
-                'full_name' => $roleName,
-                'code' => $defaultRoleHash,
-                'status' => 'active',
-            ]
-        );
-    } else {
+    if (!$existingRoleAccount && $roleCode !== '' && hash_equals($roleCode, $code)) {
+        $defaultRoleHash = password_hash($roleCode, PASSWORD_DEFAULT);
         db_query(
             'INSERT INTO admins (full_name, email, code, status)
              VALUES (:full_name, :email, :code, :status)',

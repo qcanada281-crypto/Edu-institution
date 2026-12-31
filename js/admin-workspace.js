@@ -117,6 +117,7 @@
     });
     const cards = [...queue.querySelectorAll('[data-queue]')];
     const filters = {
+        teachersTab: [],
         studentsListTab: ['registrationFilter', 'studentsSearch', 'levelFilter'],
         teacherAbsencesTab: ['teacherAbsenceFilterStatus', 'teacherAbsenceFilterUrgent'],
         transcriptRequestsTab: ['transcriptFilterStatus', 'transcriptSearchCode']
@@ -135,9 +136,11 @@
     }
     const counts = new Map();
     function renderNotifications() {
-        let total = 0, errors = 0;
+        let total = 0, errors = 0, loading = false;
         for (const card of cards) {
+            if (card.hidden) continue;
             const data = counts.get(card.dataset.queue);
+            if (!data) loading = true;
             const valid = Number.isInteger(data?.count) && data.count >= 0;
             const urgent = valid && data.urgent > 0;
             if (valid) total += data.count;
@@ -151,8 +154,8 @@
         }
         const summary = find('#workSummary');
         summary.classList.toggle('has-pending', total > 0);
-        summary.textContent = total ? 'في الانتظار · ' + total + (errors || counts.size < cards.length ? '+' : '')
-            : counts.size < cards.length ? 'جارٍ التحميل…' : errors ? 'بعض الأعداد غير متاحة' : 'لا طلبات معلقة';
+        summary.textContent = total ? 'في الانتظار · ' + total + (errors || loading ? '+' : '')
+            : loading ? 'جارٍ التحميل…' : errors ? 'بعض الأعداد غير متاحة' : 'لا طلبات معلقة';
     }
     dashboard.addEventListener('admin:queue', ({ detail }) => {
         counts.set(detail.tab, detail);
@@ -166,7 +169,10 @@
             counts.clear();
             find('#registrationFilter').value = '';
             renderNotifications();
-        } else syncSection();
+        } else {
+            syncSection();
+            renderNotifications();
+        }
     }
     new MutationObserver(syncSession).observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
     syncSession();
