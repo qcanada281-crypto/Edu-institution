@@ -42,10 +42,10 @@ for(const name of endpoints){
         'const DB_CHARSET'].join('\n'))
         .replace(/getenv\('DB_\w+'\) \?: /g,'')
         .replace(/\/\/ Add fallback ports[\s\S]*?\$lastException = null;/,'$lastException = null;')
-        .replace(/^[^\S\r\n]*'code' => '(?:Admin|Secretary)@2026',/gm,'')
+        .split('\n').filter(line => { const t = line.trim(); return t !== "'code' => 'Admin@2026'," && t !== "'code' => 'Secretary@2026',"; }).join('\n')
         .replace('الرجاء التحقق من إعدادات XAMPP.', 'يرجى التواصل مع الإدارة.');
     if(name==='admin_auth') s=s.replace(/\/\/ Only seed missing local accounts[\s\S]*?\$admin = db_query/,'$admin = db_query')
-        .replace(/^[^\S\r\n]*\$role(?:Code|Name) = .+$/gm,'');
+        .split('\n').filter(line => !line.trimStart().startsWith('$roleCode = ') && !line.trimStart().startsWith('$roleName = ')).join('\n');
     if(name==='db_health') s=s.replace(/ensure_messages_table\(\);[\s\S]*?\];/,
         "$databaseName = DB_NAME;\n$requiredTables = ['admins','students','registration_requests','grades','attendance','teachers','messages'];");
     if(/defaultRoleHash|(?:Admin|Secretary)@2026|127\.0\.0\.1:3306/.test(s)) throw Error(file);
