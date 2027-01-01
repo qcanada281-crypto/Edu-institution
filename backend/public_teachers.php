@@ -10,6 +10,44 @@ header('Content-Type: application/json; charset=UTF-8');
 
 $action = $_GET['action'] ?? 'list';
 
+// Only serve the current public portrait, never a path supplied by the client.
+if ($action === 'avatar') {
+    session_write_close();
+    $id = filter_var($_GET['teacher_id'] ?? null, FILTER_VALIDATE_INT);
+    $path = $id > 0 ? db_query(
+        "SELECT avatar FROM teachers WHERE id = :id AND status = 'active' LIMIT 1",
+        ['id' => $id]
+    )->fetchColumn() : '';
+    if (!is_string($path) || !preg_match('~^uploads/avatars/teacher_[0-9]+_[a-z0-9]+\.(?:png|jpe?g)$~iD', $path)) {
+        http_response_code(404);
+        exit;
+    }
+    $file = __DIR__ . '/../' . $path;
+    $bytes = !is_link($file) ? @file_get_contents($file, false, null, 0, 2097153) : false;
+    if ($bytes === false) {
+        http_response_code(410);
+        exit;
+    }
+    $info = strlen($bytes) <= 2097152 ? @getimagesizefromstring($bytes) : false;
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true)) {
+        http_response_code(415);
+        exit;
+    }
+    header('Content-Type: ' . $info['mime']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, no-cache');
+    echo $bytes;
+    exit;
+}
+
+function public_teacher_avatar(array $teacher): string
+{
+    $path = (string) ($teacher['avatar'] ?? '');
+    return strpos($path, 'uploads/avatars/') === 0
+        ? 'backend/public_teachers.php?action=avatar&teacher_id=' . (int) $teacher['id'] . '&v=' . rawurlencode(basename($path))
+        : $path;
+}
+
 // List all active teachers
 if ($action === 'list') {
     try {
@@ -31,7 +69,7 @@ if ($action === 'list') {
                 'subject_name' => (string) ($teacher['subject_name'] ?? ''),
                 'bio' => (string) ($teacher['bio'] ?? ''),
                 'specialty' => (string) ($teacher['specialty'] ?? 'مؤسسة Kawkab Al Ouloum'),
-                'avatar' => (string) ($teacher['avatar'] ?? ''),
+                'avatar' => public_teacher_avatar($teacher),
                 'rating' => (string) ($teacher['rating'] ?? '5.0'),
                 'created_at' => (string) ($teacher['created_at'] ?? ''),
                 'email' => (string) ($teacher['email'] ?? ''),
@@ -130,7 +168,7 @@ if ($action === 'detail') {
                 'subject_name' => (string) ($teacher['subject_name'] ?? ''),
                 'bio' => (string) ($teacher['bio'] ?? ''),
                 'specialty' => (string) ($teacher['specialty'] ?? ''),
-                'avatar' => (string) ($teacher['avatar'] ?? ''),
+                'avatar' => public_teacher_avatar($teacher),
                 'rating' => (string) ($teacher['rating'] ?? '5.0'),
                 'email' => (string) ($teacher['email'] ?? ''),
                 'phone' => (string) ($teacher['phone'] ?? ''),

@@ -8,6 +8,12 @@ ensure_teachers_table();
 ensure_post_request();
 
 $teacherId = require_teacher_access();
+function profile_avatar_url(int $teacherId, string $path): string
+{
+    return strpos($path, 'uploads/avatars/') === 0
+        ? 'backend/public_teachers.php?action=avatar&teacher_id=' . $teacherId . '&v=' . rawurlencode(basename($path))
+        : $path;
+}
 $action = clean_input((string) ($_POST['action'] ?? 'get'));
 
 if ($action === 'get') {
@@ -33,7 +39,7 @@ if ($action === 'get') {
                 'subject_name' => (string) ($teacher['subject_name'] ?? ''),
                 'bio' => (string) ($teacher['bio'] ?? ''),
                 'specialty' => (string) ($teacher['specialty'] ?? ''),
-                'avatar' => (string) ($teacher['avatar'] ?? ''),
+                'avatar' => profile_avatar_url((int) $teacherId, (string) ($teacher['avatar'] ?? '')),
                 'rating' => (string) ($teacher['rating'] ?? '5.0'),
                 'status' => (string) ($teacher['status'] ?? 'active'),
                 'last_login' => $teacher['last_login'],
@@ -154,10 +160,10 @@ if ($action === 'upload_avatar') {
     }
     
     $file = $_FILES['avatar'];
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
     $maxSize = 2 * 1024 * 1024; // 2MB
     
-    if (!in_array($file['type'], $allowedTypes, true)) {
+    $image = @getimagesize($file['tmp_name']);
+    if (!$image || !in_array($image[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
         json_response(false, 'نوع الملف غير مسموح به. فقط JPG و PNG.', [], 422);
     }
     
@@ -172,7 +178,7 @@ if ($action === 'upload_avatar') {
         }
         
         // Generate unique filename
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $extension = $image[2] === IMAGETYPE_PNG ? 'png' : 'jpg';
         $filename = 'teacher_' . $teacherId . '_' . uniqid() . '.' . $extension;
         $filepath = $uploadDir . $filename;
         
@@ -185,7 +191,7 @@ if ($action === 'upload_avatar') {
                 ['id' => $teacherId, 'avatar' => $avatarUrl]
             );
             
-            json_response(true, 'تم رفع الصورة بنجاح.', ['avatar_url' => $avatarUrl]);
+            json_response(true, 'تم رفع الصورة بنجاح.', ['avatar_url' => profile_avatar_url((int) $teacherId, $avatarUrl)]);
         } else {
             json_response(false, 'فشل رفع الملف.', [], 500);
         }

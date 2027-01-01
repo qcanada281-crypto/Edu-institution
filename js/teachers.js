@@ -1,280 +1,115 @@
-// Teachers Directory Page JavaScript - Premium Profile Edition
 let allTeachers = [];
 let currentTeacherId = null;
+let returnButton;
+const grid = document.getElementById('teachersGrid');
+const search = document.getElementById('teacherSearch');
+const subject = document.getElementById('teacherSubject');
+const clearFilters = document.getElementById('clearFilters');
+const count = document.getElementById('teacherCount');
+const template = document.getElementById('teacherTemplate');
 
-// Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    void loadTeachers();
     setupMobileMenu();
+    search?.addEventListener('input', filterTeachers);
+    subject?.addEventListener('change', filterTeachers);
+    clearFilters?.addEventListener('click', () => {
+        search.value = '';
+        subject.value = '';
+        filterTeachers();
+        search.focus();
+    });
+    void loadTeachers();
 });
 
-// Load teachers from backend
 async function loadTeachers() {
+    grid.setAttribute('aria-busy', 'true');
+    grid.replaceChildren();
+    if (count) count.textContent = 'جارٍ تحميل الأساتذة…';
     try {
         const response = await fetch('backend/public_teachers.php?action=list');
         const data = await response.json();
-        
-        if (data.success && data.data && data.data.teachers) {
-            allTeachers = data.data.teachers;
-            renderTeachers(allTeachers);
-        } else {
-            showError('تعذر تحميل قائمة الأساتذة');
+        if (!data.success || !Array.isArray(data.data?.teachers)) throw new Error('Invalid teacher list');
+        allTeachers = data.data.teachers;
+        if (subject && search) {
+            const subjects = new Set(allTeachers.map(t => t.subject_name?.trim()).filter(Boolean));
+            [...subjects].sort((a, b) => a.localeCompare(b, 'ar')).forEach(name => {
+                subject.add(new Option(name, name));
+            });
+            subject.disabled = !subjects.size;
+            search.disabled = !allTeachers.length;
         }
+        filterTeachers();
     } catch (error) {
         console.error('Error loading teachers:', error);
-        showError('وقع خطأ أثناء تحميل البيانات');
+        if (count) count.textContent = '';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'إعادة المحاولة';
+        retry.addEventListener('click', loadTeachers);
+        grid.replaceChildren('تعذّر تحميل قائمة الأساتذة.', retry);
+    } finally {
+        grid.setAttribute('aria-busy', 'false');
     }
 }
 
-// Render teachers grid
-function renderTeachers(teachers) {
-    const grid = document.getElementById('teachersGrid');
-    
-    if (teachers.length === 0) {
-        grid.innerHTML = `
-            <div class="empty-state" style="grid-column: 1 / -1;">
-                <i class="fa-solid fa-users-slash"></i>
-                <p>لا يوجد أساتذة مسجلون حالياً</p>
-            </div>
-        `;
-        return;
-    }
-    
-    grid.innerHTML = teachers.map(teacher => `
-        <div class="teacher-card" onclick="showProfileView(${teacher.id})" style="cursor: pointer;">
-            <div class="teacher-avatar" style="display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #667eea, #764ba2); margin: 0 auto 1rem;">
-                ${teacher.avatar ? 
-                    `<img src="${teacher.avatar}" alt="" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-user\\' style=\\'font-size:3rem;color:white\\'></i>'">` :
-                    `<i class="fa-solid fa-user" style="font-size: 3rem; color: white;"></i>`
-                }
-            </div>
-            <h3 class="teacher-name">${teacher.full_name}</h3>
-            <span class="teacher-subject">${teacher.subject_name || 'أستاذ'}</span>
-            <p class="teacher-specialty">
-                <i class="fa-solid fa-location-dot"></i> 
-                ${teacher.specialty || 'مؤسسة Kawkab Al Ouloum'}
-            </p>
-            <div class="teacher-bio">
-                ${teacher.bio ? teacher.bio.substring(0, 100) + (teacher.bio.length > 100 ? '...' : '') : 'أستاذ متميز في مجاله'}
-            </div>
-            <div class="teacher-rating">
-                <span class="rating-value">${teacher.rating || '5.0'}</span>
-                <span class="rating-stars">
-                    <i class="fa-solid fa-star"></i>
-                    <i class="fa-solid fa-star"></i>
-                    <i class="fa-solid fa-star"></i>
-                    <i class="fa-solid fa-star"></i>
-                    <i class="fa-solid fa-star"></i>
-                </span>
-            </div>
-            <button class="btn-view-profile">
-                <i class="fa-solid fa-user"></i>
-                عرض الملف
-            </button>
-        </div>
-    `).join('');
+function normalizeSearch(value) {
+    return value.trim().toLowerCase().normalize('NFD').replace(/[\p{M}ـ]/gu, '').replace(/\s+/g, ' ');
 }
 
-// Show profile view for a teacher
-async function showProfileView(teacherId) {
-    currentTeacherId = teacherId;
-    const teacher = allTeachers.find(t => t.id === teacherId);
-    
-    if (!teacher) return;
-    
-    // Update header
-    document.getElementById('profileName').textContent = teacher.full_name;
-    document.getElementById('profileSubject').innerHTML = `<i class="fa-solid fa-book"></i> ${teacher.subject_name || 'أستاذ'}`;
-    document.getElementById('profileSpecialty').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${teacher.specialty || 'مؤسسة Kawkab Al Ouloum'}`;
-    document.getElementById('profileRating').textContent = teacher.rating || '5.0';
-    
-    // Update avatar
-    const avatarEl = document.getElementById('profileAvatar');
+function filterTeachers() {
+    const query = normalizeSearch(search?.value || '');
+    const field = subject?.value || '';
+    const teachers = allTeachers.filter(t =>
+        (!field || t.subject_name?.trim() === field) &&
+        (!query || normalizeSearch([t.full_name, t.subject_name].join(' ')).includes(query))
+    );
+    if (clearFilters) clearFilters.hidden = !query && !field;
+    if (count) count.textContent = 'عدد الأساتذة: ' + teachers.length;
+    grid.replaceChildren(...teachers.map(teacherCard));
+    if (!teachers.length) {
+        const message = document.createElement('p');
+        message.className = 'directory-empty';
+        message.textContent = allTeachers.length
+            ? 'لا توجد نتائج مطابقة. جرّب اسماً آخر أو اختر جميع المواد.'
+            : 'لا يوجد أساتذة مسجلون حالياً.';
+        grid.append(message);
+    }
+}
+
+function renderAvatar(element, teacher) {
+    const words = teacher.full_name.trim().replace(/^(?:الأستاذة?|أستاذة?|أ\.)\s+/, '').split(/\s+/);
+    element.textContent = [words[0], ...words.slice(1).slice(-1)].map(word => word[0]).join(' ');
     if (teacher.avatar) {
-        avatarEl.innerHTML = `<img src="${teacher.avatar}" alt="" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-user\\'></i>'">`;
+        const photo = new Image();
+        photo.alt = '';
+        photo.loading = 'lazy';
+        photo.addEventListener('error', () => photo.remove());
+        photo.src = teacher.avatar;
+        element.append(photo);
+    }
+}
+
+function teacherCard(teacher) {
+    // Cached pages from before the template was introduced still need profile access.
+    const card = template?.content.firstElementChild.cloneNode(true) || document.createElement('button');
+    const action = card.querySelector('.btn-view-profile') || card;
+    if (template) {
+        renderAvatar(card.querySelector('.teacher-avatar'), teacher);
+        card.querySelector('.teacher-name').textContent = teacher.full_name;
+        card.querySelector('.teacher-subject').textContent = teacher.subject_name?.trim() || '';
+        const specialty = teacher.specialty?.replace(/^مؤسسة Kawkab Al Ouloum\s*-?\s*/i, '').trim();
+        card.querySelector('.teacher-specialty').textContent = specialty || '';
+        card.querySelector('.teacher-bio').textContent = teacher.bio?.trim() || '';
     } else {
-        avatarEl.innerHTML = '<i class="fa-solid fa-user"></i>';
+        card.className = 'teacher-card';
+        card.textContent = [teacher.full_name, teacher.subject_name].filter(Boolean).join(' – ');
     }
-    
-    // Update contact buttons
-    const contactBtn = document.getElementById('contactBtn');
-    const whatsappBtn = document.getElementById('whatsappBtn');
-    if (teacher.phone) {
-        contactBtn.href = `tel:${teacher.phone}`;
-        whatsappBtn.href = `https://wa.me/${teacher.phone.replace(/\D/g, '')}`;
-        contactBtn.style.display = 'inline-flex';
-        whatsappBtn.style.display = 'inline-flex';
-    } else {
-        contactBtn.style.display = 'none';
-        whatsappBtn.style.display = 'none';
-    }
-    
-    // Update info tab
-    document.getElementById('infoEmail').textContent = teacher.email || '-';
-    document.getElementById('infoPhone').textContent = teacher.phone || '-';
-    document.getElementById('infoSubject').textContent = teacher.subject_name || '-';
-    document.getElementById('infoDate').textContent = teacher.created_at ? new Date(teacher.created_at).toLocaleDateString('ar-MA') : '-';
-    
-    // Reset to first tab
-    document.querySelectorAll('.profile-tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelector('.profile-tab-btn').classList.add('active');
-    document.querySelectorAll('.profile-content').forEach(c => c.classList.remove('active'));
-    document.getElementById('tab-info').classList.add('active');
-    
-    // Switch views
-    document.getElementById('listView').style.display = 'none';
-    document.getElementById('profileView').style.display = 'block';
-    document.getElementById('backToListBtn').classList.add('visible');
-    
-    // Load data
-    await loadProfileTimetable(teacherId);
-    await loadProfileHomework(teacherId);
-    await loadProfileAnnouncements(teacherId);
-    
-    // Scroll to top
-    window.scrollTo(0, 0);
-}
-
-// Show list view
-function showListView() {
-    document.getElementById('listView').style.display = 'block';
-    document.getElementById('profileView').style.display = 'none';
-    document.getElementById('backToListBtn').classList.remove('visible');
-    currentTeacherId = null;
-}
-
-// Switch tabs
-function switchTab(tabName) {
-    // Update buttons
-    document.querySelectorAll('.profile-tab-btn').forEach(btn => {
-        btn.classList.remove('active');
+    action.setAttribute('aria-label', 'عرض الملف الشخصي: ' + teacher.full_name);
+    action.addEventListener('click', () => {
+        returnButton = action;
+        showProfileView(teacher.id);
     });
-    
-    // Find the button that was clicked and add active class
-    const clickedBtn = document.querySelector(`.profile-tab-btn[onclick="switchTab('${tabName}')"]`);
-    if (clickedBtn) clickedBtn.classList.add('active');
-    
-    // Update content
-    document.querySelectorAll('.profile-content').forEach(content => {
-        content.classList.remove('active');
-    });
-    const tabContent = document.getElementById(`tab-${tabName}`);
-    if (tabContent) tabContent.classList.add('active');
-}
-
-// Load timetable for profile view
-async function loadProfileTimetable(teacherId) {
-    const tbody = document.getElementById('profileTimetableBody');
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...</td></tr>';
-    
-    try {
-        const response = await fetch(`backend/public_teachers.php?action=timetable&teacher_id=${teacherId}`);
-        const data = await response.json();
-        
-        if (data.success && data.data && data.data.timetable) {
-            const timetable = data.data.timetable;
-            
-            if (timetable.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #666;">لا توجد حصص مسجلة</td></tr>';
-                return;
-            }
-            
-            const days = {
-                1: 'الإثنين', 2: 'الثلاثاء', 3: 'الأربعاء',
-                4: 'الخميس', 5: 'الجمعة', 6: 'السبت', 7: 'الأحد'
-            };
-            
-            tbody.innerHTML = timetable.map(item => `
-                <tr>
-                    <td><strong>${days[item.day_of_week] || item.day_of_week}</strong></td>
-                    <td style="direction: ltr; text-align: center;">${item.start_time?.substring(0, 5) || '-'} - ${item.end_time?.substring(0, 5) || '-'}</td>
-                    <td><span class="chip chip-primary">${item.class_name}</span></td>
-                    <td>${item.subject_name}</td>
-                    <td>${item.room || '-'}</td>
-                </tr>
-            `).join('');
-        } else {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #666;">لا توجد حصص مسجلة</td></tr>';
-        }
-    } catch (error) {
-        console.error('Error loading timetable:', error);
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #666;">وقع خطأ أثناء تحميل الجدول</td></tr>';
-    }
-}
-
-// Load homework for profile view
-async function loadProfileHomework(teacherId) {
-    const container = document.getElementById('profileHomeworkList');
-    container.innerHTML = '<div style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل الواجبات...</div>';
-    
-    try {
-        const response = await fetch(`backend/public_teachers.php?action=homework&teacher_id=${teacherId}`);
-        const data = await response.json();
-        
-        if (data.success && data.data && data.data.homework) {
-            const homework = data.data.homework;
-            
-            if (homework.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fa-solid fa-book-open"></i>
-                        <p>لا توجد واجبات منشورة حالياً</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            container.innerHTML = homework.map(hw => `
-                <div class="homework-card">
-                    <div class="homework-header">
-                        <div>
-                            <h4 class="homework-title"><i class="fa-solid fa-book"></i> ${hw.title}</h4>
-                            <p class="homework-meta">
-                                <i class="fa-solid fa-users"></i> ${hw.class_name} | 
-                                <i class="fa-solid fa-book-open"></i> ${hw.subject}
-                            </p>
-                        </div>
-                        <div class="due-date">
-                            <i class="fa-solid fa-clock"></i> ${hw.due_date}
-                        </div>
-                    </div>
-                    <p class="homework-description">${hw.description}</p>
-                    ${hw.has_file ? `
-                        <a href="${hw.file_path}" target="_blank" class="homework-file">
-                            <i class="fa-solid fa-download"></i>
-                            تحميل الملف
-                        </a>
-                    ` : ''}
-                </div>
-            `).join('');
-        } else {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <i class="fa-solid fa-book-open"></i>
-                    <p>لا توجد واجبات منشورة حالياً</p>
-                </div>
-            `;
-        }
-    } catch (error) {
-        console.error('Error loading homework:', error);
-        container.innerHTML = `
-            <div class="empty-state">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <p>وقع خطأ أثناء تحميل الواجبات</p>
-            </div>
-        `;
-    }
-}
-
-// Show error
-function showError(message) {
-    const grid = document.getElementById('teachersGrid');
-    grid.innerHTML = `
-        <div class="empty-state" style="grid-column: 1 / -1;">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <p>${message}</p>
-        </div>
-    `;
+    return card;
 }
 
 // Mobile menu setup
@@ -289,72 +124,197 @@ function setupMobileMenu() {
     }
 }
 
-// Load announcements for profile view
-async function loadProfileAnnouncements(teacherId) {
-    const container = document.getElementById('profileAnnouncementsList');
-    container.innerHTML = '<div style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل الإعلانات...</div>';
-    
-    try {
-        const response = await fetch(`backend/public_teachers.php?action=announcements&teacher_id=${teacherId}`);
-        const data = await response.json();
-        
-        if (data.success && data.data && data.data.announcements) {
-            const announcements = data.data.announcements;
-            
-            if (announcements.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state" id="noAnnouncements">
-                        <i class="fa-solid fa-bullhorn"></i>
-                        <p>لا توجد أخبار أو إعلانات حالياً</p>
-                    </div>
-                `;
-                return;
+const tabs = [...document.querySelectorAll('.profile-tab-btn')];
+const panels = [...document.querySelectorAll('.profile-content')];
+let profileRequest;
+let returnScroll;
+
+function switchTab(tabName) {
+    tabs.forEach((button, index) => {
+        const panel = panels[index];
+        const selected = panel.id === 'tab-' + tabName;
+        panel.hidden = !selected;
+        panel.classList.toggle('active', selected);
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-selected', selected);
+        button.tabIndex = selected ? 0 : -1;
+    });
+}
+
+tabs.forEach((button, index) => {
+    // Older cached templates already bind switchTab inline.
+    if (!button.hasAttribute('onclick')) {
+        button.addEventListener('click', () => switchTab(panels[index].id.slice(4)));
+    }
+    button.addEventListener('keydown', event => {
+        const target = {
+            ArrowLeft: (index + 1) % tabs.length,
+            ArrowRight: (index + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        tabs[target].click();
+        tabs[target].focus();
+    });
+});
+
+function formatDate(value) {
+    const date = new Date(String(value || '').slice(0, 10) + 'T00:00:00');
+    return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('ar-MA', {
+        day: 'numeric', month: 'long', year: 'numeric'
+    });
+}
+
+function makeElement(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+}
+
+function contactDetail(id, value, url) {
+    const field = document.getElementById(id);
+    if (!value || !url) {
+        field.textContent = value || '—';
+        return;
+    }
+    const link = makeElement('a', value);
+    link.href = url;
+    field.replaceChildren(link);
+}
+
+function showProfileView(teacherId) {
+    const teacher = allTeachers.find(t => t.id === teacherId);
+    if (!teacher) return;
+    currentTeacherId = teacherId;
+    returnScroll = window.scrollY;
+
+    document.getElementById('profileName').textContent = teacher.full_name;
+    document.getElementById('profileSubject').textContent = teacher.subject_name?.trim() || '';
+    document.getElementById('profileSpecialty').textContent =
+        teacher.specialty?.replace(/^مؤسسة Kawkab Al Ouloum\s*-?\s*/i, '').trim() || '';
+    const bio = document.getElementById('profileBio');
+    if (bio) bio.textContent = teacher.bio?.trim() || '';
+    document.querySelector('.profile-rating-section')?.setAttribute('hidden', '');
+    renderAvatar(document.getElementById('profileAvatar'), teacher);
+
+    const phone = teacher.phone?.trim();
+    const digits = phone?.replace(/\D/g, '').replace(/^00/, '').replace(/^0(\d{9})$/, '212$1');
+    const tel = digits ? 'tel:' + (phone.startsWith('+') ? '+' : '') + phone.replace(/\D/g, '') : '';
+    const email = teacher.email?.trim();
+    const contact = document.getElementById('contactBtn');
+    const whatsapp = document.getElementById('whatsappBtn');
+    contact.href = tel;
+    whatsapp.href = 'https://wa.me/' + digits;
+    contact.parentElement.hidden = !digits;
+    contactDetail('infoEmail', email, email ? 'mailto:' + encodeURIComponent(email).replace('%40', '@') : '');
+    contactDetail('infoPhone', phone, tel);
+    document.getElementById('infoSubject').textContent = teacher.subject_name || '—';
+    document.getElementById('infoDate').textContent = formatDate(teacher.created_at) || '—';
+
+    switchTab('info');
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('profileView').style.display = 'block';
+    const back = document.getElementById('backToListBtn');
+    back.classList.add('visible');
+    window.scrollTo({top: 0, behavior: 'instant'});
+    back.focus({preventScroll: true});
+
+    profileRequest?.abort();
+    profileRequest = new AbortController();
+    Object.keys(profileSections).forEach(action => loadProfileSection(action, profileRequest.signal));
+}
+
+function showListView() {
+    profileRequest?.abort();
+    currentTeacherId = null;
+    document.getElementById('listView').style.display = 'block';
+    document.getElementById('profileView').style.display = 'none';
+    document.getElementById('backToListBtn').classList.remove('visible');
+    window.scrollTo({top: returnScroll, behavior: 'instant'});
+    returnButton?.focus({preventScroll: true});
+}
+
+function timetableRow(item) {
+    const days = ['', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+    const row = makeElement('tr');
+    const time = [item.start_time, item.end_time].map(v => v?.slice(0, 5) || '—').join(' – ');
+    const fields = [days[item.day_of_week], time, item.class_name, item.subject_name, item.room];
+    fields.forEach((value, index) => {
+        const cell = makeElement('td', value || '—');
+        cell.dataset.label = document.querySelectorAll('.timetable-table th')[index].textContent;
+        const text = makeElement('bdi', cell.textContent);
+        if (index === 1) text.dir = 'ltr';
+        cell.replaceChildren(text);
+        row.append(cell);
+    });
+    return row;
+}
+
+function postCard(post, action) {
+    const homework = action === 'homework';
+    const card = makeElement('article', '', homework ? 'homework-card' : 'announcement-card');
+    const meta = homework
+        ? [post.class_name, post.subject, post.due_date && 'آخر أجل للتسليم: ' + formatDate(post.due_date)]
+        : [post.type === 'urgent' ? 'إعلان هام' : 'إعلان', formatDate(post.created_at)];
+    if (post.type === 'urgent') card.classList.add('urgent');
+    card.append(makeElement('p', meta.filter(Boolean).join('  ·  '), 'post-meta'),
+        makeElement('h2', post.title), makeElement('p', homework ? post.description : post.content));
+    const path = post.file_path || post.attachment_url;
+    if (path) {
+        try {
+            const url = new URL(path, document.baseURI);
+            if (['http:', 'https:'].includes(url.protocol)) {
+                const link = makeElement('a', 'تحميل المرفق', 'homework-file');
+                link.href = url.href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                card.append(link);
             }
-            
-            container.innerHTML = announcements.map(ann => {
-                const isUrgent = ann.type === 'urgent';
-                const cardClass = isUrgent ? 'announcement-card urgent' : 'announcement-card';
-                const badgeClass = isUrgent ? 'announcement-badge urgent' : 'announcement-badge';
-                const typeLabel = isUrgent ? 'هام' : 'إعلان';
-                const dateStr = ann.created_at ? new Date(ann.created_at).toLocaleDateString('ar-MA', {
-                    year: 'numeric', month: 'long', day: 'numeric'
-                }) : '';
-                
-                return `
-                    <div class="${cardClass}">
-                        <div class="announcement-header">
-                            <span class="${badgeClass}">
-                                <i class="fa-solid ${isUrgent ? 'fa-triangle-exclamation' : 'fa-info-circle'}"></i> 
-                                ${typeLabel}
-                            </span>
-                            <span class="announcement-date">
-                                <i class="fa-solid fa-calendar-day"></i> ${dateStr}
-                            </span>
-                        </div>
-                        <h4 class="announcement-title">${ann.title}</h4>
-                        <p class="announcement-text">${ann.content}</p>
-                        ${(ann.file_path || ann.attachment_url) ? `
-                            <a href="${ann.file_path || ann.attachment_url}" target="_blank" rel="noopener noreferrer" class="homework-file" style="margin-top: 0.75rem; display: inline-flex;">
-                                <i class="fa-solid fa-paperclip"></i> تحميل المرفق
-                            </a>` : ''}
-                    </div>
-                `;
-            }).join('');
-        } else {
-            container.innerHTML = `
-                <div class="empty-state" id="noAnnouncements">
-                    <i class="fa-solid fa-bullhorn"></i>
-                    <p>لا توجد أخبار أو إعلانات حالياً</p>
-                </div>
-            `;
+        } catch {
+            // Keep the post readable if the attachment URL is malformed.
         }
-    } catch (error) {
-        console.error('Error loading announcements:', error);
-        container.innerHTML = `
-            <div class="empty-state">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <p>وقع خطأ أثناء تحميل الإعلانات</p>
-            </div>
-        `;
+    }
+    return card;
+}
+
+const profileSections = {
+    timetable: {id: 'profileTimetableBody', empty: 'لا توجد حصص مسجلة', render: timetableRow},
+    homework: {id: 'profileHomeworkList', empty: 'لا توجد واجبات منشورة حالياً', render: postCard},
+    announcements: {id: 'profileAnnouncementsList', empty: 'لا توجد إعلانات حالياً', render: postCard}
+};
+
+async function loadProfileSection(action, signal) {
+    const {id, empty, render} = profileSections[action];
+    const list = document.getElementById(id);
+    const message = makeElement('p', 'جارٍ التحميل…', 'profile-status');
+    if (action === 'timetable') {
+        const row = makeElement('tr');
+        const cell = makeElement('td');
+        cell.colSpan = 5;
+        cell.append(message);
+        row.append(cell);
+        list.replaceChildren(row);
+    } else {
+        list.replaceChildren(message);
+    }
+    try {
+        const params = new URLSearchParams({action, teacher_id: currentTeacherId});
+        const response = await fetch('backend/public_teachers.php?' + params, {signal});
+        const result = await response.json();
+        if (signal.aborted) return;
+        const items = result.data?.[action];
+        if (!result.success || !Array.isArray(items)) throw new Error('Invalid profile data');
+        if (items.length) list.replaceChildren(...items.map(item => render(item, action)));
+        else message.textContent = empty;
+    } catch {
+        if (signal.aborted) return;
+        message.textContent = 'تعذّر تحميل البيانات. ';
+        const retry = makeElement('button', 'إعادة المحاولة');
+        retry.type = 'button';
+        retry.addEventListener('click', () => loadProfileSection(action, signal));
+        message.append(retry);
     }
 }

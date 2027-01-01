@@ -381,8 +381,9 @@ if ($action === 'list_transcript_requests') {
             'SELECT r.*, s.first_name, s.last_name, s.class_name, s.level, s.guardian_name, s.guardian_phone
              FROM transcript_requests r
              LEFT JOIN students s ON r.student_id = s.id
-             ORDER BY CASE WHEN r.status = "pending" THEN 0 ELSE 1 END, r.id DESC
-             LIMIT 200'
+             ORDER BY (r.id = :recent) DESC, CASE WHEN r.status = "pending" THEN 0 ELSE 1 END, r.id DESC
+             LIMIT 200',
+            ['recent' => (int) ($_POST['recent_id'] ?? 0)]
         )->fetchAll();
 
         $pendingCount = 0;
@@ -403,106 +404,78 @@ if ($action === 'list_transcript_requests') {
     }
 }
 
-if ($action === 'approve_transcript_request') {
+if (in_array($action, ['approve_transcript_request', 'reject_transcript_request'], true)) {
     ensure_transcript_requests_table();
+    ensure_parent_notifications_table();
     $requestId = (int) ($_POST['request_id'] ?? 0);
-    $durationHours = (int) ($_POST['duration_hours'] ?? 24);
-    if ($durationHours < 0) {
-        $durationHours = 24;
+    $approve = $action === 'approve_transcript_request';
+    $hours = (int) ($_POST['duration_hours'] ?? 24);
+    if ($requestId <= 0 || ($approve && !in_array($hours, [0, 24, 48], true))) {
+        json_response(false, 'معرف الطلب أو مدة الترخيص غير صالحة.', [], 422);
     }
 
-    if ($requestId <= 0) {
-        json_response(false, 'معرف الطلب غير صالح.');
-    }
-
+    $db = db_connection();
     try {
-        $req = db_query('SELECT * FROM transcript_requests WHERE id = :id', ['id' => $requestId])->fetch();
+        // Serialize decisions on this request, including retries from other tabs.
+        $db->beginTransaction();
+        $req = db_query('SELECT * FROM transcript_requests WHERE id = :id FOR UPDATE', ['id' => $requestId])->fetch();
         if (!$req) {
-            json_response(false, 'الطلب غير موجود.');
+            $db->rollBack();
+            json_response(false, 'الطلب غير موجود.', [], 404);
         }
 
-        $expiresAt = $durationHours > 0 ? date('Y-m-d H:i:s', strtotime("+{$durationHours} hours")) : null;
-        $adminName = (string) ($_SESSION['user_name'] ?? 'الإدارة');
+        $status = $approve ? 'approved' : 'rejected';
+        $sameDecision = $req['status'] === $status;
+        $renew = $approve && $sameDecision && isset($_POST['renew_from'])
+            && $_POST['renew_from'] === (string) $req['expires_at'];
+        if ($sameDecision && !$renew) {
+            $db->commit();
+            json_response(true, 'تم تسجيل هذا القرار مسبقاً.');
+        }
+        if (isset($_POST['previous_status']) && $_POST['previous_status'] !== $req['status']) {
+            $db->rollBack();
+            json_response(false, 'تغيّرت حالة الطلب. حدّث اللائحة قبل اتخاذ القرار.', [], 409);
+        }
 
+        $params = ['id' => $requestId, 'admin' => (string) ($_SESSION['user_name'] ?? 'الإدارة')];
+        if ($approve) {
+            $expires = $hours ? date('Y-m-d H:i:s', strtotime("+{$hours} hours")) : null;
+            db_query(
+                "UPDATE transcript_requests SET status = 'approved', expires_at = :expires,
+                 approved_by = :admin, duration_hours = :hours, admin_notes = NULL WHERE id = :id",
+                $params + ['expires' => $expires, 'hours' => $hours]
+            );
+            $duration = $hours ? "لمدة {$hours} ساعة" : 'بشكل دائم';
+            $title = 'الموافقة على سحب بيان النقط';
+            $message = "وافقت إدارة المؤسسة على طلب سحب بيان النقط ({$duration}). يمكنكم الآن الاطلاع على النقط وطباعتها بأمان.";
+        } else {
+            $reason = clean_input((string) ($_POST['reason'] ?? ''));
+            if ($reason === '') $reason = 'تم رفض الطلب من طرف الإدارة. يرجى مراجعة إدارة المؤسسة.';
+            db_query(
+                "UPDATE transcript_requests SET status = 'rejected', admin_notes = :reason,
+                 approved_by = :admin, expires_at = NULL WHERE id = :id",
+                $params + ['reason' => $reason]
+            );
+            $title = 'تحديث بخصوص طلب بيان النقط';
+            $message = "تم رفض طلب سحب بيان النقط من طرف الإدارة: {$reason}";
+        }
         db_query(
-            'UPDATE transcript_requests
-             SET status = "approved", expires_at = :expires_at, approved_by = :approved_by, duration_hours = :duration_hours
-             WHERE id = :id',
-            [
-                'expires_at' => $expiresAt,
-                'approved_by' => $adminName,
-                'duration_hours' => $durationHours,
-                'id' => $requestId
-            ]
-        );
-
-        // Notify parent/student
-        ensure_parent_notifications_table();
-        $durationLabel = $durationHours > 0 ? "لمدة {$durationHours} ساعة" : "بشكل دائم";
-        db_query(
-            "INSERT INTO parent_notifications (massar_code, student_name, type, title, message)
-             VALUES (:massar, :name, 'grades', 'الموافقة على سحب بيان النقط', :msg)",
+            'INSERT INTO parent_notifications (massar_code, student_name, type, title, message)
+             VALUES (:massar, :name, :type, :title, :msg)',
             [
                 'massar' => $req['student_code'],
                 'name' => $req['requested_by'] ?: $req['student_code'],
-                'msg' => "وافقت إدارة المؤسسة على طلب سحب بيان النقط ({$durationLabel}). يمكنكم الآن الاطلاع على النقط وطباعتها بأمان."
+                'type' => $approve ? 'grades' : 'general',
+                'title' => $title,
+                'msg' => $message
             ]
         );
-
-        json_response(true, "تمت الموافقة على الطلب بنجاح وتفعيل إمكانية السحب {$durationLabel}.");
+        $db->commit();
+        json_response(true, $approve ? 'تمت الموافقة على الطلب.' : 'تم رفض الطلب.');
     } catch (Throwable $exception) {
-        error_log('Admin Approve Transcript Request Error: ' . $exception->getMessage());
-        json_response(false, 'وقع خطأ أثناء الموافقة على الطلب.', [], 500);
-    }
-}
-
-if ($action === 'reject_transcript_request') {
-    ensure_transcript_requests_table();
-    $requestId = (int) ($_POST['request_id'] ?? 0);
-    $reason = clean_input((string) ($_POST['reason'] ?? 'تم رفض الطلب من طرف الإدارة. يرجى مراجعة إدارة المؤسسة.'));
-    if ($reason === '') {
-        $reason = 'تم رفض الطلب من طرف الإدارة. يرجى مراجعة إدارة المؤسسة.';
-    }
-
-    if ($requestId <= 0) {
-        json_response(false, 'معرف الطلب غير صالح.');
-    }
-
-    try {
-        $req = db_query('SELECT * FROM transcript_requests WHERE id = :id', ['id' => $requestId])->fetch();
-        if (!$req) {
-            json_response(false, 'الطلب غير موجود.');
-        }
-
-        $adminName = (string) ($_SESSION['user_name'] ?? 'الإدارة');
-
-        db_query(
-            'UPDATE transcript_requests
-             SET status = "rejected", admin_notes = :notes, approved_by = :approved_by
-             WHERE id = :id',
-            [
-                'notes' => $reason,
-                'approved_by' => $adminName,
-                'id' => $requestId
-            ]
-        );
-
-        // Notify parent
-        ensure_parent_notifications_table();
-        db_query(
-            "INSERT INTO parent_notifications (massar_code, student_name, type, title, message)
-             VALUES (:massar, :name, 'general', 'تحديث بخصوص طلب بيان النقط', :msg)",
-            [
-                'massar' => $req['student_code'],
-                'name' => $req['requested_by'] ?: $req['student_code'],
-                'msg' => "تم رفض طلب سحب بيان النقط من طرف الإدارة: {$reason}"
-            ]
-        );
-
-        json_response(true, 'تم رفض الطلب وتسجيل الملاحظة بنجاح.');
-    } catch (Throwable $exception) {
-        error_log('Admin Reject Transcript Request Error: ' . $exception->getMessage());
-        json_response(false, 'وقع خطأ أثناء رفض الطلب.', [], 500);
+        if ($db->inTransaction()) $db->rollBack();
+        error_log('Transcript decision error: ' . $exception->getMessage());
+        json_response(false, 'تعذّر حفظ القرار. حدّث اللائحة للتحقق.', [], 500);
     }
 }
 

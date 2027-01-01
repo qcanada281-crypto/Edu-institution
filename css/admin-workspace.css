@@ -417,3 +417,43 @@ body.workspace-active {
 @media (max-width: 1100px) {
     #adminPasswordBtn span { display: none; }
 }
+
+#transcriptRequestsAdminFeedback:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    line-height: 1.6;
+}
+#transcriptRequestsAdminFeedback.success {
+    color: #076043;
+    background: #e7f9f0;
+    border: 1px solid #9adebc;
+}
+
+#transcriptRequestsAdminTableBody .status-pill:is(.is-success,.is-danger) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    white-space: normal;
+    line-height: 1.5;
+}
+#transcriptRequestsAdminTableBody .status-pill:is(.is-success,.is-danger)::before {
+    content: "✓";
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    color: white;
+    background: #078354;
+    font: bold 15px/1 Arial, sans-serif;
+}
+#transcriptRequestsAdminTableBody .status-pill.is-danger::before { content: "×"; background: #c5233e; }
+#transcriptRequestsAdminTableBody .just-decided .status-pill { outline: 1px solid currentColor; }
+#transcriptRequestsAdminTableBody .just-decided { scroll-margin-block: 90px 20px; }
+#transcriptRequestsAdminTableBody .btn-outline:hover { color: #183d77; }

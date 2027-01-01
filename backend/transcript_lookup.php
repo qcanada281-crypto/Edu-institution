@@ -241,8 +241,21 @@ try {
     $generalAverage = $sumCoefficients > 0 ? ($sumWeighted / $sumCoefficients) : 0.0;
 
     ensure_parent_notifications_table();
+    // Show only the latest transcript event per student, before limiting the feed.
     $notifStmt = db_query(
-        "SELECT id, type, title, message, created_at FROM parent_notifications WHERE massar_code = :massar ORDER BY id DESC LIMIT 10",
+        "SELECT n.id, n.type, n.title, n.message, n.created_at
+         FROM parent_notifications n
+         JOIN (
+             SELECT MAX(id) AS latest_id
+             FROM parent_notifications
+             WHERE massar_code = :massar
+             GROUP BY CASE WHEN title IN (
+                 'طلب سحب بيان النقط',
+                 'الموافقة على سحب بيان النقط',
+                 'تحديث بخصوص طلب بيان النقط'
+             ) THEN 0 ELSE id END
+         ) feed ON feed.latest_id = n.id
+         ORDER BY n.id DESC LIMIT 10",
         ['massar' => $studentCode]
     );
     $notifications = $notifStmt ? $notifStmt->fetchAll() : [];

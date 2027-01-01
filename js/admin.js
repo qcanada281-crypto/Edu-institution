@@ -1253,17 +1253,24 @@ document.addEventListener("DOMContentLoaded", () => {
         let transcriptRequestsCache = [];
         let canManageTranscriptRequests = false;
 
-        async function loadTranscriptRequestsAdmin() {
+        let transcriptLoad = 0;
+        let savingTranscript = false;
+        clearFeedback(transcriptAdminFeedback);
+        signal.addEventListener('abort', () => clearFeedback(transcriptAdminFeedback), { once: true });
+
+        async function loadTranscriptRequestsAdmin(recentId = '') {
             if (!transcriptRequestsTableBody) return;
 
             transcriptRequestsTableBody.innerHTML = '<tr><td colspan="6" class="muted"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل طلبات سحب النقط...</td></tr>';
-            clearFeedback(transcriptAdminFeedback);
+            const loadId = ++transcriptLoad;
 
             const formData = new FormData();
             formData.append('action', 'list_transcript_requests');
+            if (recentId) formData.set('recent_id', recentId);
 
             try {
                 const { status, payload } = await postForm('backend/admin_records.php', formData);
+                if (signal.aborted || loadId !== transcriptLoad) return;
                 if (!payload.success) {
                     notifyQueue('transcriptRequestsTab', null);
                     transcriptRequestsTableBody.innerHTML = `<tr><td colspan="6" class="muted">خطأ: ${escapeHtml(payload.message || 'تعذر جلب البيانات')}</td></tr>`;
@@ -1286,7 +1293,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 renderTranscriptRequestsAdminTable();
+                if (recentId) {
+                    const row = transcriptRequestsTableBody.querySelector('[data-transcript-id="' + recentId + '"]');
+                    if (row) {
+                        row.classList.add('just-decided');
+                        row.querySelector('.status-pill')?.focus({ preventScroll: true });
+                        row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                    }
+                }
             } catch (err) {
+                if (signal.aborted || loadId !== transcriptLoad) return;
                 notifyQueue('transcriptRequestsTab', null);
                 console.error("Transcript requests load error:", err);
                 transcriptRequestsTableBody.innerHTML = '<tr><td colspan="6" class="muted">تعذر الاتصال بالخادم.</td></tr>';
@@ -1328,10 +1344,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (isExpired) {
                         statusBadge = '<span class="status-pill" style="background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1;"><i class="fa-solid fa-hourglass-end"></i> منتهي الصلاحية</span>';
                     } else {
-                        statusBadge = '<span class="status-pill is-success" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;"><i class="fa-solid fa-check-circle"></i> مرخص ومقبول</span>';
+                        const hours = Number(item.duration_hours);
+                        statusBadge = `<span tabindex="-1" class="status-pill is-success">تمت الموافقة${hours ? ' · ' + hours + ' ساعة' : ''}</span>`;
                     }
                 } else if (item.status === 'rejected') {
-                    statusBadge = '<span class="status-pill is-danger" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> مرفوض</span>';
+                    statusBadge = '<span tabindex="-1" class="status-pill is-danger">مرفوض</span>';
                 }
 
                 let validityOrNotes = '';
@@ -1379,8 +1396,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                         <i class="fa-solid fa-ban"></i> حظر
                                     </button>
                                 `}
-                                <button type="button" class="btn btn-outline btn-small" data-delete-transcript-id="${item.id}" style="color:#ef4444;" title="حذف السجل">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button type="button" class="btn btn-outline btn-small" data-delete-transcript-id="${item.id}" style="color:#b42318;" title="حذف السجل" aria-label="حذف السجل">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
                                 </button>
                             </div>
                         `;
@@ -1390,7 +1407,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 return `
-                    <tr>
+                    <tr data-transcript-id="${Number(item.id)}">
                         <td>
                             <strong>${escapeHtml(fullName)}</strong>
                             <div style="font-size:0.82rem; color:#0284c7; font-family:monospace; margin-top:2px;">
@@ -1405,88 +1422,73 @@ document.addEventListener("DOMContentLoaded", () => {
                     </tr>
                 `;
             }).join('');
+            if (savingTranscript) lockTranscriptActions(true);
         }
 
-        async function processApproveTranscript(requestId, durationHours = 24) {
-            clearFeedback(transcriptAdminFeedback);
-            const formData = new FormData();
-            formData.append('action', 'approve_transcript_request');
-            formData.append('request_id', requestId);
-            formData.append('duration_hours', durationHours);
-
-            const { status, payload } = await postForm('backend/admin_records.php', formData);
-            if (!payload.success) {
-                showFeedback(transcriptAdminFeedback, payload.message || 'تعذر قبول الطلب.', 'is-error');
-                return;
-            }
-
-            showFeedback(transcriptAdminFeedback, payload.message || 'تمت الموافقة بنجاح.', 'is-success');
-            await loadTranscriptRequestsAdmin();
+        function lockTranscriptActions(locked) {
+            savingTranscript = locked;
+            transcriptRequestsTableBody.querySelectorAll('button').forEach(button => {
+                button.disabled = locked;
+            });
         }
 
-        async function processRejectTranscript(requestId) {
-            clearFeedback(transcriptAdminFeedback);
-            const reason = prompt('يرجى إدخال سبب الرفض الموجه للتلميذ / ولي الأمر:', 'يرجى مراجعة إدارة المؤسسة مباشرة.');
-            if (reason === null) return; // cancelled
+        async function decideTranscript(event) {
+            const button = event.target.closest('button');
+            if (!button || savingTranscript || !canManageTranscriptRequests) return;
+            const { approveTranscriptId, rejectTranscriptId, deleteTranscriptId, duration } = button.dataset;
+            const id = approveTranscriptId || rejectTranscriptId || deleteTranscriptId;
+            const item = transcriptRequestsCache.find(row => String(row.id) === id);
+            if (!item) return;
 
             const formData = new FormData();
-            formData.append('action', 'reject_transcript_request');
-            formData.append('request_id', requestId);
-            formData.append('reason', reason);
-
-            const { status, payload } = await postForm('backend/admin_records.php', formData);
-            if (!payload.success) {
-                showFeedback(transcriptAdminFeedback, payload.message || 'تعذر رفض الطلب.', 'is-error');
-                return;
+            formData.set('request_id', id);
+            formData.set('previous_status', item.status);
+            if (approveTranscriptId) {
+                formData.set('action', 'approve_transcript_request');
+                formData.set('duration_hours', duration);
+                if (item.status === 'approved') formData.set('renew_from', item.expires_at || '');
+            } else if (rejectTranscriptId) {
+                const reason = prompt('يرجى إدخال سبب الرفض الموجه للتلميذ / ولي الأمر:', 'يرجى مراجعة إدارة المؤسسة مباشرة.');
+                if (reason === null) return;
+                formData.set('action', 'reject_transcript_request');
+                formData.set('reason', reason);
+            } else {
+                if (!confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
+                formData.set('action', 'delete_transcript_request');
             }
 
-            showFeedback(transcriptAdminFeedback, payload.message || 'تم رفض الطلب بنجاح.', 'is-success');
-            await loadTranscriptRequestsAdmin();
-        }
-
-        async function processDeleteTranscript(requestId) {
-            if (!confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
-
-            clearFeedback(transcriptAdminFeedback);
-            const formData = new FormData();
-            formData.append('action', 'delete_transcript_request');
-            formData.append('request_id', requestId);
-
-            const { status, payload } = await postForm('backend/admin_records.php', formData);
-            if (!payload.success) {
-                showFeedback(transcriptAdminFeedback, payload.message || 'تعذر حذف السجل.', 'is-error');
-                return;
+            lockTranscriptActions(true);
+            setFeedback(transcriptAdminFeedback, 'جارٍ حفظ القرار…', 'info');
+            try {
+                const { status, payload } = await postForm('backend/admin_records.php', formData);
+                if (signal.aborted) return;
+                if (status < 200 || status >= 300 || !payload?.success) {
+                    setFeedback(transcriptAdminFeedback, payload?.message || 'تعذّر تأكيد العملية. حدّث اللائحة للتحقق.', 'error');
+                    return;
+                }
+                clearFeedback(transcriptAdminFeedback);
+                if (deleteTranscriptId) {
+                    setFeedback(transcriptAdminFeedback, 'تم حذف السجل بنجاح.', 'success');
+                    await loadTranscriptRequestsAdmin();
+                } else {
+                    // Keep the decided row visible even when opened from the pending queue.
+                    if (filterStatusTranscript) filterStatusTranscript.value = '';
+                    await loadTranscriptRequestsAdmin(id);
+                }
+            } catch {
+                if (!signal.aborted) setFeedback(transcriptAdminFeedback, 'تعذّر تأكيد العملية. حدّث اللائحة للتحقق.', 'error');
+            } finally {
+                if (!signal.aborted) {
+                    lockTranscriptActions(false);
+                    const rect = transcriptAdminFeedback.getBoundingClientRect();
+                    if (rect.height && (rect.top < 80 || rect.bottom > window.innerHeight)) {
+                        transcriptAdminFeedback.scrollIntoView({ block: 'center' });
+                    }
+                }
             }
-
-            showFeedback(transcriptAdminFeedback, 'تم حذف السجل بنجاح.', 'is-success');
-            await loadTranscriptRequestsAdmin();
         }
 
-        if (transcriptRequestsTableBody) {
-            transcriptRequestsTableBody.addEventListener('click', (e) => {
-                const approveBtn = e.target.closest('[data-approve-transcript-id]');
-                if (approveBtn) {
-                    const id = approveBtn.getAttribute('data-approve-transcript-id');
-                    const duration = approveBtn.getAttribute('data-duration') || '24';
-                    void processApproveTranscript(id, parseInt(duration, 10));
-                    return;
-                }
-
-                const rejectBtn = e.target.closest('[data-reject-transcript-id]');
-                if (rejectBtn) {
-                    const id = rejectBtn.getAttribute('data-reject-transcript-id');
-                    void processRejectTranscript(id);
-                    return;
-                }
-
-                const deleteBtn = e.target.closest('[data-delete-transcript-id]');
-                if (deleteBtn) {
-                    const id = deleteBtn.getAttribute('data-delete-transcript-id');
-                    void processDeleteTranscript(id);
-                    return;
-                }
-            }, { signal });
-        }
+        transcriptRequestsTableBody?.addEventListener('click', decideTranscript, { signal });
 
         if (refreshTranscriptRequestsBtn) {
             refreshTranscriptRequestsBtn.addEventListener('click', () => void loadTranscriptRequestsAdmin(), { signal });

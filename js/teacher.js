@@ -304,6 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             image.src = currentTeacher.avatar;
             avatar.replaceChildren(image);
+            return image;
         }
     }
 
@@ -425,7 +426,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!payload?.success || !payload.data?.avatar_url) {
                     throw new Error(payload?.message || "تعذر رفع الصورة.");
                 }
-                showTeacherIdentity({ avatar: payload.data.avatar_url });
+                const photo = showTeacherIdentity({ avatar: payload.data.avatar_url });
+                try {
+                    await photo.decode();
+                } catch {
+                    throw new Error("تم حفظ الصورة، لكن تعذّر عرضها. أعد تحميل الصفحة.");
+                }
                 showFeedback(status, "تم تحديث الصورة الشخصية.");
             } catch (error) {
                 showFeedback(status, error.message, "error");
