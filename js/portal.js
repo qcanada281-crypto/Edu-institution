@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(() => {
         if (!document.hidden) void refreshRecords();
     }, 60000);
-    restoreSession();
+    void restoreSession();
 });
 
 function setupLoginForm() {
@@ -415,7 +415,7 @@ function loadStats() {
 }
 
 function logout() {
-    portalAlerts.stop();
+    void portalAlerts.stop();
     loadingRecords = null;
     document.getElementById("refreshRecords").disabled = false;
     currentSession = null;

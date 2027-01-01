@@ -34,7 +34,7 @@ function Get-SchoolUrl([string]$name) {
     return $hostUrl + (($name.Split('/') | ForEach-Object {[Uri]::EscapeDataString($_)}) -join '/')
 }
 
-function Invoke-SchoolFtps($name,$localFile,$credential,[switch]$Upload,[string]$Promote,[switch]$TestConfig) {
+function Invoke-SchoolFtps($name,$localFile,[pscredential]$credential,[switch]$Upload,[string]$Promote,[switch]$TestConfig) {
     $mode = if ($TestConfig) { 'check' } elseif ($Upload) { 'send' } else { 'read' }
     $proc = New-Object Diagnostics.Process
     try {
@@ -51,7 +51,7 @@ function Invoke-SchoolFtps($name,$localFile,$credential,[switch]$Upload,[string]
             [Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
             [void]$proc.Start()
         } finally { [Console]::InputEncoding = $previousEncoding }
-        $proc.StandardInput.WriteLine($credential.Password)
+        $proc.StandardInput.WriteLine($credential.GetNetworkCredential().Password)
         $proc.StandardInput.Close()
         $detail = $proc.StandardError.ReadToEnd().Trim()
         $proc.WaitForExit()
@@ -60,7 +60,7 @@ function Invoke-SchoolFtps($name,$localFile,$credential,[switch]$Upload,[string]
         return $true
     } finally { $proc.Dispose() }
 }
-function Send-SchoolFile([string]$name,[byte[]]$bytes,$credential) {
+function Send-SchoolFile([string]$name,[byte[]]$bytes,[pscredential]$credential) {
     if (!$bytes.Length) { throw 'Fichier vide. Envoi annule.' }
     $stage = $name.Substring(0,$name.LastIndexOf('/')+1) + 'preview-' + [guid]::NewGuid().ToString('N') + [IO.Path]::GetExtension($name)
     $src = [IO.Path]::GetTempFileName()
@@ -111,7 +111,7 @@ function Send-SchoolFile([string]$name,[byte[]]$bytes,$credential) {
         [IO.File]::Delete($dst)
     }
 }
-$testCredential = [Net.NetworkCredential]::new('test','dummy')
+$testCredential = [pscredential]::new('test',(ConvertTo-SecureString 'dummy' -AsPlainText -Force))
 [void](Invoke-SchoolFtps 'index.html' '' $testCredential -TestConfig)
 if ($Check) { Write-Output 'FTPS helper OK (offline)' }
 $batch = [ordered]@{}
@@ -155,7 +155,7 @@ $form.AcceptButton = $submit
 $form.Add_Shown({$form.Activate(); [void]$password.Focus()})
 $submit.Add_Click({
     if (!$password.Text.Length) { $status.Text='Saisissez le mot de passe FTP.'; return }
-    $credential = New-Object Net.NetworkCredential($user,$password.Text)
+    $credential = [pscredential]::new($user,(ConvertTo-SecureString $password.Text -AsPlainText -Force))
     $password.Clear()
     $submit.Enabled = $false
     try {
@@ -173,7 +173,7 @@ $submit.Add_Click({
         [Console]::WriteLine("Publication failed: $name")
         $submit.Enabled = $true
         [void]$password.Focus()
-    } finally { $credential.Password = '' }
+    } finally { if ($credential) { $credential.Password.Dispose() } }
 })
 try {
     if ($Check) {

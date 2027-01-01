@@ -1,6 +1,7 @@
 // Build just the language release. No database, credentials, uploads or demo scripts.
 const fs = require('node:fs');
 const {execFileSync} = require('node:child_process');
+const safeEnv = { ...process.env, PATH: process.platform === 'win32' ? 'C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
 const production = require('./production-client.cjs');
 const files = [
     'js/messages.js', 'js/i18n.js', 'css/i18n.css', 'backend/i18n.php',
@@ -19,8 +20,8 @@ for (const file of files) {
         if (!data.includes('js/i18n.js')) throw Error(file);
     }
     if (/login_diagnostic\.php|(?:Admin|Secretary)@2026|(?:site|admin)-demo\.js/.test(data)) throw Error(file);
-    if(file.endsWith('.js')) new (require('node:vm').Script)(data,{filename:file});
-    if(file.endsWith('.php')) execFileSync('D:/xammpp/php/php.exe',['-l'],{input:data});
+    if(file.endsWith('.js') && !new (require('node:vm').Script)(data,{filename:file})) throw Error(file);
+    if(file.endsWith('.php')) execFileSync('D:/xammpp/php/php.exe',['-l'],{input:data, env:safeEnv});
     release[file] = data;
 }
 if(process.argv.includes('--json'))process.stdout.write(JSON.stringify(release));

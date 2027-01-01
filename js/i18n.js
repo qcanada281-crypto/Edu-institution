@@ -59,7 +59,7 @@
         if (attr) node.setAttribute(attr, output);
         else {
             // Options without explicit values would otherwise submit translated labels.
-            if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.value = parent.value;
+            if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.value);
             node.data = output;
         }
     }

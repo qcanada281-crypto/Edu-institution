@@ -1,6 +1,7 @@
 // Run with Node from the project root. Only htdocs/ is public.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const {execFileSync: run} = require('node:child_process');
+const safeEnv = { ...process.env, PATH: process.platform === 'win32' ? 'C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
 const {randomBytes} = require('node:crypto');
 const verifyOnly = process.argv.includes('--verify-only');
 const root = verifyOnly ? '' : fs.mkdtempSync(path.join(os.tmpdir(), 'Kawkab-'));
@@ -9,7 +10,7 @@ const php = 'D:/xammpp/php/php.exe';
 const write = (file, data) => {
     if (!verifyOnly) return fs.writeFileSync(path.join(web, file), data);
     if (file.endsWith('.php')) {
-        run(process.platform === 'win32' ? php : 'php', ['-l'], {input:data, stdio:['pipe','ignore','pipe']});
+        run(process.platform === 'win32' ? php : 'php', ['-l'], {input:data, stdio:['pipe','ignore','pipe'], env:safeEnv});
     }
 };
 const read = file => fs.readFileSync(file, 'utf8');
@@ -41,10 +42,10 @@ for(const name of endpoints){
         'const DB_CHARSET'].join('\n'))
         .replace(/getenv\('DB_\w+'\) \?: /g,'')
         .replace(/\/\/ Add fallback ports[\s\S]*?\$lastException = null;/,'$lastException = null;')
-        .replace(/^\s*'code' => '(Admin|Secretary)@2026',/gm,'')
+        .replace(/^[^\S\r\n]*'code' => '(?:Admin|Secretary)@2026',/gm,'')
         .replace('الرجاء التحقق من إعدادات XAMPP.', 'يرجى التواصل مع الإدارة.');
     if(name==='admin_auth') s=s.replace(/\/\/ Only seed missing local accounts[\s\S]*?\$admin = db_query/,'$admin = db_query')
-        .replace(/^\s*\$role(Code|Name) = .+$/gm,'');
+        .replace(/^[^\S\r\n]*\$role(?:Code|Name) = .+$/gm,'');
     if(name==='db_health') s=s.replace(/ensure_messages_table\(\);[\s\S]*?\];/,
         "$databaseName = DB_NAME;\n$requiredTables = ['admins','students','registration_requests','grades','attendance','teachers','messages'];");
     if(/defaultRoleHash|(?:Admin|Secretary)@2026|127\.0\.0\.1:3306/.test(s)) throw Error(file);
@@ -55,13 +56,13 @@ if (verifyOnly) {
     process.exit(0);
 }
 const tables='admins announcements attendance grades lessons messages registration_requests school_courses students teachers teacher_absences teacher_homework teacher_requests teacher_timetable'.split(' ');
-let sql=run('D:/xammpp/mysql/bin/mysqldump.exe',['-h','127.0.0.1','-u','root','--no-data','--skip-triggers','--skip-add-drop-table','--skip-lock-tables','--skip-comments','portfolio_db',...tables],{encoding:'utf8'})
+let sql=run('D:/xammpp/mysql/bin/mysqldump.exe',['-h','127.0.0.1','-u','root','--no-data','--skip-triggers','--skip-add-drop-table','--skip-lock-tables','--skip-comments','portfolio_db',...tables],{encoding:'utf8', env:safeEnv})
     .replace(/ AUTO_INCREMENT=\d+/g,'');
 if(/INSERT INTO|DROP TABLE|CREATE DATABASE|^USE /im.test(sql) || sql.split('CREATE TABLE ').length!==tables.length+1) throw Error('Unexpected schema');
 let accounts='';
 for(const [role,user] of [['Director','admin'],['Secretary','secretary']]){
     const email=user+'@kawkab-ouloum.ma', code=randomBytes(16).toString('hex');
-    const hash=run(php,['-r','echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);'],{input:code,encoding:'utf8'});
+    const hash=run(php,['-r','echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);'],{input:code,encoding:'utf8', env:safeEnv});
     sql+="\nINSERT INTO admins (full_name,email,code,status) VALUES ('"+role+"','"+email+"','"+hash+"','active');\n";
     accounts+=role+' '+email+' '+code+'\n';
 }
@@ -69,8 +70,8 @@ fs.writeFileSync(path.join(root,'school.sql'),sql);
 fs.writeFileSync(path.join(root,'PRIVATE-logins.txt'),accounts);
 for(const file of fs.readdirSync(web,{recursive:true})){
     const full=path.join(web,file);
-    if(file.endsWith('.php')) run(php,['-l',full]);
-    if(file.endsWith('.js')) run(process.execPath,['--check',full]);
+    if(file.endsWith('.php')) run(php,['-l',full],{env:safeEnv});
+    if(file.endsWith('.js')) run(process.execPath,['--check',full],{env:safeEnv});
 }
 console.log(root);
-console.log([...endpoints].sort().join(' '));
+console.log([...endpoints].sort((a,b)=>a.localeCompare(b)).join(' '));

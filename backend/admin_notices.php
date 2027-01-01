@@ -18,9 +18,11 @@ try {
         case 'withdraw':
             db_query('UPDATE school_notices SET withdrawn=1 WHERE id=?',[$id]);
             json_response(true,'تم سحب الإعلان.');
+            break;
         case 'retry':
             db_query("UPDATE notice_jobs SET state='waiting' WHERE state='failed' AND attempts<3");
-            // Continue with the same bounded delivery loop.
+            push_batch();
+            break;
         case 'deliver': push_batch(); break;
         default: json_response(false,'طلب غير صالح.',[],400);
     }
