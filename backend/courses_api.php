@@ -21,7 +21,7 @@ function verify_admin_access(): void
         !isset($_SESSION['user_email'])
     ) {
         http_response_code(401);
-        echo json_encode([
+        echo school_json([
             'success' => false,
             'error' => 'يجب تسجيل الدخول أولاً'
         ]);
@@ -31,7 +31,7 @@ function verify_admin_access(): void
     $allowed_roles = ['director', 'secretary'];
     if (!in_array((string) $_SESSION['user_role'], $allowed_roles, true)) {
         http_response_code(403);
-        echo json_encode([
+        echo school_json([
             'success' => false,
             'error' => 'ليس لديك صلاحيات كافية'
         ]);
@@ -57,7 +57,7 @@ try {
             $stmt->execute();
             $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'data' => $courses
             ]);
@@ -72,7 +72,7 @@ try {
             $stmt->execute();
             $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'data' => $courses
             ]);
@@ -92,7 +92,7 @@ try {
                 throw new Exception('الشعبة غير موجودة');
             }
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'data' => $course
             ]);
@@ -138,7 +138,7 @@ try {
             ");
             $stmt->execute([$title, $description, $category, $level_tag, $imagePath, $is_published]);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تمت إضافة الشعبة/البرنامج بنجاح',
                 'id' => $pdo->lastInsertId()
@@ -194,7 +194,7 @@ try {
             ");
             $stmt->execute([$title, $description, $category, $level_tag, $imagePath, $is_published, $id]);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تم حفظ التعديلات بنجاح'
             ]);
@@ -209,14 +209,14 @@ try {
             $stmt = $pdo->prepare("DELETE FROM school_courses WHERE id = ?");
             $stmt->execute([$id]);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تم حذف الشعبة بنجاح'
             ]);
             break;
 
         default:
-            echo json_encode([
+            echo school_json([
                 'success' => false,
                 'error' => 'إجراء غير معروف'
             ]);
@@ -224,7 +224,7 @@ try {
     }
 } catch (Exception $e) {
     http_response_code(400);
-    echo json_encode([
+    echo school_json([
         'success' => false,
         'error' => $e->getMessage()
     ]);

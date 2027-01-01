@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>من نحن - INJAZ College</title>
+    <title data-i18n="qui_sommes_nous_injaz_college">من نحن - INJAZ College</title>
     
     <!-- CSS Files -->
     <link rel="stylesheet" href="css/style.css">
@@ -18,6 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body>
     <!-- ========== HEADER (نفس الملف السابق) ========== -->
@@ -53,18 +56,18 @@
                     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
                     <div class="nav-menu" id="navMenu">
                         <ul class="nav-list">
-                            <li><a href="index.html">الرئيسية</a></li>
-                            <li><a href="about.html" class="active">من نحن</a></li>
+                            <li><a href="index.html" data-i18n="accueil">الرئيسية</a></li>
+                            <li><a href="about.html" class="active" data-i18n="qui_sommes_nous">من نحن</a></li>
                         </ul>
                         
                         <div class="nav-actions">
                             <a href="login.html" class="btn-login">
                                 <i class="fas fa-user"></i>
-                                <span>دخول</span>
+                                <span data-i18n="connexion">دخول</span>
                             </a>
                             <a href="register.html" class="btn-register">
                                 <i class="fas fa-user-plus"></i>
-                                <span>تسجيل</span>
+                                <span data-i18n="inscription">تسجيل</span>
                             </a>
                         </div>
                     </div>
@@ -76,9 +79,9 @@
     <!-- ========== PAGE HEADER ========== -->
     <section class="page-header">
         <div class="container">
-            <h1>من نحن</h1>
+            <h1 data-i18n="qui_sommes_nous">من نحن</h1>
             <div class="breadcrumb">
-                <a href="index.html">الرئيسية</a> / <span>من نحن</span>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a> / <span data-i18n="qui_sommes_nous">من نحن</span>
             </div>
         </div>
     </section>
@@ -92,26 +95,26 @@
                 </div>
                 
                 <div class="about-text">
-                    <h2>قصة إنجاز للكليات</h2>
-                    <p>تأسست منظمة إنجاز عام 1999 في الأردن كمنظمة غير ربحية تهدف إلى تمكين الشباب العربي وتأهيلهم لسوق العمل. على مدار أكثر من 20 عاماً، استطاعت إنجاز أن تصل إلى أكثر من 5 ملايين شاب وشابة في 14 دولة عربية.</p>
-                    <p>في عام 2015، أطلقنا برنامج "إنجاز للكليات" خصيصاً لطلاب الكليات والجامعات، لتأهيلهم بالمهارات العملية المطلوبة في سوق العمل.</p>
+                    <h2 data-i18n="l_histoire_d_injaz_college">قصة إنجاز للكليات</h2>
+                    <p data-i18n="fondee_en_jordanie_en_1999_injaz_est">تأسست منظمة إنجاز عام 1999 في الأردن كمنظمة غير ربحية تهدف إلى تمكين الشباب العربي وتأهيلهم لسوق العمل. على مدار أكثر من 20 عاماً، استطاعت إنجاز أن تصل إلى أكثر من 5 ملايين شاب وشابة في 14 دولة عربية.</p>
+                    <p data-i18n="en_2015_nous_avons_lance_le_programme">في عام 2015، أطلقنا برنامج "إنجاز للكليات" خصيصاً لطلاب الكليات والجامعات، لتأهيلهم بالمهارات العملية المطلوبة في سوق العمل.</p>
                     
                     <div class="about-stats">
                         <div class="stat-box">
                             <span class="stat-number">5000+</span>
-                            <span class="stat-label">طالب متدرب</span>
+                            <span class="stat-label" data-i18n="etudiants_formes">طالب متدرب</span>
                         </div>
                         <div class="stat-box">
                             <span class="stat-number">200+</span>
-                            <span class="stat-label">ورشة عمل</span>
+                            <span class="stat-label" data-i18n="ateliers">ورشة عمل</span>
                         </div>
                         <div class="stat-box">
                             <span class="stat-number">50+</span>
-                            <span class="stat-label">شريك نجاح</span>
+                            <span class="stat-label" data-i18n="partenaires">شريك نجاح</span>
                         </div>
                         <div class="stat-box">
                             <span class="stat-number">14</span>
-                            <span class="stat-label">دولة عربية</span>
+                            <span class="stat-label" data-i18n="pays_arabes">دولة عربية</span>
                         </div>
                     </div>
                 </div>
@@ -127,23 +130,23 @@
                     <div class="icon">
                         <i class="fas fa-bullseye"></i>
                     </div>
-                    <h3>رسالتنا</h3>
-                    <p>تمكين الشباب العربي بالمهارات اللازمة للنجاح في سوق العمل، من خلال برامج تدريبية مبتكرة تواكب متطلبات العصر.</p>
+                    <h3 data-i18n="notre_mission">رسالتنا</h3>
+                    <p data-i18n="donner_aux_jeunes_du_monde_arabe_les">تمكين الشباب العربي بالمهارات اللازمة للنجاح في سوق العمل، من خلال برامج تدريبية مبتكرة تواكب متطلبات العصر.</p>
                 </div>
                 
                 <div class="vision-card">
                     <div class="icon">
                         <i class="fas fa-eye"></i>
                     </div>
-                    <h3>رؤيتنا</h3>
-                    <p>شباب عربي متمكن ومبتكر وقادر على قيادة المستقبل، مساهماً في بناء اقتصاد معرفي متنوع ومستدام.</p>
+                    <h3 data-i18n="notre_vision">رؤيتنا</h3>
+                    <p data-i18n="une_jeunesse_arabe_autonome_et_creative_capable">شباب عربي متمكن ومبتكر وقادر على قيادة المستقبل، مساهماً في بناء اقتصاد معرفي متنوع ومستدام.</p>
                 </div>
                 
                 <div class="values-card">
                     <div class="icon">
                         <i class="fas fa-heart"></i>
                     </div>
-                    <h3>قيمنا</h3>
+                    <h3 data-i18n="nos_valeurs">قيمنا</h3>
                     <ul>
                         <li><i class="fas fa-check"></i> التميز في كل ما نقدمه</li>
                         <li><i class="fas fa-check"></i> الابتكار والتجديد المستمر</li>
@@ -159,8 +162,8 @@
     <section class="team">
         <div class="container">
             <div class="section-header">
-                <span class="section-subtitle">فريق العمل</span>
-                <h2 class="section-title">فريق <span>المدربين</span></h2>
+                <span class="section-subtitle" data-i18n="notre_equipe">فريق العمل</span>
+                <h2 class="section-title">فريق <span data-i18n="de_formation">المدربين</span></h2>
             </div>
             
             <div class="team-grid">
@@ -175,7 +178,7 @@
                     </div>
                     <div class="team-info">
                         <h3>د. أحمد محمد</h3>
-                        <p class="position">مدير البرامج</p>
+                        <p class="position" data-i18n="directeur_des_programmes">مدير البرامج</p>
                     </div>
                 </div>
                 
@@ -190,7 +193,7 @@
                     </div>
                     <div class="team-info">
                         <h3>أ. سارة أحمد</h3>
-                        <p class="position">مدربة قيادة</p>
+                        <p class="position" data-i18n="formatrice_en_leadership">مدربة قيادة</p>
                     </div>
                 </div>
                 
@@ -205,7 +208,7 @@
                     </div>
                     <div class="team-info">
                         <h3>م. خالد العلي</h3>
-                        <p class="position">مدرب ريادة أعمال</p>
+                        <p class="position" data-i18n="formateur_en_entrepreneuriat">مدرب ريادة أعمال</p>
                     </div>
                 </div>
                 
@@ -220,7 +223,7 @@
                     </div>
                     <div class="team-info">
                         <h3>أ. نورة سعد</h3>
-                        <p class="position">مدربة مالية</p>
+                        <p class="position" data-i18n="formatrice_en_finance">مدربة مالية</p>
                     </div>
                 </div>
             </div>
@@ -231,8 +234,8 @@
     <section class="partners">
         <div class="container">
             <div class="section-header">
-                <span class="section-subtitle">شركاؤنا</span>
-                <h2 class="section-title">من <span>يثقون فينا</span></h2>
+                <span class="section-subtitle" data-i18n="nos_partenaires">شركاؤنا</span>
+                <h2 class="section-title">من <span data-i18n="nous_font_confiance">يثقون فينا</span></h2>
             </div>
             
             <div class="partners-grid">

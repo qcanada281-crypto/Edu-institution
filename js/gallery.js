@@ -74,7 +74,7 @@ class GalleryManager {
             item.style.setProperty('--delay', `${index * 0.05}s`);
             
             const photoDate = photo.photo_date ? 
-                new Date(photo.photo_date).toLocaleDateString('ar-MA') : '';
+                new Date(photo.photo_date).toLocaleDateString(window.schoolI18n?.locale || 'ar-MA') : '';
             const categoryLabel = this.getCategoryLabel(photo.category);
             const locationDisplay = photo.location ? `<p class="gallery-location"><i class="fas fa-location-dot"></i> ${photo.location}</p>` : '';
             

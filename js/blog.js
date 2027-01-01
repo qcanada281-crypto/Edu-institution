@@ -142,7 +142,7 @@ class BlogMediaGallery {
         card.style.setProperty('--delay', `${index * 0.05}s`);
         
         // Format date
-        const date = new Date(post.publish_date).toLocaleDateString('ar-MA');
+        const date = new Date(post.publish_date).toLocaleDateString(window.schoolI18n?.locale || 'ar-MA');
         
         // Get appropriate icon for media type
         let mediaIcon = 'fa-image';

@@ -186,7 +186,7 @@ class AdminCoursesManager {
     }
 
     async deleteCourse(courseId) {
-        if (!confirm('هل أنت تأكد من رغبتك في حذف هذه الشعبة؟')) return;
+        if (!schoolI18n.confirm('هل أنت تأكد من رغبتك في حذف هذه الشعبة؟')) return;
 
         try {
             const formData = new FormData();
@@ -202,10 +202,10 @@ class AdminCoursesManager {
             if (data.success) {
                 void this.loadCourses();
             } else {
-                alert(data.error || 'فشل الحذف');
+                schoolI18n.alert(data.error || 'فشل الحذف');
             }
         } catch (err) {
-            alert('فشل الاتصال بالخادم');
+            schoolI18n.alert('فشل الاتصال بالخادم');
         }
     }
 }

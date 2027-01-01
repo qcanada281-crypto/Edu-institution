@@ -131,7 +131,7 @@ async function fetchRecords(token) {
 
 function showSyncTime() {
     document.getElementById("recordStatus").textContent = "Mis à jour à " +
-        new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+        new Date().toLocaleTimeString(window.schoolI18n?.locale || "fr-FR", {hour: "2-digit", minute: "2-digit"});
 }
 
 async function refreshRecords() {
@@ -239,7 +239,7 @@ function fillStudentHeader() {
     document.getElementById("greeting").replaceChildren(parent ? "Suivi de " : "Bonjour, ", name);
     document.getElementById("journalClass").textContent = "Classe " + (student.class_name || "—");
     const today = new Date();
-    document.getElementById("journalDate").textContent = today.toLocaleDateString("fr-FR", {
+    document.getElementById("journalDate").textContent = today.toLocaleDateString(window.schoolI18n?.locale || "fr-FR", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
 }
@@ -349,7 +349,7 @@ function loadAttendance() {
                     <td>${escapeHtml(formatDate(record.absence_date || ""))}</td>
                     <td>${escapeHtml(record.session_label || "-")}${record.absence_subject ? `<br><small dir="auto">${escapeHtml(record.absence_subject)}</small>` : ""}</td>
                     <td>${justified ? '<span class="badge-success">Oui</span>' : '<span class="badge-danger">Non</span>'}</td>
-                    <td>${escapeHtml(record.notes || "-")}</td>
+                    <td translate="no">${escapeHtml(record.notes || "-")}</td>
                 </tr>
             `;
         })
@@ -385,7 +385,9 @@ function loadStats() {
         });
 
         if (coefficients > 0) {
-            semesterAverage = (weighted / coefficients).toFixed(2);
+            semesterAverage = window.schoolI18n?.number(weighted / coefficients, {
+                minimumFractionDigits: 2, maximumFractionDigits: 2
+            }) ?? (weighted / coefficients).toFixed(2);
         }
     }
 
@@ -401,11 +403,11 @@ function loadStats() {
         gradeValue.textContent = semesterAverage;
     }
     if (attendanceRateValue) {
-        attendanceRateValue.textContent = `${attendanceRate}%`;
+        attendanceRateValue.textContent = window.schoolI18n?.number(attendanceRate / 100, {style:"percent",maximumFractionDigits:2}) ?? `${attendanceRate}%`;
         document.getElementById("presenceRing").style.setProperty("--presence", `${Math.min(100,Math.max(0,attendanceRate))}%`);
     }
     if (totalAbsencesValue) {
-        totalAbsencesValue.textContent = String(totalAbsences);
+        totalAbsencesValue.textContent = window.schoolI18n?.number(totalAbsences) ?? String(totalAbsences);
     }
     if (levelValue) {
         levelValue.textContent = level;
@@ -467,7 +469,7 @@ function formatDate(dateString) {
         return dateString;
     }
 
-    return date.toLocaleDateString("fr-FR", {
+    return date.toLocaleDateString(window.schoolI18n?.locale || "fr-FR", {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -520,7 +522,14 @@ function renderAnnouncement(announcement) {
                 <strong>${urgent ? "Urgent · " : ""}<bdi>${escapeHtml(announcement.title)}</bdi></strong>
                 <time>${escapeHtml(formatDate(announcement.created_at))}</time>
             </header>
-            <p dir="auto">${escapeHtml(announcement.content)}</p>
+            <p translate="no" dir="auto">${escapeHtml(announcement.content)}</p>
             <footer><small><bdi>${escapeHtml(announcement.teacher_name)}</bdi></small>${links}</footer>
         </article>`;
 }
+
+window.addEventListener('school:language', () => {
+    if (!currentSession?.student) return;
+    fillStudentHeader();
+    loadAttendance();
+    loadStats();
+});

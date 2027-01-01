@@ -17,12 +17,15 @@ $messages = $pdo->query("SELECT * FROM contact_messages ORDER BY created_at DESC
 <html lang="ar">
 <head>
     <meta charset="UTF-8">
+    <script src="../js/messages.js"></script>
+    <script src="../js/i18n.js"></script>
+    <link rel="stylesheet" href="../css/i18n.css">
     <title>لوحة التحكم</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="dashboard">
-        <h1>مرحباً <?= htmlspecialchars($user['fullname']) ?></h1>
+        <h1>مرحباً <bdi><?= htmlspecialchars($user['fullname']) ?></bdi></h1>
         <h2>آخر الرسائل</h2>
         <table>
             <thead>
@@ -32,7 +35,7 @@ $messages = $pdo->query("SELECT * FROM contact_messages ORDER BY created_at DESC
                     <th scope="col">الرسالة</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody translate="no">
             <?php foreach($messages as $msg): ?>
             <tr>
                 <td><?= htmlspecialchars($msg['name']) ?></td>

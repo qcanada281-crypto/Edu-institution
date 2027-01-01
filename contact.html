@@ -3,8 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اتصل بنا | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="nous_contacter_etablissement_kawkab_al_ouloum">اتصل بنا | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="صفحة التواصل مع إدارة مؤسسة Kawkab Al Ouloum التعليمية.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +22,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 
 <body class="inner-page contact-page">
@@ -39,17 +42,17 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="contact.html" class="active">اتصل بنا</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="contact.html" class="active" data-i18n="nous_contacter">اتصل بنا</a>
             </div>
         </div>
     </nav>
 
     <section class="page-hero">
         <div class="container" data-reveal>
-            <p class="section-subtitle">الخدمة 04</p>
-            <h1>تواصل مباشر مع إدارة المؤسسة</h1>
-            <p>يمكنكم إرسال رسائلكم مباشرة أو زيارة المؤسسة عبر الخريطة أسفل الصفحة.</p>
+            <p class="section-subtitle" data-i18n="service_04">الخدمة 04</p>
+            <h1 data-i18n="contacter_directement_l_administration">تواصل مباشر مع إدارة المؤسسة</h1>
+            <p data-i18n="envoyez_nous_un_message_ou_trouvez_l">يمكنكم إرسال رسائلكم مباشرة أو زيارة المؤسسة عبر الخريطة أسفل الصفحة.</p>
         </div>
     </section>
 
@@ -57,27 +60,27 @@
         <section class="section-panel">
             <div class="container panel-layout">
                 <div class="panel" data-reveal>
-                    <h3>أرسل رسالتك</h3>
+                    <h3 data-i18n="envoyer_un_message">أرسل رسالتك</h3>
                     <form id="contactForm" action="backend/contact_process.php" method="post">
                         <div class="form-grid">
                             <div class="field">
-                                <label for="contact_name">الاسم الكامل *</label>
+                                <label for="contact_name" data-i18n="nom_complet_2">الاسم الكامل *</label>
                                 <input id="contact_name" name="name" type="text" required autocomplete="name">
                             </div>
                             <div class="field">
-                                <label for="contact_email">البريد الإلكتروني *</label>
+                                <label for="contact_email" data-i18n="adresse_e_mail_2">البريد الإلكتروني *</label>
                                 <input id="contact_email" name="email" type="email" required autocomplete="email" dir="ltr">
                             </div>
                             <div class="field">
-                                <label for="contact_phone">الهاتف</label>
+                                <label for="contact_phone" data-i18n="telephone">الهاتف</label>
                                 <input id="contact_phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
                             </div>
                             <div class="field">
-                                <label for="contact_subject">الموضوع</label>
+                                <label for="contact_subject" data-i18n="objet">الموضوع</label>
                                 <input id="contact_subject" name="subject" type="text">
                             </div>
                             <div class="field field-full">
-                                <label for="contact_message">الرسالة *</label>
+                                <label for="contact_message" data-i18n="message">الرسالة *</label>
                                 <textarea id="contact_message" name="message" rows="5" required></textarea>
                             </div>
                         </div>
@@ -90,7 +93,7 @@
                 </div>
 
                 <aside class="panel" data-reveal style="--delay: 0.12s;">
-                    <h3>معلومات الإدارة</h3>
+                    <h3 data-i18n="coordonnees_de_l_administration">معلومات الإدارة</h3>
                     <ul class="info-list">
                         <li><i class="fa-solid fa-location-dot"></i> المغرب - حي Kawkab Al Ouloum.</li>
                         <li><i class="fa-solid fa-phone"></i>
@@ -100,7 +103,7 @@
                         <li><i class="fa-solid fa-clock"></i> من الأحد إلى الخميس: 08:00 - 16:30</li>
                     </ul>
                     <div class="result-box">
-                        <p class="muted">سيتم الرد على رسالتك في أقرب وقت ممكن عبر البريد أو الهاتف.</p>
+                        <p class="muted" data-i18n="nous_vous_repondrons_des_que_possible_par">سيتم الرد على رسالتك في أقرب وقت ممكن عبر البريد أو الهاتف.</p>
                     </div>
                 </aside>
             </div>
@@ -118,7 +121,7 @@
                             فتح في Google Maps
                         </a>
                     </div>
-                    <p class="helper">اضغط على "فتح في Google Maps" للحصول على الاتجاهات من موقعك مباشرة.</p>
+                    <p class="helper" data-i18n="cliquez_sur_ouvrir_dans_google_maps_pour">اضغط على "فتح في Google Maps" للحصول على الاتجاهات من موقعك مباشرة.</p>
                     <div class="map-embed">
                         <iframe id="schoolMapFrame" title="موقع مؤسسة Kawkab Al Ouloum التعليمية" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
@@ -132,8 +135,8 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <p>© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
-            <a href="index.html">الصفحة الرئيسية</a>
+            <p data-i18n="2026_etablissement_kawkab_al_ouloum_tous_droits">© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
+            <a href="index.html" data-i18n="accueil_2">الصفحة الرئيسية</a>
         </div>
     </footer>
 

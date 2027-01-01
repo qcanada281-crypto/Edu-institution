@@ -96,6 +96,27 @@ body .navbar :is(.brand, .logo) img {
 #navMenu .btn-login:hover, .navbar .quick-login:hover { background: #153ba3; }
 #navMenu .nav-list a::after { content: none; }
 
+/* Keep the full navigation on one baseline above the compact menu breakpoint. */
+@media (width > 1140px) {
+    .navbar .nav-container .logo { flex: none; white-space: nowrap; }
+    .nav-container #navMenu,
+    .nav-container #navMenu :is(.nav-list, .nav-actions) {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: clamp(4px, 3vw - 31px, 10px);
+    }
+    .nav-container #navMenu a {
+        white-space: nowrap;
+        height: 44px;
+        line-height: 1.35;
+        padding-inline: clamp(6px, 2.5vw - 22px, 12px);
+        letter-spacing: normal;
+    }
+    html:lang(fr) .nav-container #navMenu a {
+        font-size: clamp(14px, 1.2vw, 16px);
+    }
+}
+
 /* A right-aligned text column leaves the campus photograph visible. */
 body .hero {
     min-height: auto;
@@ -228,7 +249,7 @@ body.inner-page :is(input:not([type=checkbox],[type=radio]), select, textarea) {
     border-radius: 11px;
 }
 .inner-page .field :is(input, select, textarea) { border: 1px solid #bdcce0; }
-.inner-page .field input[dir=ltr] { text-align: right; }
+.inner-page .field input[dir=ltr] { text-align: start; }
 .inner-page .field label { color: var(--school-ink); font-weight: 700; }
 .inner-page .panel .btn-primary { min-height: 48px; border-radius: 11px; font-size: 16px; }
 .inner-page .form-grid + .btn { margin-block-start: 18px; }

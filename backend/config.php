@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/i18n.php';
 
 // --- Data Security & Hardened Session Config ---
 if (session_status() === PHP_SESSION_NONE) {
@@ -128,7 +129,7 @@ function json_response(bool $success, string $message, array $data = [], int $st
     
     http_response_code($statusCode);
     header('Content-Type: application/json; charset=UTF-8');
-    echo json_encode([
+    echo school_json([
         'success' => $success,
         'message' => $message,
         'data' => $data,

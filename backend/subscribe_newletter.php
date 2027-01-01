@@ -13,16 +13,16 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         try {
             $stmt = $pdo->prepare("INSERT INTO newsletter (email, subscribed_at) VALUES (?, NOW())");
             $stmt->execute([$email]);
-            echo json_encode(['success' => true, 'message' => 'تم الاشتراك بنجاح']);
+            echo school_json(['success' => true, 'message' => 'تم الاشتراك بنجاح']);
         } catch(PDOException $e) {
             if($e->errorInfo[1] == 1062) {
-                echo json_encode(['success' => false, 'message' => 'البريد مسجل بالفعل']);
+                echo school_json(['success' => false, 'message' => 'البريد مسجل بالفعل']);
             } else {
-                echo json_encode(['success' => false, 'message' => 'حدث خطأ']);
+                echo school_json(['success' => false, 'message' => 'حدث خطأ']);
             }
         }
     } else {
-        echo json_encode(['success' => false, 'message' => 'بريد إلكتروني غير صالح']);
+        echo school_json(['success' => false, 'message' => 'بريد إلكتروني غير صالح']);
     }
 }
 ?>

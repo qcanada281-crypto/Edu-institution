@@ -1,4 +1,5 @@
 (() => {
+    const tr = value => window.schoolI18n?.translate(value) ?? value;
     const byId = id => document.getElementById(id);
     const tab = document.querySelector('[data-tab-target="noticesTab"]');
     const form = byId('noticeCompose'), fields = form.elements;
@@ -29,7 +30,7 @@
         const scope = fields.scope.value;
         targets.replaceChildren();
         if (scope === 'all') {
-            targets.textContent = 'سيصل الإعلان إلى ' + audiences[fields.audience.value] + ' على صعيد المؤسسة.';
+            targets.append('سيصل الإعلان إلى ', document.createTextNode(audiences[fields.audience.value]), ' على صعيد المؤسسة.');
             return;
         }
         if (scope === 'student') {
@@ -66,9 +67,10 @@
     function historyCard(item) {
         const card = document.createElement('div');
         const title = document.createElement('strong');
+        title.translate = false;
         title.textContent = item.title;
         const meta = document.createElement('p');
-        meta.textContent = [item.created_at, audiences[item.audience],item.target].join(' · ');
+        meta.append(item.created_at, ' · ', audiences[item.audience], ' · ', item.target);
         const stats = document.createElement('span');
         stats.textContent = 'المستفيدون '+item.total+'  ·  قرأوا '+item.seen+'  ·  أكّدوا '+item.confirmed;
         card.append(title,meta,stats);
@@ -77,7 +79,7 @@
             const button = document.createElement('button');
             button.textContent = 'سحب الإعلان';
             button.onclick = task(async()=>{
-                if (!confirm('سحب الإعلان من حسابات المستفيدين؟ لا يمكن استرجاع تنبيهات الأجهزة المرسلة.')) return;
+                if (!schoolI18n.confirm('سحب الإعلان من حسابات المستفيدين؟ لا يمكن استرجاع تنبيهات الأجهزة المرسلة.')) return;
                 const data = new FormData();
                 data.set('id',item.id);
                 await api('withdraw',data);
@@ -136,9 +138,10 @@
         }
         key ||= Array.from(crypto.getRandomValues(new Uint8Array(18)), b=>b.toString(16).padStart(2,'0')).join('');
         draft.set('key',key);
+        preview.querySelector('p').translate = false;
         preview.querySelector('p').textContent = [
-            fields.priority.selectedOptions[0].textContent+' · '+audiences[fields.audience.value],
-            selected.join('، ') || 'كل المؤسسة', '', draft.get('title'), draft.get('body')
+            fields.priority.selectedOptions[0].textContent+' · '+tr(audiences[fields.audience.value]),
+            selected.join(document.documentElement.lang === 'fr' ? ', ' : '، ') || tr('كل المؤسسة'), '', draft.get('title'), draft.get('body')
         ].join('\n');
         preview.showModal();
     };
@@ -159,12 +162,12 @@
             send.disabled = false;
         }
         await deliver();
-        if (!status.textContent.includes('تعذر')) status.textContent = 'تم نشر الإعلان. راجع حالة إشعارات الأجهزة أدناه.';
+        if (!status.textContent.includes(tr('تعذر إكمال إشعارات الأجهزة. أعد محاولة الإرسال.'))) status.textContent = 'تم نشر الإعلان. راجع حالة إشعارات الأجهزة أدناه.';
     });
     document.addEventListener('click',task(async event=>{
         const button = event.target.closest('[data-absence-notice]');
         if (!button || tab.hidden) return;
-        if ((fields.namedItem('title').value || fields.body.value) && !confirm('استبدال المسودة الحالية بإعلان الغياب؟')) return;
+        if ((fields.namedItem('title').value || fields.body.value) && !schoolI18n.confirm('استبدال المسودة الحالية بإعلان الغياب؟')) return;
         const data = new FormData();
         data.set('id',button.dataset.absenceNotice);
         tab.click();
@@ -173,8 +176,8 @@
         if (tab.hidden) return;
         fields.absence.value = button.dataset.absenceNotice;
         fields.priority.value = 'urgent';
-        fields.namedItem('title').value = 'غياب الأستاذ(ة) '+absence.full_name;
-        fields.body.value = 'تخبركم الإدارة بتغيّر حصص مادة '+absence.subject_name+' بسبب غياب الأستاذ(ة) '+absence.full_name+' بتاريخ '+absence.absence_date+'.';
+        fields.namedItem('title').value = tr('غياب الأستاذ(ة)')+' '+absence.full_name;
+        fields.body.value = tr('تخبركم الإدارة بتغيّر حصص مادة')+' '+tr(absence.subject_name)+' '+tr('بسبب غياب الأستاذ(ة)')+' '+absence.full_name+' '+tr('بتاريخ')+' '+absence.absence_date+'.';
         await overview();
         renderTargets(absence.classes);
         status.textContent = 'راجع التاريخ والأقسام المقترحة من استعمال الزمن قبل النشر. لا تدرج سبب الغياب الشخصي.';

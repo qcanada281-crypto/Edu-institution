@@ -13,7 +13,7 @@ function Get-PublishBytes([string]$name) {
         'backend/admin_notices.php','backend/portal_notices.php','backend/portal_auth.php','backend/portal_announcements.php')) {
         return ,[IO.File]::ReadAllBytes((Join-Path $root $name))
     }
-    if ($name -cin @('admin.html','js/admin.js')) {
+    if ($name -cin @('admin.html','js/admin.js','js/messages.js')) {
         $encoded = & node.exe (Join-Path $PSScriptRoot 'production-client.cjs') $name
         if ($LASTEXITCODE -ne 0 -or !$encoded) { throw "Production build failed: $name" }
         return ,[Convert]::FromBase64String(($encoded -join ''))

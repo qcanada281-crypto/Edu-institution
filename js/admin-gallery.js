@@ -222,7 +222,7 @@ class AdminGalleryManager {
             const statusBadge = Number(photo.is_published) === 1
                 ? '<span style="background: #4caf50; color: white; padding: 0.2rem 0.6rem; border-radius: 0.3rem; font-size: 0.75rem; font-weight: 700;">منشورة</span>'
                 : '<span style="background: #ff9800; color: white; padding: 0.2rem 0.6rem; border-radius: 0.3rem; font-size: 0.75rem; font-weight: 700;">مخفية</span>';
-            const photoDate = photo.photo_date ? new Date(photo.photo_date).toLocaleDateString('ar-MA') : '---';
+            const photoDate = photo.photo_date ? new Date(photo.photo_date).toLocaleDateString(window.schoolI18n?.locale || 'ar-MA') : '---';
             const safeTitle = this.escapeHtml(photo.title || 'بدون عنوان');
 
             body.innerHTML = `
@@ -283,7 +283,7 @@ class AdminGalleryManager {
         }
 
         if (!photo) {
-            alert('تعذر العثور على بيانات الصورة');
+            schoolI18n.alert('تعذر العثور على بيانات الصورة');
             return;
         }
 
@@ -378,7 +378,7 @@ class AdminGalleryManager {
         return labels[category] || category;
     }
     async deletePhoto(photoId, photoTitle) {
-        if (!confirm(`هل أنت متأكد من حذف الصورة "${photoTitle}"؟`)) {
+        if (!schoolI18n.confirm(`هل أنت متأكد من حذف الصورة "${photoTitle}"؟`)) {
             return;
         }
         

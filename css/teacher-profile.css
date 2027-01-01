@@ -217,7 +217,7 @@
     padding: 10px 13px;
     min-height: 46px;
     min-width: 0;
-    text-align: right;
+    text-align: start;
     box-shadow: none;
 }
 #teacherProfileTab textarea { min-height: 88px; resize: vertical; }

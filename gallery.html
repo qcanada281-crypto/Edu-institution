@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js?v=20270101-gallery"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>معرض الصور | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="galerie_photo_etablissement_kawkab_al_ouloum">معرض الصور | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="معرض صور شامل لفعاليات ورحلات ومناسبات مؤسسة Kawkab Al Ouloum التعليمية.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +19,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page">
     <header class="topbar">
@@ -35,17 +38,17 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="gallery.html" class="active">معرض الصور</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="gallery.html" class="active" data-i18n="galerie_photo">معرض الصور</a>
             </div>
         </div>
     </nav>
 
     <section class="page-hero">
         <div class="container" data-reveal>
-            <p class="section-subtitle">معرض الصور</p>
-            <h1>استكشف لحظات من حياتنا المدرسية</h1>
-            <p>صور من رحلاتنا التعليمية، الحفلات، والمناسبات المميزة في مؤسسة Kawkab Al Ouloum</p>
+            <p class="section-subtitle" data-i18n="galerie_photo">معرض الصور</p>
+            <h1 data-i18n="decouvrez_notre_vie_scolaire_en_images">استكشف لحظات من حياتنا المدرسية</h1>
+            <p data-i18n="sorties_pedagogiques_fetes_et_moments_marquants_a">صور من رحلاتنا التعليمية، الحفلات، والمناسبات المميزة في مؤسسة Kawkab Al Ouloum</p>
         </div>
     </section>
 
@@ -57,23 +60,23 @@
                 <div class="gallery-filters" data-reveal>
                     <button class="filter-btn active" data-filter="all">
                         <i class="fas fa-images"></i>
-                        <span>جميع الصور</span>
+                        <span data-i18n="toutes_les_photos">جميع الصور</span>
                     </button>
                     <button class="filter-btn" data-filter="trips">
                         <i class="fas fa-bus"></i>
-                        <span>الرحلات</span>
+                        <span data-i18n="sorties">الرحلات</span>
                     </button>
                     <button class="filter-btn" data-filter="events">
                         <i class="fas fa-star"></i>
-                        <span>الفعاليات</span>
+                        <span data-i18n="evenements">الفعاليات</span>
                     </button>
                     <button class="filter-btn" data-filter="ceremonies">
                         <i class="fas fa-graduation-cap"></i>
-                        <span>الحفلات</span>
+                        <span data-i18n="fetes">الحفلات</span>
                     </button>
                     <button class="filter-btn" data-filter="activities">
                         <i class="fas fa-people-group"></i>
-                        <span>الأنشطة</span>
+                        <span data-i18n="activites">الأنشطة</span>
                     </button>
                 </div>
 
@@ -81,10 +84,10 @@
                 <div class="location-filter" data-reveal>
                     <label for="locationSelect">
                         <i class="fas fa-map-location-dot"></i>
-                        <span>تصفية حسب المكان:</span>
+                        <span data-i18n="filtrer_par_lieu">تصفية حسب المكان:</span>
                     </label>
                     <select id="locationSelect" class="location-select">
-                        <option value="all">جميع الأماكن</option>
+                        <option value="all" data-i18n="tous_les_lieux">جميع الأماكن</option>
                     </select>
                 </div>
 
@@ -101,9 +104,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>رحلة التلاميذ إلى الشلالات</h3>
+                            <h3 data-i18n="sortie_des_eleves_aux_cascades">رحلة التلاميذ إلى الشلالات</h3>
                             <p class="gallery-category"><i class="fas fa-map-marker-alt"></i> رحلة تعليمية</p>
-                            <p class="gallery-date">مارس 2026</p>
+                            <p class="gallery-date" data-i18n="mars_2026">مارس 2026</p>
                         </div>
                     </div>
 
@@ -118,9 +121,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>صورة جماعية من الرحلة</h3>
+                            <h3 data-i18n="photo_de_groupe_lors_de_la_sortie">صورة جماعية من الرحلة</h3>
                             <p class="gallery-category"><i class="fas fa-map-marker-alt"></i> رحلة تعليمية</p>
-                            <p class="gallery-date">مارس 2026</p>
+                            <p class="gallery-date" data-i18n="mars_2026">مارس 2026</p>
                         </div>
                     </div>
 
@@ -135,9 +138,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>ندوة توعية صحية</h3>
+                            <h3 data-i18n="rencontre_de_sensibilisation_a_la_sante">ندوة توعية صحية</h3>
                             <p class="gallery-category"><i class="fas fa-microphone"></i> فعالية</p>
-                            <p class="gallery-date">فبراير 2026</p>
+                            <p class="gallery-date" data-i18n="fevrier_2026">فبراير 2026</p>
                         </div>
                     </div>
 
@@ -152,9 +155,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>حفل تكريم الطلاب المتفوقين</h3>
+                            <h3 data-i18n="ceremonie_en_l_honneur_des_meilleurs_eleves">حفل تكريم الطلاب المتفوقين</h3>
                             <p class="gallery-category"><i class="fas fa-trophy"></i> احتفالية</p>
-                            <p class="gallery-date">يناير 2026</p>
+                            <p class="gallery-date" data-i18n="janvier_2026">يناير 2026</p>
                         </div>
                     </div>
 
@@ -169,9 +172,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>بطولة رياضية بين الأقسام</h3>
+                            <h3 data-i18n="tournoi_interclasses">بطولة رياضية بين الأقسام</h3>
                             <p class="gallery-category"><i class="fas fa-futbol"></i> نشاط</p>
-                            <p class="gallery-date">ديسمبر 2025</p>
+                            <p class="gallery-date" data-i18n="decembre_2025">ديسمبر 2025</p>
                         </div>
                     </div>
 
@@ -186,9 +189,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>ورشة الكتابة الإبداعية</h3>
+                            <h3 data-i18n="atelier_d_ecriture_creative">ورشة الكتابة الإبداعية</h3>
                             <p class="gallery-category"><i class="fas fa-pen"></i> فعالية</p>
-                            <p class="gallery-date">نوفمبر 2025</p>
+                            <p class="gallery-date" data-i18n="novembre_2025">نوفمبر 2025</p>
                         </div>
                     </div>
 
@@ -203,9 +206,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>توزيع شهادات التفوق</h3>
+                            <h3 data-i18n="remise_des_certificats_d_excellence">توزيع شهادات التفوق</h3>
                             <p class="gallery-category"><i class="fas fa-award"></i> احتفالية</p>
-                            <p class="gallery-date">أكتوبر 2025</p>
+                            <p class="gallery-date" data-i18n="octobre_2025">أكتوبر 2025</p>
                         </div>
                     </div>
 
@@ -220,9 +223,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>حفل الشعر والإنشاد</h3>
+                            <h3 data-i18n="soiree_de_poesie_et_de_chant">حفل الشعر والإنشاد</h3>
                             <p class="gallery-category"><i class="fas fa-music"></i> نشاط</p>
-                            <p class="gallery-date">سبتمبر 2025</p>
+                            <p class="gallery-date" data-i18n="septembre_2025">سبتمبر 2025</p>
                         </div>
                     </div>
 
@@ -237,9 +240,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>زيارة المتحف الوطني</h3>
+                            <h3 data-i18n="visite_du_musee_national">زيارة المتحف الوطني</h3>
                             <p class="gallery-category"><i class="fas fa-landmark"></i> رحلة تعليمية</p>
-                            <p class="gallery-date">أغسطس 2025</p>
+                            <p class="gallery-date" data-i18n="aout_2025">أغسطس 2025</p>
                         </div>
                     </div>
 
@@ -254,9 +257,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>محاضرة في تكنولوجيا المستقبل</h3>
+                            <h3 data-i18n="conference_sur_les_technologies_de_demain">محاضرة في تكنولوجيا المستقبل</h3>
                             <p class="gallery-category"><i class="fas fa-laptop"></i> فعالية</p>
-                            <p class="gallery-date">يوليو 2025</p>
+                            <p class="gallery-date" data-i18n="juillet_2025">يوليو 2025</p>
                         </div>
                     </div>
 
@@ -271,9 +274,9 @@
                             </div>
                         </div>
                         <div class="gallery-info">
-                            <h3>مسابقة النقاش الحر</h3>
+                            <h3 data-i18n="concours_de_debat_libre">مسابقة النقاش الحر</h3>
                             <p class="gallery-category"><i class="fas fa-comments"></i> نشاط</p>
-                            <p class="gallery-date">يونيو 2025</p>
+                            <p class="gallery-date" data-i18n="juin_2025">يونيو 2025</p>
                         </div>
                     </div>
                 </div>
@@ -281,7 +284,7 @@
                 <!-- Empty State Message -->
                 <div class="gallery-empty-state" style="display: none;">
                     <i class="fas fa-inbox"></i>
-                    <p>لا توجد صور في هذه الفئة حالياً</p>
+                    <p data-i18n="aucune_photo_dans_cette_categorie_pour_le">لا توجد صور في هذه الفئة حالياً</p>
                 </div>
             </div>
         </section>
@@ -296,7 +299,7 @@
                         </div>
                         <div class="stat-content">
                             <h3>+250</h3>
-                            <p>صورة من الأنشطة</p>
+                            <p data-i18n="photo_d_activite">صورة من الأنشطة</p>
                         </div>
                     </div>
 
@@ -306,7 +309,7 @@
                         </div>
                         <div class="stat-content">
                             <h3>12+</h3>
-                            <p>رحلات تعليمية</p>
+                            <p data-i18n="sorties_pedagogiques">رحلات تعليمية</p>
                         </div>
                     </div>
 
@@ -316,7 +319,7 @@
                         </div>
                         <div class="stat-content">
                             <h3>25+</h3>
-                            <p>فعالية سنوية</p>
+                            <p data-i18n="evenement_annuel">فعالية سنوية</p>
                         </div>
                     </div>
 
@@ -326,7 +329,7 @@
                         </div>
                         <div class="stat-content">
                             <h3>500+</h3>
-                            <p>طالب ساجيم</p>
+                            <p data-i18n="gallery_students">تلاميذ مؤسسة كوكب العلوم</p>
                         </div>
                     </div>
                 </div>
@@ -354,8 +357,8 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <p>© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
-            <a href="index.html">الصفحة الرئيسية</a>
+            <p data-i18n="2026_etablissement_kawkab_al_ouloum_tous_droits">© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
+            <a href="index.html" data-i18n="accueil_2">الصفحة الرئيسية</a>
         </div>
     </footer>
 

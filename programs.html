@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تتبع الغياب | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="suivi_des_absences_etablissement_kawkab_al_ouloum">تتبع الغياب | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="صفحة خاصة بأولياء الأمور لمتابعة غياب التلاميذ.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +19,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page">
 
@@ -28,16 +31,16 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="programs.html" class="active">تتبع الغياب</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="programs.html" class="active" data-i18n="suivi_des_absences">تتبع الغياب</a>
             </div>
         </div>
     </nav>
 
     <section class="page-hero">
         <div class="container" data-reveal>
-            <p class="section-subtitle">الخدمة 03</p>
-            <h1>ولوج أولياء الأمور لتتبع الغياب</h1>
+            <p class="section-subtitle" data-i18n="service_03">الخدمة 03</p>
+            <h1 data-i18n="acces_des_parents_au_suivi_des_absences">ولوج أولياء الأمور لتتبع الغياب</h1>
             
         </div>
     </section>
@@ -46,8 +49,8 @@
         <section class="section-panel">
             <div class="container panel-layout">
                 <div class="panel" data-reveal>
-                    <h3>استعلام سجل الغياب</h3>
-                    <p class="helper">أدخل كود الطالب لعرض سجل الغياب.</p>
+                    <h3 data-i18n="consulter_le_registre_des_absences">استعلام سجل الغياب</h3>
+                    <p class="helper" data-i18n="saisissez_le_code_de_l_eleve_pour">أدخل كود الطالب لعرض سجل الغياب.</p>
                     <form id="attendanceForm" action="backend/parent_attendance.php" method="post">
                         <div class="form-grid compact">
                             <div class="field">
@@ -63,9 +66,9 @@
                 </div>
 
                 <div class="panel result-panel" data-reveal style="--delay: 0.12s;">
-                    <h3>تفاصيل الغياب</h3>
+                    <h3 data-i18n="detail_des_absences">تفاصيل الغياب</h3>
                     <div id="attendanceResult" class="result-box">
-                        <p class="muted">لم يتم عرض أي سجل غياب بعد.</p>
+                        <p class="muted" data-i18n="aucun_registre_d_absences_affiche_pour_le">لم يتم عرض أي سجل غياب بعد.</p>
                     </div>
                 </div>
             </div>
@@ -73,7 +76,7 @@
 
         <section class="section-panel section-soft">
             <div class="container" data-reveal>
-                <h3>ملاحظات مهمة</h3>
+                <h3 data-i18n="informations_importantes">ملاحظات مهمة</h3>
                 <ul class="info-list">
                     <li><i class="fa-solid fa-check"></i> يظهر سجل الغياب مع الحصة والمادة وحالة التبرير.</li>
                     <li><i class="fa-solid fa-check"></i> في حالة خطأ، تواصل مع الإدارة لتحيين البيانات.</li>
@@ -84,8 +87,8 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <p>© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
-            <a href="index.html">الصفحة الرئيسية</a>
+            <p data-i18n="2026_etablissement_kawkab_al_ouloum_tous_droits">© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
+            <a href="index.html" data-i18n="accueil_2">الصفحة الرئيسية</a>
         </div>
     </footer>
 

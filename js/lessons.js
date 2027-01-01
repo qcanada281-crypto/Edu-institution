@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (Number.isNaN(date.getTime())) {
             return "-";
         }
-        return date.toLocaleDateString("ar-MA");
+        return date.toLocaleDateString(window.schoolI18n?.locale || "ar-MA");
     }
 
     function renderLessons(lessons) {
@@ -131,6 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 lesson.level,
                 lesson.subject_name,
             ]
+                .flatMap(item => [item, window.schoolI18n?.translate(item)])
                 .map((item) => String(item || "").toLowerCase())
                 .join(" ");
             return haystack.includes(searchTerm);

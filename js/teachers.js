@@ -61,7 +61,7 @@ function filterTeachers() {
     const field = subject?.value || '';
     const teachers = allTeachers.filter(t =>
         (!field || t.subject_name?.trim() === field) &&
-        (!query || normalizeSearch([t.full_name, t.subject_name].join(' ')).includes(query))
+        (!query || normalizeSearch([t.full_name, t.subject_name, window.schoolI18n?.translate(t.subject_name)].join(' ')).includes(query))
     );
     if (clearFilters) clearFilters.hidden = !query && !field;
     if (count) count.textContent = 'عدد الأساتذة: ' + teachers.length;
@@ -162,7 +162,7 @@ tabs.forEach((button, index) => {
 
 function formatDate(value) {
     const date = new Date(String(value || '').slice(0, 10) + 'T00:00:00');
-    return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('ar-MA', {
+    return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString(window.schoolI18n?.locale || 'ar-MA', {
         day: 'numeric', month: 'long', year: 'numeric'
     });
 }

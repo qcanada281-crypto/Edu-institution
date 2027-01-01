@@ -323,8 +323,8 @@ const transcriptResult = document.getElementById("transcriptResult");
 
 function getPrintTimestamp() {
     const now = new Date();
-    const date = now.toLocaleDateString("ar-MA", { year: 'numeric', month: 'long', day: 'numeric' });
-    const time = now.toLocaleTimeString("ar-MA", { hour: "2-digit", minute: "2-digit" });
+    const date = now.toLocaleDateString(window.schoolI18n?.locale || "ar-MA", { year: 'numeric', month: 'long', day: 'numeric' });
+    const time = now.toLocaleTimeString(window.schoolI18n?.locale || "ar-MA", { hour: "2-digit", minute: "2-digit" });
     return { date, time };
 }
 
@@ -399,7 +399,7 @@ function renderTranscript(payload) {
                         </p>
 
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1.2rem; margin-bottom: 1.4rem; display: inline-flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; font-size: 0.92rem; color: #1e293b;">
-                            <span>👤 التلميذ(ة): <strong>${escapeHtml(student.full_name || '')}</strong></span>
+                            <span>👤 التلميذ(ة): <strong translate="no">${escapeHtml(student.full_name || '')}</strong></span>
                             <span>🏷️ رمز مسار: <strong>${escapeHtml(student.student_code || '')}</strong></span>
                             <span>🏫 القسم: <strong>${escapeHtml(student.class_name || '')}</strong></span>
                         </div>
@@ -447,13 +447,13 @@ function renderTranscript(payload) {
                                     }
                                 });
                             } else {
-                                alert(result.message || 'تعذر إرسال الطلب.');
+                                schoolI18n.alert(result.message || 'تعذر إرسال الطلب.');
                                 btnSend.disabled = false;
                                 btnSend.innerHTML = '<i class="fa-solid fa-paper-plane"></i> إعادة المحاولة';
                             }
                         } catch (e) {
                             console.error('Request permission error:', e);
-                            alert('تعذر الاتصال بالخادم لإرسال الطلب.');
+                            schoolI18n.alert('تعذر الاتصال بالخادم لإرسال الطلب.');
                             btnSend.disabled = false;
                             btnSend.innerHTML = '<i class="fa-solid fa-paper-plane"></i> إعادة المحاولة';
                         }
@@ -472,7 +472,7 @@ function renderTranscript(payload) {
                             ⏳ الطلب قيد المراجعة لدى الإدارة
                         </h4>
                         <p style="color: #78350f; font-size: 0.93rem; line-height: 1.65; max-width: 520px; margin: 0 auto 1.2rem;">
-                            تم تسجيل طلب ترخيص سحب النقط للتلميذ(ة) <strong>${escapeHtml(student.full_name || '')}</strong> بنجاح. الطلب معروض حالياً على الإدارة للمصادقة عليه.<br>
+                            تم تسجيل طلب ترخيص سحب النقط للتلميذ(ة) <strong translate="no">${escapeHtml(student.full_name || '')}</strong> بنجاح. الطلب معروض حالياً على الإدارة للمصادقة عليه.<br>
                             بمجرد قبول الطلب، ستتمكن فوراً من عرض بيان النقط وتحميله كملف PDF رسمي.
                         </p>
                         <div style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap;">
@@ -578,7 +578,7 @@ function renderTranscript(payload) {
 
             ${renderPrintHeader("بيان النقط السنوي")}
             <div class="result-meta">
-                <span class="chip">الطالب(ة): <strong>${escapeHtml(student.full_name || '')}</strong></span>
+                <span class="chip">الطالب(ة): <strong translate="no">${escapeHtml(student.full_name || '')}</strong></span>
                 <span class="chip">رقم المسار: <strong>${escapeHtml(student.student_code || '')}</strong></span>
                 <span class="chip">القسم: <strong>${escapeHtml(student.class_name || '')}</strong></span>
                 <span class="chip">المستوى: <strong>${escapeHtml(student.level || '')}</strong></span>
@@ -630,7 +630,7 @@ function renderTranscript(payload) {
                         ${payload.data.notifications.map(n => `
                             <div style="background: white; border: 1px solid #dcfce7; padding: 0.8rem; border-radius: 0.6rem;">
                                 <strong style="color: #15803d; font-size: 0.9rem;">${escapeHtml(n.title)}</strong>
-                                <p style="margin: 0.3rem 0; font-size: 0.85rem; color: #374151;">${escapeHtml(n.message)}</p>
+                                <p translate="no" style="margin: 0.3rem 0; font-size: 0.85rem; color: #374151;">${escapeHtml(n.message)}</p>
                                 <small style="color: #9ca3af; font-size: 0.75rem;">📅 ${escapeHtml(n.created_at)}</small>
                             </div>
                         `).join('')}
@@ -668,7 +668,7 @@ function downloadTranscriptAsPDF(student) {
 
     const opt = {
         margin: 10,
-        filename: `بيان_نقط_${student.full_name || 'student'}.pdf`,
+        filename: schoolI18n.translate(`بيان_نقط_${student.full_name || 'student'}.pdf`),
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -706,7 +706,7 @@ function renderAttendance(payload) {
     }
 
     if (!payload.success) {
-        attendanceResult.innerHTML = `<p class="muted">${escapeHtml(payload.message || "تعذر عرض الغياب.")}</p>`;
+        attendanceResult.innerHTML = `<p translate="no" class="muted">${escapeHtml(payload.message || "تعذر عرض الغياب.")}</p>`;
         return;
     }
 
@@ -722,7 +722,7 @@ function renderAttendance(payload) {
             <td>${escapeHtml(record.session_label || '')}</td>
             <td>${escapeHtml(record.absence_subject || '-')}</td>
             <td>${record.justified ? "مبرر" : "غير مبرر"}</td>
-            <td>${escapeHtml(record.notes || "-")}</td>
+            <td translate="no">${escapeHtml(record.notes || "-")}</td>
         </tr>
     `
         )
@@ -732,7 +732,7 @@ function renderAttendance(payload) {
         <div class="print-document print-attendance">
             ${renderPrintHeader("سجل الغياب والتأخر")}
             <div class="result-meta">
-                <span class="chip">الطالب(ة): <strong>${escapeHtml(student.full_name || '')}</strong></span>
+                <span class="chip">الطالب(ة): <strong translate="no">${escapeHtml(student.full_name || '')}</strong></span>
                 <span class="chip">القسم: <strong>${escapeHtml(student.class_name || '')}</strong></span>
                 <span class="chip">ولي الأمر: <strong>${escapeHtml(student.guardian_name || '')}</strong></span>
             </div>
@@ -783,7 +783,7 @@ function renderAttendance(payload) {
                         ${payload.data.notifications.map(n => `
                             <div style="background: white; border: 1px solid #dcfce7; padding: 0.8rem; border-radius: 0.6rem;">
                                 <strong style="color: #15803d; font-size: 0.9rem;">${escapeHtml(n.title)}</strong>
-                                <p style="margin: 0.3rem 0; font-size: 0.85rem; color: #374151;">${escapeHtml(n.message)}</p>
+                                <p translate="no" style="margin: 0.3rem 0; font-size: 0.85rem; color: #374151;">${escapeHtml(n.message)}</p>
                                 <small style="color: #9ca3af; font-size: 0.75rem;">📅 ${escapeHtml(n.created_at)}</small>
                             </div>
                         `).join('')}
@@ -821,7 +821,7 @@ function downloadAttendanceAsPDF(student) {
 
     const opt = {
         margin: 10,
-        filename: `سجل_غياب_${student.full_name || 'student'}.pdf`,
+        filename: schoolI18n.translate(`سجل_غياب_${student.full_name || 'student'}.pdf`),
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }

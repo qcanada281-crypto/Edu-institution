@@ -42,7 +42,7 @@ try {
     $roleValue = normalize_admin_role((string) ($loginProfile['role'] ?? 'director'));
 
     if ($emailLower !== $roleEmail) {
-        json_response(false, 'البريد الإلكتروني لا يطابق حساب ' . $roleLabel . '.', [], 401);
+        json_response(false, school_text('البريد الإلكتروني لا يطابق حساب {}.', ['{}' => school_text($roleLabel)]), [], 401);
     }
 
     // Only seed missing local accounts. Production provisions accounts separately.
@@ -95,7 +95,7 @@ try {
     $_SESSION['user_role'] = $roleValue;
     $_SESSION['logged_in'] = true;
 
-    json_response(true, 'تم تسجيل دخول ' . $roleLabel . ' بنجاح.', [
+    json_response(true, school_text('تم تسجيل دخول {} بنجاح.', ['{}' => school_text($roleLabel)]), [
         'user' => [
             'id' => (int) $admin['id'],
             'full_name' => $admin['full_name'],

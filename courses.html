@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الشعب والبرامج التعليمية | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="filieres_et_programmes_etablissement_kawkab_al_ouloum">الشعب والبرامج التعليمية | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="تعرف على الشعب والمسالك الدراسية بالثانوي الإعدادي والثانوي التأهيلي بمؤسسة Kawkab Al Ouloum">
     
     <!-- Google Fonts -->
@@ -167,6 +169,7 @@
     </style>
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body>
     <!-- ========== NAVIGATION ========== -->
@@ -182,15 +185,15 @@
                 <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
                 <div class="nav-menu" id="navMenu">
                     <ul class="nav-list">
-                        <li><a href="index.html">الرئيسية</a></li>
-                        <li><a href="courses.html" class="active">الشعب والبرامج</a></li>
+                        <li><a href="index.html" data-i18n="accueil">الرئيسية</a></li>
+                        <li><a href="courses.html" class="active" data-i18n="filieres_et_programmes">الشعب والبرامج</a></li>
                     </ul>
 
                     <!-- User Actions -->
                     <div class="nav-actions">
                         <a href="inscription.html" class="btn-register">
                             <i class="fas fa-user-plus"></i>
-                            <span>تسجيل</span>
+                            <span data-i18n="inscription">تسجيل</span>
                         </a>
                     </div>
                 </div>
@@ -201,8 +204,8 @@
     <!-- ========== PAGE BANNER ========== -->
     <section class="page-title-banner">
         <div class="container">
-            <h1>الشعب والمسالك الدراسية</h1>
-            <p>برامج تعليمية متكاملة للثانوي الإعدادي والثانوي التأهيلي وفق المناهج الوطنية المعتمدة</p>
+            <h1 data-i18n="filieres_et_parcours">الشعب والمسالك الدراسية</h1>
+            <p data-i18n="des_programmes_complets_au_college_et_au">برامج تعليمية متكاملة للثانوي الإعدادي والثانوي التأهيلي وفق المناهج الوطنية المعتمدة</p>
         </div>
     </section>
 
@@ -210,11 +213,11 @@
     <section class="courses-filter">
         <div class="container">
             <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">الكل</button>
-                <button class="filter-btn" data-filter="middle">الثانوي الإعدادي</button>
-                <button class="filter-btn" data-filter="science">العلوم والتكنولوجيا</button>
-                <button class="filter-btn" data-filter="arts">الآداب والعلوم الإنسانية</button>
-                <button class="filter-btn" data-filter="support">الدعم واللغات</button>
+                <button class="filter-btn active" data-filter="all" data-i18n="tous">الكل</button>
+                <button class="filter-btn" data-filter="middle" data-i18n="college_2">الثانوي الإعدادي</button>
+                <button class="filter-btn" data-filter="science" data-i18n="sciences_et_technologies">العلوم والتكنولوجيا</button>
+                <button class="filter-btn" data-filter="arts" data-i18n="lettres_et_sciences_humaines">الآداب والعلوم الإنسانية</button>
+                <button class="filter-btn" data-filter="support" data-i18n="soutien_et_langues">الدعم واللغات</button>
             </div>
         </div>
     </section>
@@ -226,14 +229,14 @@
             <div class="course-card" data-category="middle">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum1.jpg" alt="الثانوي الإعدادي" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">الإعدادي</span>
+                    <span class="course-badge" data-i18n="college">الإعدادي</span>
                 </div>
                 <div class="course-body">
-                    <h3>سلك الثانوي الإعدادي (السنة 1، 2، 3)</h3>
-                    <p>ترسيخ المكتسبات العلمية واللغوية والتحضير الجيد للامتحان الجهوي الموحد لنيل شهادة السلك الإعدادي.</p>
+                    <h3 data-i18n="cycle_collegial_1re_2e_et_3e_annees">سلك الثانوي الإعدادي (السنة 1، 2، 3)</h3>
+                    <p data-i18n="consolider_les_acquis_scientifiques_et_linguistiques_et">ترسيخ المكتسبات العلمية واللغوية والتحضير الجيد للامتحان الجهوي الموحد لنيل شهادة السلك الإعدادي.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-book-reader"></i> 3 سنوات دراسية</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -242,14 +245,14 @@
             <div class="course-card" data-category="science">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum2.jpg" alt="علوم تجريبية" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">التأهيلي</span>
+                    <span class="course-badge" data-i18n="lycee_2">التأهيلي</span>
                 </div>
                 <div class="course-body">
-                    <h3>مسلك العلوم التجريبية (علوم فيزياء / علوم حياة وأرض)</h3>
-                    <p>برنامج أكاديمي مكثف يركز على التجارب العلمية والتحليل الفيزيائي والبيولوجي للتحضير للبكالوريا.</p>
+                    <h3 data-i18n="sciences_experimentales_sciences_physiques_ou_sciences_de">مسلك العلوم التجريبية (علوم فيزياء / علوم حياة وأرض)</h3>
+                    <p data-i18n="une_preparation_intensive_au_baccalaureat_fondee_sur">برنامج أكاديمي مكثف يركز على التجارب العلمية والتحليل الفيزيائي والبيولوجي للتحضير للبكالوريا.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-flask"></i> مسلك علمي</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -258,14 +261,14 @@
             <div class="course-card" data-category="science">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum3.jpg" alt="علوم رياضية" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">التأهيلي</span>
+                    <span class="course-badge" data-i18n="lycee_2">التأهيلي</span>
                 </div>
                 <div class="course-body">
-                    <h3>مسلك العلوم الرياضية (أ / ب)</h3>
-                    <p>دراسة متعمقة للرياضيات والفيزياء والتفكير المنطقي للتأهيل للمدارس والمعاهد العليا للهندسة.</p>
+                    <h3 data-i18n="sciences_mathematiques_a_b">مسلك العلوم الرياضية (أ / ب)</h3>
+                    <p data-i18n="approfondir_les_mathematiques_la_physique_et_le">دراسة متعمقة للرياضيات والفيزياء والتفكير المنطقي للتأهيل للمدارس والمعاهد العليا للهندسة.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-calculator"></i> مسلك رياضي</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -274,14 +277,14 @@
             <div class="course-card" data-category="arts">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum4.jpg" alt="آداب وعلوم إنسانية" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">التأهيلي</span>
+                    <span class="course-badge" data-i18n="lycee_2">التأهيلي</span>
                 </div>
                 <div class="course-body">
-                    <h3>مسلك الآداب والعلوم الإنسانية</h3>
-                    <p>تعميق الفكر الأدبي والفلسفي واللغوي والدراسات التاريخية والجغرافية لبناء شخصية مفكرة ومتواصلة.</p>
+                    <h3 data-i18n="parcours_lettres_et_sciences_humaines">مسلك الآداب والعلوم الإنسانية</h3>
+                    <p data-i18n="approfondir_les_lettres_la_philosophie_les_langues">تعميق الفكر الأدبي والفلسفي واللغوي والدراسات التاريخية والجغرافية لبناء شخصية مفكرة ومتواصلة.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-feather-pointed"></i> مسلك أدبي</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -290,14 +293,14 @@
             <div class="course-card" data-category="support">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum5.jpg" alt="الدعم واللغات" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">دعم وتقوية</span>
+                    <span class="course-badge" data-i18n="soutien_et_renforcement">دعم وتقوية</span>
                 </div>
                 <div class="course-body">
-                    <h3>برامج دعم اللغات (الفرنسية والإنجليزية)</h3>
-                    <p>حصص دعم مخصصة لتطوير مهارات التعبير الشفهي والكتابي والاستعداد لاختبارات اللغة الدولية.</p>
+                    <h3 data-i18n="soutien_en_langues_francais_et_anglais">برامج دعم اللغات (الفرنسية والإنجليزية)</h3>
+                    <p data-i18n="des_seances_pour_progresser_a_l_oral">حصص دعم مخصصة لتطوير مهارات التعبير الشفهي والكتابي والاستعداد لاختبارات اللغة الدولية.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-language"></i> لغات حية</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -306,14 +309,14 @@
             <div class="course-card" data-category="support">
                 <div class="course-image-wrapper">
                     <img src="images/kaoukab_alouloum6.jpg" alt="المعلوميات والتكنولوجيا" onerror="this.src='images/kawkab_alouloum.jpeg'">
-                    <span class="course-badge">رقميات</span>
+                    <span class="course-badge" data-i18n="numerique">رقميات</span>
                 </div>
                 <div class="course-body">
-                    <h3>ورشات الإعلاميات والبرمجة المدرسية</h3>
-                    <p>تدريب التلاميذ على المهارات الرقمية والبرمجية واستخدام التقنيات الحديثة في البحث والتعلم.</p>
+                    <h3 data-i18n="ateliers_d_informatique_et_de_programmation">ورشات الإعلاميات والبرمجة المدرسية</h3>
+                    <p data-i18n="acquerir_des_competences_en_informatique_et_en">تدريب التلاميذ على المهارات الرقمية والبرمجية واستخدام التقنيات الحديثة في البحث والتعلم.</p>
                     <div class="course-footer">
                         <span class="course-level-tag"><i class="fas fa-laptop-code"></i> ورشات عمل</span>
-                        <a href="inscription.html" class="course-btn">التسجيل بالمؤسسة</a>
+                        <a href="inscription.html" class="course-btn" data-i18n="s_inscrire">التسجيل بالمؤسسة</a>
                     </div>
                 </div>
             </div>
@@ -323,15 +326,15 @@
     <!-- ========== FOOTER ========== -->
     <footer class="site-footer" style="background: #0f172a; color: white; padding: 2.5rem 0 1.5rem; margin-top: 3rem;">
         <div class="container" style="text-align: center;">
-            <p style="margin-bottom: 0.8rem; font-size: 1.1rem; font-weight: 700;">مؤسسة Kawkab Al Ouloum التعليمية</p>
-            <p style="margin-bottom: 1rem; color: #94a3b8; font-size: 0.9rem;">التميز في التعليم الثانوي الإعدادي والثانوي التأهيلي</p>
+            <p style="margin-bottom: 0.8rem; font-size: 1.1rem; font-weight: 700;" data-i18n="etablissement_scolaire_kawkab_al_ouloum">مؤسسة Kawkab Al Ouloum التعليمية</p>
+            <p style="margin-bottom: 1rem; color: #94a3b8; font-size: 0.9rem;" data-i18n="l_excellence_au_college_et_au_lycee">التميز في التعليم الثانوي الإعدادي والثانوي التأهيلي</p>
             <div style="margin-bottom: 1.5rem;">
-                <a href="index.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;">الرئيسية</a> |
-                <a href="programs.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;">تتبع الغياب</a> |
-                <a href="les notes.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;">بيان النقط</a> |
-                <a href="teacher.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;">فضاء الأساتذة</a>
+                <a href="index.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;" data-i18n="accueil">الرئيسية</a> |
+                <a href="programs.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;" data-i18n="suivi_des_absences">تتبع الغياب</a> |
+                <a href="les notes.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;" data-i18n="releve_de_notes">بيان النقط</a> |
+                <a href="teacher.html" style="color: #38bdf8; text-decoration: none; margin: 0 0.8rem;" data-i18n="espace_enseignants">فضاء الأساتذة</a>
             </div>
-            <p style="color: #64748b; font-size: 0.85rem;">© 2026 جميع الحقوق محفوظة - مؤسسة Kawkab Al Ouloum التعليمية</p>
+            <p style="color: #64748b; font-size: 0.85rem;" data-i18n="2026_tous_droits_reserves_etablissement_kawkab_al">© 2026 جميع الحقوق محفوظة - مؤسسة Kawkab Al Ouloum التعليمية</p>
         </div>
     </footer>
 

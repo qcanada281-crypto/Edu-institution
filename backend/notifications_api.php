@@ -55,29 +55,30 @@ try {
 
             if (!$student) {
                 $studentName = "التلميذ ({$massar})";
-                $guardianName = "ولي الأمر المحترم";
+                $guardianName = school_text('ولي الأمر المحترم');
                 $phone = '';
             } else {
                 $rawPhone = !empty($student['guardian_phone']) ? $student['guardian_phone'] : ($student['phone'] ?? '');
                 $phone = format_morocco_phone((string) $rawPhone);
                 $studentName = trim(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? ''));
-                $guardianName = !empty($student['guardian_name']) ? trim($student['guardian_name']) : "ولي الأمر المحترم";
+                $guardianName = !empty($student['guardian_name']) ? trim($student['guardian_name']) : school_text('ولي الأمر المحترم');
             }
 
             $subjectClean = trim($subject);
             $subjectStr = (!empty($subjectClean) && $subjectClean !== 'المادة المعنية')
                 ? (mb_strpos($subjectClean, 'مادة') === false ? "مادة {$subjectClean}" : $subjectClean)
-                : "الحصص الدراسية اليومية";
+                : school_text('الحصص الدراسية اليومية');
 
+            if (school_language() === 'fr' && $subjectClean !== '' && $subjectClean !== 'المادة المعنية') $subjectStr = school_text($subjectClean);
             if ($type === 'absence') {
-                $title = "إشعار غياب التلميذ(ة)";
-                $text = "السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، تخبركم إدارة مؤسسة كوكب العلوم أن التلميذ(ة) {$studentName} (كود الطالب: {$massar}) سجل غائباً(ة) بتاريخ {$date} في {$subjectStr}. للمزيد من الاستفسار يرجى التواصل مع إدارة المؤسسة.";
+                $title = school_text('إشعار غياب التلميذ(ة)', []);
+                $text = school_text('السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، تخبركم إدارة مؤسسة كوكب العلوم أن التلميذ(ة) {$studentName} (كود الطالب: {$massar}) سجل غائباً(ة) بتاريخ {$date} في {$subjectStr}. للمزيد من الاستفسار يرجى التواصل مع إدارة المؤسسة.', ['{$guardianName}' => $guardianName, '{$studentName}' => $studentName, '{$massar}' => $massar, '{$date}' => $date, '{$subjectStr}' => $subjectStr]);
             } elseif ($type === 'grades') {
-                $title = "إشعار نتائج واستخراج النقط";
-                $text = "السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، تعلن إدارة مؤسسة كوكب العلوم عن نشر كشف نقط التلميذ(ة) {$studentName} (كود الطالب: {$massar}). يمكنكم الاطلاع على النقط والتفاصيل مباشرة عبر موقع المنصة.";
+                $title = school_text('إشعار نتائج واستخراج النقط', []);
+                $text = school_text('السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، تعلن إدارة مؤسسة كوكب العلوم عن نشر كشف نقط التلميذ(ة) {$studentName} (كود الطالب: {$massar}). يمكنكم الاطلاع على النقط والتفاصيل مباشرة عبر موقع المنصة.', ['{$guardianName}' => $guardianName, '{$studentName}' => $studentName, '{$massar}' => $massar]);
             } else {
-                $title = "إشعار مدرسي إداري";
-                $text = !empty($customMessage) ? $customMessage : "السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، إشعار هام من إدارة مؤسسة كوكب العلوم يخص التلميذ(ة) {$studentName}.";
+                $title = school_text('إشعار مدرسي إداري', []);
+                $text = !empty($customMessage) ? $customMessage : school_text('السلام عليكم ورحمة الله، السيد(ة) {$guardianName} المحترم(ة)، إشعار هام من إدارة مؤسسة كوكب العلوم يخص التلميذ(ة) {$studentName}.', ['{$guardianName}' => $guardianName, '{$studentName}' => $studentName]);
             }
 
             // Log into parent_notifications table
@@ -124,7 +125,7 @@ try {
             break;
 
         default:
-            echo json_encode([
+            echo school_json([
                 'success' => false,
                 'error' => 'إجراء غير معروف'
             ]);
@@ -132,7 +133,7 @@ try {
     }
 } catch (Exception $e) {
     http_response_code(400);
-    echo json_encode([
+    echo school_json([
         'success' => false,
         'error' => $e->getMessage()
     ]);

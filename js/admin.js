@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                    <i class="fa-solid ${escapeHtml(roleIcon)}"></i>
                 </div>
                 <div class="identity-details">
-                    <p class="identity-name">${escapeHtml(user.full_name || "Admin")}</p>
+                    <p translate="no" class="identity-name">${escapeHtml(user.full_name || "Admin")}</p>
                     <p class="identity-meta">
                         <span><i class="fa-solid fa-id-badge"></i> ${escapeHtml(roleLabel)}</span>
                         <span><i class="fa-solid fa-envelope"></i> ${escapeHtml(user.email || "-")}</span>
@@ -540,10 +540,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `
                     <tr>
                         <td>${escapeHtml(student.student_code || "")}</td>
-                        <td>${escapeHtml(fullName)}</td>
+                        <td translate="no">${escapeHtml(fullName)}</td>
                         <td>${escapeHtml(student.class_name || "")}</td>
                         <td>${escapeHtml(student.level || "")}</td>
-                        <td>${escapeHtml(guardianText)}</td>
+                        <td translate="no">${escapeHtml(guardianText)}</td>
                         <td>${statusHtml}</td>
                         <td>
                             <div class="student-actions">
@@ -660,7 +660,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lessonsTableBody.innerHTML = lessons
             .map((lesson) => `
                 <tr>
-                    <td>${escapeHtml(lesson.title || "")}</td>
+                    <td translate="no">${escapeHtml(lesson.title || "")}</td>
                     <td>${escapeHtml(getLessonTypeLabel(String(lesson.lesson_type || "")))}</td>
                     <td>${escapeHtml(lesson.level || "-")}</td>
                     <td>${escapeHtml(lesson.subject_name || "-")}</td>
@@ -1158,7 +1158,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `
                     <tr>
                         <td>
-                            <strong style="color:var(--admin-brand-strong); font-size:0.98rem;">${escapeHtml(item.teacher_name)}</strong>
+                            <strong translate="no" style="color:var(--admin-brand-strong); font-size:0.98rem;">${escapeHtml(item.teacher_name)}</strong>
                             <div class="muted small">${escapeHtml(item.teacher_subject || 'أستاذ')}</div>
                             <div class="muted small"><i class="fa-solid fa-phone"></i> ${escapeHtml(item.teacher_phone || '-')}</div>
                         </td>
@@ -1169,7 +1169,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </td>
                         <td>${isUrgentBadge}</td>
                         <td>
-                            <div style="white-space:pre-wrap; max-width:250px;">${escapeHtml(item.reason)}</div>
+                            <div translate="no" style="white-space:pre-wrap; max-width:250px;">${escapeHtml(item.reason)}</div>
                             ${docLink}
                         </td>
                         <td>
@@ -1192,7 +1192,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const notes = noteInput ? noteInput.value.trim() : '';
 
             const decisionLabel = decision === 'approved' ? 'قبول' : 'رفض';
-            if (!confirm(`هل أنت متأكد من ${decisionLabel} إشعار الغياب؟`)) return;
+            if (!schoolI18n.confirm(`هل أنت متأكد من ${decisionLabel} إشعار الغياب؟`)) return;
 
             const fd = new FormData();
             fd.append('action', 'review');
@@ -1202,7 +1202,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const { payload } = await postForm('backend/admin_teacher_absences.php', fd);
             if (!payload.success) {
-                alert('خطأ: ' + (payload.message || 'فشلت معالجة الإشعار'));
+                schoolI18n.alert('خطأ: ' + (payload.message || 'فشلت معالجة الإشعار'));
                 return;
             }
 
@@ -1409,7 +1409,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `
                     <tr data-transcript-id="${Number(item.id)}">
                         <td>
-                            <strong>${escapeHtml(fullName)}</strong>
+                            <strong translate="no">${escapeHtml(fullName)}</strong>
                             <div style="font-size:0.82rem; color:#0284c7; font-family:monospace; margin-top:2px;">
                                 <i class="fa-solid fa-id-card"></i> ${escapeHtml(item.student_code || '')}
                             </div>
@@ -1448,12 +1448,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 formData.set('duration_hours', duration);
                 if (item.status === 'approved') formData.set('renew_from', item.expires_at || '');
             } else if (rejectTranscriptId) {
-                const reason = prompt('يرجى إدخال سبب الرفض الموجه للتلميذ / ولي الأمر:', 'يرجى مراجعة إدارة المؤسسة مباشرة.');
+                const reason = schoolI18n.prompt('يرجى إدخال سبب الرفض الموجه للتلميذ / ولي الأمر:', 'يرجى مراجعة إدارة المؤسسة مباشرة.');
                 if (reason === null) return;
                 formData.set('action', 'reject_transcript_request');
                 formData.set('reason', reason);
             } else {
-                if (!confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
+                if (!schoolI18n.confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
                 formData.set('action', 'delete_transcript_request');
             }
 
@@ -1571,7 +1571,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     teachersPendingList.innerHTML = pending.map((r) => `
                         <article class="teacher-card pending">
                             <div class="teacher-info">
-                                <div class="teacher-name">${escapeHtml(r.full_name || r.email || '—')}</div>
+                                <div translate="no" class="teacher-name">${escapeHtml(r.full_name || r.email || '—')}</div>
                                 <div class="teacher-meta">${renderTeacherMeta(r.email, r.subject_name)}</div>
                                 ${r.created_at ? `<div class="teacher-meta" style="font-size:0.85rem;">${escapeHtml(r.created_at)}</div>` : ''}
                             </div>
@@ -1595,7 +1595,7 @@ document.addEventListener("DOMContentLoaded", () => {
             teachersRegisteredList.innerHTML = teachers.map((t) => `
                 <article class="teacher-card active">
                     <div class="teacher-info">
-                        <div class="teacher-name">${escapeHtml(t.full_name || '—')}</div>
+                        <div translate="no" class="teacher-name">${escapeHtml(t.full_name || '—')}</div>
                         <div class="teacher-meta">${renderTeacherMeta(t.email, t.subject_name)}</div>
                     </div>
                 </article>
@@ -1603,11 +1603,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function approveTeacher(requestId) {
-            if (!confirm('هل أنت متأكد من الموافقة على هذا الطلب وإضافة الأستاذ؟')) return;
+            if (!schoolI18n.confirm('هل أنت متأكد من الموافقة على هذا الطلب وإضافة الأستاذ؟')) return;
             const fd = new FormData(); fd.append('action', 'approve'); fd.append('request_id', String(requestId));
             const { status, payload } = await postForm('backend/admin_teachers.php', fd);
             if (!payload.success) {
-                alert('خطأ: ' + (payload.message || 'فشل الموافقة'));
+                schoolI18n.alert('خطأ: ' + (payload.message || 'فشل الموافقة'));
                 return;
             }
             await loadTeachersList();
@@ -1615,11 +1615,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function rejectTeacher(requestId, reason) {
-            if (!confirm('تأكيد: هل تريد رفض هذا الطلب؟')) return;
+            if (!schoolI18n.confirm('تأكيد: هل تريد رفض هذا الطلب؟')) return;
             const fd = new FormData(); fd.append('action', 'reject'); fd.append('request_id', String(requestId)); fd.append('reason', String(reason || ''));
             const { status, payload } = await postForm('backend/admin_teachers.php', fd);
             if (!payload.success) {
-                alert('خطأ: ' + (payload.message || 'فشل الرفض'));
+                schoolI18n.alert('خطأ: ' + (payload.message || 'فشل الرفض'));
                 return;
             }
             await loadTeachersList();
@@ -1634,7 +1634,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (action === 'approve-teacher') {
                 void approveTeacher(reqId);
             } else if (action === 'reject-teacher') {
-                const reason = prompt('أدخل سبب الرفض (اختياري)');
+                const reason = schoolI18n.prompt('أدخل سبب الرفض (اختياري)');
                 if (reason !== null) {
                     void rejectTeacher(reqId, reason);
                 }
@@ -1956,7 +1956,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const verifyStatus = target.getAttribute("data-verify-status");
             const isApprove = verifyStatus === "approved";
             const confirmMsg = isApprove ? "تأكيد قبول تسجيل الطالب؟" : "تأكيد رفض تسجيل الطالب؟";
-            if (!confirm(confirmMsg)) return;
+            if (!schoolI18n.confirm(confirmMsg)) return;
 
             const formData = new FormData();
             formData.append("action", "verify");
@@ -1983,7 +1983,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const confirmed = window.confirm(
+        const confirmed = schoolI18n.confirm(
             `تأكيد حذف الطالب ${selectedStudent.first_name || ""} ${selectedStudent.last_name || ""}؟`
         );
         if (!confirmed) {
@@ -2074,7 +2074,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const confirmed = window.confirm(`تأكيد حذف الدرس "${selectedLesson.title || ""}" ؟`);
+        const confirmed = schoolI18n.confirm(`تأكيد حذف الدرس "${selectedLesson.title || ""}" ؟`);
         if (!confirmed) {
             return;
         }
@@ -2182,7 +2182,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <td>${escapeHtml(record.session_label || "")}</td>
                         <td>${escapeHtml(record.absence_subject || "-")}</td>
                         <td>${statusText}</td>
-                        <td>${escapeHtml(record.notes || "-")}</td>
+                        <td translate="no">${escapeHtml(record.notes || "-")}</td>
                     </tr>
                 `;
             })
@@ -2245,7 +2245,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (gradesViewResult) {
-                    gradesViewResult.innerHTML = `<p class="muted">${escapeHtml(payload.message || "تعذر جلب النقط.")}</p>`;
+                    gradesViewResult.innerHTML = `<p translate="no" class="muted">${escapeHtml(payload.message || "تعذر جلب النقط.")}</p>`;
                 }
                 return;
             }
@@ -2292,7 +2292,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (attendanceViewResult) {
-                    attendanceViewResult.innerHTML = `<p class="muted">${escapeHtml(payload.message || "تعذر جلب الغياب.")}</p>`;
+                    attendanceViewResult.innerHTML = `<p translate="no" class="muted">${escapeHtml(payload.message || "تعذر جلب الغياب.")}</p>`;
                 }
                 return;
             }
@@ -2405,11 +2405,11 @@ document.addEventListener("DOMContentLoaded", () => {
             check.set("action", "check_session");
             const result = await passwordRequest(check);
             if (!result) return;
-            if (!result.success) return alert(result.message);
+            if (!result.success) return schoolI18n.alert(result.message);
             clearFeedback(passwordFeedback);
             passwordDialog.showModal();
         } catch {
-            alert("تعذر التحقق من جلسة الإدارة. أعد تحميل الصفحة.");
+            schoolI18n.alert("تعذر التحقق من جلسة الإدارة. أعد تحميل الصفحة.");
         } finally {
             button.disabled = false;
         }
@@ -2750,11 +2750,11 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (!confirm('⚠️ تنبيه هام:\n\nسيتم تنفيذ الترحيل السنوي وحفظ جميع النتائج في السجل التاريخي.\n\n- سيتم إنشاء الأقسام الجديدة تلقائياً\n- سيتم توزيع التلاميذ (30 كحد أقصى لكل قسم)\n- لا يمكن التراجع عن هذه العملية\n\nهل أنت متأكد من المتابعة؟')) {
+        if (!schoolI18n.confirm('⚠️ تنبيه هام:\n\nسيتم تنفيذ الترحيل السنوي وحفظ جميع النتائج في السجل التاريخي.\n\n- سيتم إنشاء الأقسام الجديدة تلقائياً\n- سيتم توزيع التلاميذ (30 كحد أقصى لكل قسم)\n- لا يمكن التراجع عن هذه العملية\n\nهل أنت متأكد من المتابعة؟')) {
             return;
         }
 
-        if (!confirm('تأكيد نهائي: هل تريد فعلاً تنفيذ الترحيل السنوي؟')) return;
+        if (!schoolI18n.confirm('تأكيد نهائي: هل تريد فعلاً تنفيذ الترحيل السنوي؟')) return;
 
         clearPromotionFeedback();
         showPromotionFeedback('<i class="fa-solid fa-spinner fa-spin"></i> جاري تنفيذ الترحيل السنوي... يرجى الانتظار.', 'info');

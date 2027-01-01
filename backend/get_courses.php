@@ -10,8 +10,8 @@ if (!isset($pdo) || !$pdo) {
 try {
     $stmt = $pdo->query("SELECT * FROM courses ORDER BY created_at DESC");
     $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    echo json_encode(['success' => true, 'data' => $courses]);
+    echo school_json(['success' => true, 'data' => $courses]);
 } catch(Exception $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo school_json(['success' => false, 'error' => $e->getMessage()]);
 }
 ?>

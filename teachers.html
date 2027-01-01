@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أساتذتنا | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="nos_enseignants_etablissement_kawkab_al_ouloum">أساتذتنا | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="تعرف على أساتذة مؤسسة Kawkab Al Ouloum - معلوماتهم وجداول حصصهم">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +19,7 @@
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <link rel="stylesheet" href="css/faculty-directory.css?v=20270101-profile">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page">
 
@@ -28,10 +31,10 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="teachers.html" class="active" aria-current="page">دليل الأساتذة</a>
-                <a href="teacher.html">فضاء الأساتذة</a>
-                <a class="btn-login" href="login.html">تسجيل الدخول</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="teachers.html" class="active" aria-current="page" data-i18n="annuaire_des_enseignants">دليل الأساتذة</a>
+                <a href="teacher.html" data-i18n="espace_enseignants">فضاء الأساتذة</a>
+                <a class="btn-login" href="login.html" data-i18n="se_connecter">تسجيل الدخول</a>
             </div>
         </div>
     </nav>
@@ -54,8 +57,8 @@
                             <circle cx="355" cy="30" r="5"/><circle cx="117" cy="172" r="4"/>
                         </g>
                     </svg>
-                    <h1 id="directoryTitle">دليل الأساتذة</h1>
-                    <p>ابحث عن أستاذك واطّلع على جدول الحصص والواجبات والإعلانات.</p>
+                    <h1 id="directoryTitle" data-i18n="annuaire_des_enseignants">دليل الأساتذة</h1>
+                    <p data-i18n="trouvez_votre_enseignant_et_consultez_son_emploi">ابحث عن أستاذك واطّلع على جدول الحصص والواجبات والإعلانات.</p>
                 </div>
             </div>
             <div class="container directory-results">
@@ -67,13 +70,13 @@
                     <label>
                         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q6-2 10 2 4-4 10-2v15q-6-2-10 2-4-4-10-2ZM12 6v15"/></svg>
                         <select id="teacherSubject" aria-label="المادة الدراسية" disabled>
-                            <option value="">جميع المواد</option>
+                            <option value="" data-i18n="toutes_les_matieres">جميع المواد</option>
                         </select>
                     </label>
                 </div>
                 <div class="directory-summary">
-                    <p id="teacherCount" role="status">جارٍ تحميل الأساتذة…</p>
-                    <button type="button" id="clearFilters" hidden>مسح الفلاتر</button>
+                    <p id="teacherCount" role="status" data-i18n="chargement_des_enseignants">جارٍ تحميل الأساتذة…</p>
+                    <button type="button" id="clearFilters" hidden data-i18n="effacer_les_filtres">مسح الفلاتر</button>
                 </div>
                 <div id="teachersGrid" class="teachers-grid" aria-busy="true"></div>
                 <template id="teacherTemplate">
@@ -159,7 +162,7 @@
                     </div>
                     <div>
                         <dt><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM8 3v4m8-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/></svg>تاريخ التسجيل</dt>
-                        <dd id="infoDate" dir="rtl"></dd>
+                        <dd id="infoDate"></dd>
                     </div>
                 </dl>
             </div>
@@ -168,11 +171,11 @@
                 <table class="timetable-table" aria-label="جدول الحصص">
                     <thead>
                         <tr>
-                            <th scope="col">اليوم</th>
-                            <th scope="col">الوقت</th>
-                            <th scope="col">القسم</th>
-                            <th scope="col">المادة</th>
-                            <th scope="col">القاعة</th>
+                            <th scope="col" data-i18n="jour_2">اليوم</th>
+                            <th scope="col" data-i18n="horaire">الوقت</th>
+                            <th scope="col" data-i18n="classe">القسم</th>
+                            <th scope="col" data-i18n="matiere_2">المادة</th>
+                            <th scope="col" data-i18n="salle">القاعة</th>
                         </tr>
                     </thead>
                     <tbody id="profileTimetableBody" aria-live="polite"></tbody>

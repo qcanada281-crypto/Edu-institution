@@ -23,7 +23,7 @@ function verify_admin_access(): void
         !isset($_SESSION['user_email'])
     ) {
         http_response_code(401);
-        echo json_encode([
+        echo school_json([
             'success' => false,
             'error' => 'يجب تسجيل الدخول أولاً'
         ]);
@@ -33,7 +33,7 @@ function verify_admin_access(): void
     $allowed_roles = ['director', 'secretary'];
     if (!in_array((string) $_SESSION['user_role'], $allowed_roles, true)) {
         http_response_code(403);
-        echo json_encode([
+        echo school_json([
             'success' => false,
             'error' => 'ليس لديك صلاحيات كافية'
         ]);
@@ -61,7 +61,7 @@ try {
             if (!$photo) {
                 throw new Exception('الصورة غير موجودة');
             }
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'data' => $photo
             ]);
@@ -88,7 +88,7 @@ try {
             
             $photos = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'count' => count($photos),
                 'data' => $photos
@@ -104,7 +104,7 @@ try {
             
             $photos = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'count' => count($photos),
                 'data' => $photos
@@ -176,7 +176,7 @@ try {
             $stmt->execute([$photo_id]);
             $photo = $stmt->fetch(PDO::FETCH_ASSOC);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تم رفع الصورة بنجاح',
                 'data' => $photo
@@ -263,7 +263,7 @@ try {
             $stmt->execute([$id]);
             $updatedPhoto = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تم تحديث الصورة بنجاح',
                 'data' => $updatedPhoto
@@ -297,7 +297,7 @@ try {
             $stmt = $pdo->prepare("DELETE FROM `gallery_photos` WHERE id = ?");
             $stmt->execute([$id]);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'message' => 'تم حذف الصورة بنجاح'
             ]);
@@ -313,7 +313,7 @@ try {
         error_log('Gallery API DB error: ' . $e->getMessage());
     }
     http_response_code($status);
-    echo json_encode([
+    echo school_json([
         'success' => false,
         'error' => $e->getMessage()
     ]);

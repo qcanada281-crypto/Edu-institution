@@ -2,8 +2,10 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Espace élève et parent | Kawkab Al Ouloum</title>
+    <title data-i18n="espace_eleve_et_parent_kawkab_al_ouloum">Espace élève et parent | Kawkab Al Ouloum</title>
     <link rel="stylesheet" href="css/portal.css?v=20261231-records">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@36,500;36,600&amp;display=swap">
@@ -14,6 +16,7 @@
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" href="css/portal-access.css?v=20261231-mobile">
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body>
     <div class="portal-container">
@@ -22,33 +25,33 @@
             <section class="access-card">
                 <header class="access-head student-sky">
                     <a href="index.html" class="access-home"><img src="images/kawkab_alouloum.jpeg" width="44" height="44" alt="">Kawkab Al Ouloum</a>
-                    <h1>Espace élève et parent</h1>
+                    <h1 data-i18n="espace_eleve_et_parent">Espace élève et parent</h1>
                 </header>
                 <form id="loginForm" class="login-form">
                     <div class="access-roles" role="group" aria-label="Choisir votre espace">
                         <select id="portalReader" tabindex="-1" aria-hidden="true">
-                            <option value="student">Élève</option><option value="parent">Parent</option>
+                            <option value="student" data-i18n="eleve_2">Élève</option><option value="parent" data-i18n="parent">Parent</option>
                         </select>
                         <button type="button" data-reader="student" aria-pressed="true"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9M6 11v6q6 5 12 0v-6m4-2v7"/></svg>Élève</button>
                         <button type="button" data-reader="parent" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21a7 6 0 0 1 14 0M16 4c4 1 4 7 0 8m2 4q4 1 4 5"/></svg>Parent</button>
                     </div>
                     <div class="form-group">
-                        <label for="studentCode">Code élève</label>
+                        <label for="studentCode" data-i18n="code_eleve">Code élève</label>
                         <input type="text" id="studentCode" name="student_code" required autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Votre code élève">
                     </div>
                     <div class="form-group">
-                        <label for="birthDate">Date de naissance de l’élève</label>
+                        <label for="birthDate" data-i18n="date_de_naissance_de_l_eleve">Date de naissance de l’élève</label>
                         <input type="date" id="birthDate" name="birth_date" autocomplete="bday" required>
                     </div>
                     <div class="form-group" hidden>
-                        <label for="guardianPhone">Téléphone du parent enregistré à l’école</label>
+                        <label for="guardianPhone" data-i18n="telephone_du_parent_enregistre_a_l_ecole">Téléphone du parent enregistré à l’école</label>
                         <input type="tel" id="guardianPhone" autocomplete="tel" inputmode="tel">
                     </div>
                     <button type="submit" class="btn-login">Se connecter <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
                     <div id="loginFeedback" class="login-feedback" aria-live="polite" dir="auto"></div>
                 </form>
                 <div class="login-links">
-                    <a href="reset_password.html">Besoin d’aide pour vous connecter ?</a>
+                    <a href="reset_password.html" data-i18n="besoin_d_aide_pour_vous_connecter">Besoin d’aide pour vous connecter ?</a>
                 </div>
             </section>
             <a class="access-back" href="index.html"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à l’accueil</a>
@@ -71,7 +74,7 @@
                             <span id="displayStudentClass" dir="auto"></span>
                         </div>
                         <button class="btn-logout" type="button" onclick="logout()" aria-label="Déconnexion" title="Déconnexion">
-                            <svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M9 12h12m-5-5 5 5-5 5"/></svg><span>Déconnexion</span>
+                            <svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M9 12h12m-5-5 5 5-5 5"/></svg><span data-i18n="deconnexion">Déconnexion</span>
                         </button>
                     </div>
                 </div>
@@ -134,45 +137,45 @@
                     </dl>
                 </section>
                 <button id="noticeStrip" type="button" dir="auto" hidden></button>
-                <dialog id="noticeDialog" aria-labelledby="noticeHeading" dir="rtl">
-                    <header><h2 id="noticeHeading">الإشعارات</h2><button id="noticeClose" aria-label="إغلاق">×</button></header>
+                <dialog id="noticeDialog" aria-labelledby="noticeHeading">
+                    <header><h2 id="noticeHeading" data-i18n="notifications">الإشعارات</h2><button id="noticeClose" aria-label="إغلاق">×</button></header>
                     <div class="notice-tools">
-                        <button id="noticeAll">تحديد الكل كمقروء</button>
-                        <button id="noticePush" hidden>تفعيل إشعارات الجهاز</button>
+                        <button id="noticeAll" data-i18n="tout_marquer_comme_lu">تحديد الكل كمقروء</button>
+                        <button id="noticePush" hidden data-i18n="activer_les_notifications_sur_cet_appareil">تفعيل إشعارات الجهاز</button>
                     </div>
                     <p id="noticeStatus" role="status"></p>
                     <div id="noticeFeed"></div>
-                    <button id="noticeMore" hidden>عرض المزيد</button>
+                    <button id="noticeMore" hidden data-i18n="afficher_plus">عرض المزيد</button>
                 </dialog>
                 <!-- Main Content Grid -->
                 <div class="record-sync">
                     <span id="recordStatus" role="status"></span>
-                    <button type="button" id="refreshRecords">↻ Actualiser</button>
+                    <button type="button" id="refreshRecords" data-i18n="actualiser_2">↻ Actualiser</button>
                 </div>
                 <div class="content-grid">
                     <!-- Grades Section -->
                     <div class="content-card">
                         <div class="card-header">
                             <h3><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Notes et résultats</h3>
-                            <label for="semesterSelect" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Sélectionner le semestre</label>
+                            <label for="semesterSelect" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;" data-i18n="selectionner_le_semestre">Sélectionner le semestre</label>
                             <select id="semesterSelect" name="semesterSelect" aria-label="Sélectionner le semestre" onchange="loadGrades()">
-                                <option value="S1">Semestre 1</option>
-                                <option value="S2">Semestre 2</option>
+                                <option value="S1" data-i18n="semestre_1">Semestre 1</option>
+                                <option value="S2" data-i18n="semestre_2">Semestre 2</option>
                             </select>
                         </div>
                         <div class="card-body" id="gradesTable">
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th>Matière</th>
-                                        <th scope="col" aria-label="Contrôle continu"><span>Continu</span><abbr title="Contrôle continu">Cont.</abbr></th>
-                                        <th scope="col" aria-label="Examen"><span>Examen</span><abbr title="Examen">Exam.</abbr></th>
-                                        <th scope="col" aria-label="Coefficient"><span>Coeff.</span><abbr title="Coefficient">Coef.</abbr></th>
-                                        <th scope="col" aria-label="Moyenne"><span>Moyenne</span><abbr title="Moyenne">Moy.</abbr></th>
+                                        <th data-i18n="matiere_2">Matière</th>
+                                        <th scope="col" aria-label="Contrôle continu"><span data-i18n="continu">Continu</span><abbr title="Contrôle continu" data-i18n="cont">Cont.</abbr></th>
+                                        <th scope="col" aria-label="Examen"><span data-i18n="examen">Examen</span><abbr title="Examen" data-i18n="exam">Exam.</abbr></th>
+                                        <th scope="col" aria-label="Coefficient"><span data-i18n="coeff">Coeff.</span><abbr title="Coefficient" data-i18n="coef">Coef.</abbr></th>
+                                        <th scope="col" aria-label="Moyenne"><span data-i18n="moyenne">Moyenne</span><abbr title="Moyenne" data-i18n="moy">Moy.</abbr></th>
                                     </tr>
                                 </thead>
                                 <tbody id="gradesBody">
-                                    <tr><td colspan="5" class="text-center">Chargement...</td></tr>
+                                    <tr><td colspan="5" class="text-center" data-i18n="chargement_3">Chargement...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -187,14 +190,14 @@
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Session</th>
-                                        <th>Justifiée</th>
-                                        <th>Notes</th>
+                                        <th data-i18n="date">Date</th>
+                                        <th data-i18n="seance_2">Session</th>
+                                        <th data-i18n="justifiee">Justifiée</th>
+                                        <th data-i18n="notes">Notes</th>
                                     </tr>
                                 </thead>
                                 <tbody id="attendanceBody">
-                                    <tr><td colspan="4" class="text-center">Chargement...</td></tr>
+                                    <tr><td colspan="4" class="text-center" data-i18n="chargement_3">Chargement...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -206,7 +209,7 @@
                             <h3><svg viewBox="0 0 24 24" class="portal-icon" aria-hidden="true"><path d="M4 9h6l10-5v16l-10-5H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2ZM10 9v6M5 15l2 6h4l-2-6"/></svg>Annonces des enseignants</h3>
                         </div>
                         <div class="card-body" id="announcementsList">
-                            <p class="text-center">Chargement des annonces...</p>
+                            <p class="text-center" data-i18n="chargement_des_annonces">Chargement des annonces...</p>
                         </div>
                     </div>
                 </div>

@@ -435,7 +435,7 @@
 
 .inner-page .result-table th,
 .inner-page .result-table td {
-    text-align: right;
+    text-align: start;
     border: 1px solid rgba(15, 79, 138, 0.16);
     padding: 0.58rem 0.62rem;
     font-size: 0.9rem;

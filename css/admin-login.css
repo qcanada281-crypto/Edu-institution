@@ -51,7 +51,7 @@
     font-size: 12px;
     line-height: 1.55;
     letter-spacing: .055em;
-    text-align: right;
+    text-align: start;
     font-weight: 600;
     color: var(--login-muted);
 }
@@ -196,7 +196,7 @@
     border-radius: 10px;
     color: var(--login-ink);
     padding: 9px 45px 9px 15px;
-    text-align: right;
+    text-align: start;
     height: 50px;
     box-shadow: none;
     width: 100%;

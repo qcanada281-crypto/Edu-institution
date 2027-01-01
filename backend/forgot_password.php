@@ -87,10 +87,10 @@ try {
     $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'kawkab-ouloum.ma') . '/edu-institution/reset_password_form.html?token=' . $token . '&email=' . urlencode($email);
 
     // Prepare email
-    $subject = 'KAWKAB AL OULOUM - Réinitialisation du mot de passe';
+    $subject = 'KAWKAB AL OULOUM - ' . school_text('Réinitialisation du mot de passe');
     $message = '
     <!DOCTYPE html>
-    <html>
+    <html lang="' . school_language() . '" dir="' . (school_language() === 'ar' ? 'rtl' : 'ltr') . '">
     <head>
         <meta charset="UTF-8">
         <style>
@@ -106,19 +106,19 @@ try {
         <div class="container">
             <div class="header">
                 <h1>KAWKAB AL OULOUM</h1>
-                <p>Réinitialisation du mot de passe</p>
+                <p>' . school_text('Réinitialisation du mot de passe') . '</p>
             </div>
             <div class="content">
-                <p>Bonjour ' . htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8') . ',</p>
-                <p>Vous avez demandé la réinitialisation de votre mot de passe pour votre compte KAWKAB AL OULOUM.</p>
-                <p>Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :</p>
+                <p>' . school_text('Bonjour') . ' ' . htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8') . ',</p>
+                <p>' . school_text('Vous avez demandé la réinitialisation de votre mot de passe pour votre compte KAWKAB AL OULOUM.') . '</p>
+                <p>' . school_text('Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :') . '</p>
                 <p style="text-align: center;">
-                    <a href="' . htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8') . '" class="btn">Réinitialiser le mot de passe</a>
+                    <a href="' . htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8') . '" class="btn">' . school_text('Réinitialiser le mot de passe') . '</a>
                 </p>
-                <p>Ce lien expirera dans 1 heure.</p>
-                <p>Si vous navez pas demandé cette réinitialisation, vous pouvez ignorer cet email.</p>
+                <p>' . school_text('Ce lien expirera dans 1 heure.') . '</p>
+                <p>' . school_text('Si vous navez pas demandé cette réinitialisation, vous pouvez ignorer cet email.') . '</p>
                 <div class="footer">
-                    <p>&copy; ' . date('Y') . ' KAWKAB AL OULOUM - Tous droits réservés</p>
+                    <p>&copy; ' . date('Y') . ' KAWKAB AL OULOUM - ' . school_text('Tous droits réservés') . '</p>
                 </div>
             </div>
         </div>

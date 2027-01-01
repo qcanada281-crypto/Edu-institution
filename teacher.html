@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>فضاء الأساتذة | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="espace_enseignants_etablissement_kawkab_al_ouloum">فضاء الأساتذة | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="فضاء مخصص لأساتذة مؤسسة Kawkab Al Ouloum">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +20,7 @@
 
     <script src="js/site-demo.js?v=20260926_all"></script>
     <link rel="stylesheet" href="css/portal-access.css?v=20261231-mobile">
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page admin-page teacher-page">
 
@@ -31,8 +34,8 @@
                 <i class="fa-solid fa-bars"></i><svg class="faculty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
             </button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="teacher.html" class="active">فضاء الأساتذة</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="teacher.html" class="active" data-i18n="espace_enseignants">فضاء الأساتذة</a>
             </div>
         </div>
     </nav>
@@ -46,16 +49,16 @@
                     <section id="teacherLoginPanel" class="admin-login-card access-card">
                         <header class="access-head">
                     <a href="index.html" class="access-home"><img src="images/kawkab_alouloum.jpeg" width="44" height="44" alt="">Kawkab Al Ouloum</a>
-                    <h1 tabindex="-1">تسجيل دخول الأساتذة</h1>
+                    <h1 tabindex="-1" data-i18n="connexion_des_enseignants">تسجيل دخول الأساتذة</h1>
                 </header>
                         <form id="teacherLoginForm" class="role-login-form" action="backend/teacher_auth.php" method="post">
                             <div class="form-grid compact">
                                 <div class="field field-full">
-                                    <label for="teacher_email">البريد الإلكتروني *</label>
+                                    <label for="teacher_email" data-i18n="adresse_e_mail_2">البريد الإلكتروني *</label>
                                     <input id="teacher_email" name="email" type="email" dir="ltr" autocomplete="username" placeholder="nom@exemple.ma" required>
                                 </div>
                                 <div class="field field-full">
-                                    <label for="teacher_code">كلمة المرور *</label>
+                                    <label for="teacher_code" data-i18n="mot_de_passe">كلمة المرور *</label>
                                     <div class="input-with-toggle" dir="ltr">
                                         <input id="teacher_code" name="code" type="password" dir="ltr" autocomplete="current-password" required>
                                         <button class="password-toggle" type="button" data-toggle-target="teacher_code" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg>
@@ -71,7 +74,7 @@
                         <div id="teacherLoginFeedback" class="feedback" aria-live="polite"></div>
                         
                         <div class="register-link">
-                            ليس لديك حساب؟ <button type="button" id="showRegisterBtn">طلب تسجيل جديد</button>
+                            ليس لديك حساب؟ <button type="button" id="showRegisterBtn" data-i18n="demander_une_inscription">طلب تسجيل جديد</button>
                         </div>
                     </section>
 
@@ -79,45 +82,45 @@
                     <section id="teacherRegisterPanel" class="admin-login-card access-card" style="display: none;">
                         <header class="access-head">
                     <a href="index.html" class="access-home"><img src="images/kawkab_alouloum.jpeg" width="44" height="44" alt="">Kawkab Al Ouloum</a>
-                    <h1 tabindex="-1">طلب الانضمام إلى هيئة التدريس</h1>
+                    <h1 tabindex="-1" data-i18n="demande_d_adhesion_a_l_equipe_enseignante">طلب الانضمام إلى هيئة التدريس</h1>
                 </header>
-                        <p class="access-note">تراجع الإدارة طلبك قبل تفعيل حسابك.</p>
+                        <p class="access-note" data-i18n="l_administration_examine_votre_demande_avant_d">تراجع الإدارة طلبك قبل تفعيل حسابك.</p>
                         <form id="teacherRegisterForm" class="role-login-form" action="backend/teacher_register.php" method="post">
                             <div class="form-grid compact">
                                 <div class="field">
-                                    <label for="reg_full_name">الاسم الكامل *</label>
+                                    <label for="reg_full_name" data-i18n="nom_complet_2">الاسم الكامل *</label>
                                     <input id="reg_full_name" dir="auto" autocomplete="name" name="full_name" type="text" required>
                                 </div>
                                 <div class="field">
-                                    <label for="reg_subject_name">المادة المُدَرَّسة *</label>
+                                    <label for="reg_subject_name" data-i18n="matiere_enseignee">المادة المُدَرَّسة *</label>
                                     <select id="reg_subject_name" name="subject_name" required>
-                                        <option value="">اختر المادة</option>
-                                        <option value="الرياضيات">الرياضيات</option>
-                                        <option value="الفيزياء">الفيزياء</option>
-                                        <option value="العلوم">العلوم</option>
-                                        <option value="اللغة العربية">اللغة العربية</option>
-                                        <option value="اللغة الفرنسية">اللغة الفرنسية</option>
-                                        <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                                        <option value="التاريخ">التاريخ</option>
-                                        <option value="الجغرافيا">الجغرافيا</option>
-                                        <option value="التربية الإسلامية">التربية الإسلامية</option>
-                                        <option value="الإعلامية">الإعلامية</option>
-                                        <option value="الفلسفة">الفلسفة</option>
-                                        <option value="التربية البدنية">التربية البدنية</option>
-                                        <option value="التربية الفنية">التربية الفنية</option>
-                                        <option value="أخرى">أخرى</option>
+                                        <option value="" data-i18n="choisir_la_matiere">اختر المادة</option>
+                                        <option value="الرياضيات" data-i18n="mathematiques_2">الرياضيات</option>
+                                        <option value="الفيزياء" data-i18n="physique_2">الفيزياء</option>
+                                        <option value="العلوم" data-i18n="sciences">العلوم</option>
+                                        <option value="اللغة العربية" data-i18n="arabe_2">اللغة العربية</option>
+                                        <option value="اللغة الفرنسية" data-i18n="francais_2">اللغة الفرنسية</option>
+                                        <option value="اللغة الإنجليزية" data-i18n="anglais_2">اللغة الإنجليزية</option>
+                                        <option value="التاريخ" data-i18n="date">التاريخ</option>
+                                        <option value="الجغرافيا" data-i18n="geographie">الجغرافيا</option>
+                                        <option value="التربية الإسلامية" data-i18n="education_islamique_2">التربية الإسلامية</option>
+                                        <option value="الإعلامية" data-i18n="informatique_3">الإعلامية</option>
+                                        <option value="الفلسفة" data-i18n="philosophie_2">الفلسفة</option>
+                                        <option value="التربية البدنية" data-i18n="education_physique_2">التربية البدنية</option>
+                                        <option value="التربية الفنية" data-i18n="arts_plastiques">التربية الفنية</option>
+                                        <option value="أخرى" data-i18n="autre">أخرى</option>
                                     </select>
                                 </div>
                                 <div class="field">
-                                    <label for="reg_email">البريد الإلكتروني (Gmail) *</label>
+                                    <label for="reg_email" data-i18n="adresse_e_mail_gmail">البريد الإلكتروني (Gmail) *</label>
                                     <input id="reg_email" dir="ltr" autocomplete="email" name="email" type="email" placeholder="teacher@gmail.com" required>
                                 </div>
                                 <div class="field">
-                                    <label for="reg_phone">رقم الهاتف *</label>
+                                    <label for="reg_phone" data-i18n="numero_de_telephone_2">رقم الهاتف *</label>
                                     <input id="reg_phone" dir="ltr" autocomplete="tel" name="phone" type="tel" placeholder="06xxxxxxxx" required>
                                 </div>
                                 <div class="field">
-                                    <label for="reg_code">كلمة المرور (6 أحرف على الأقل) *</label>
+                                    <label for="reg_code" data-i18n="mot_de_passe_6_caracteres_minimum">كلمة المرور (6 أحرف على الأقل) *</label>
                                     <div class="input-with-toggle" dir="ltr">
                                         <input id="reg_code" name="code" type="password" dir="ltr" autocomplete="new-password" required minlength="6">
                                         <button class="password-toggle" type="button" data-toggle-target="reg_code" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg>
@@ -125,7 +128,7 @@
                                     </div>
                                 </div>
                                 <div class="field">
-                                    <label for="reg_code_confirm">تأكيد كلمة المرور *</label>
+                                    <label for="reg_code_confirm" data-i18n="confirmer_le_mot_de_passe_2">تأكيد كلمة المرور *</label>
                                     <div class="input-with-toggle" dir="ltr">
                                         <input id="reg_code_confirm" name="code_confirm" type="password" dir="ltr" autocomplete="new-password" required minlength="6">
                                         <button class="password-toggle" type="button" data-toggle-target="reg_code_confirm" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg>
@@ -141,7 +144,7 @@
                         <div id="teacherRegisterFeedback" class="feedback" aria-live="polite"></div>
                         
                         <div class="register-link">
-                            لديك حساب مسبقاً؟ <button type="button" id="showLoginBtn">تسجيل الدخول</button>
+                            لديك حساب مسبقاً؟ <button type="button" id="showLoginBtn" data-i18n="se_connecter">تسجيل الدخول</button>
                         </div>
                     </section>
 
@@ -188,7 +191,7 @@
                                     <button id="noticeBell" type="button" aria-label="إشعارات الإدارة" aria-haspopup="dialog">
                                         <svg class="faculty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7ZM10 20a2.5 2.5 0 0 0 4 0M12 2v2"/></svg><b hidden>0</b>
                                     </button>
-                                    <button id="teacherInboxOpen" type="button" aria-haspopup="dialog">إشعارات الإدارة</button>
+                                    <button id="teacherInboxOpen" type="button" aria-haspopup="dialog" data-i18n="notifications_de_l_administration">إشعارات الإدارة</button>
                                     <span id="teacherInboxState" role="status"></span>
                                 </div>
                                 <button id="noticeStrip" type="button" dir="auto" hidden></button>
@@ -198,15 +201,15 @@
                                 </div>
                             </div>
                         </header>
-                        <dialog id="noticeDialog" aria-labelledby="noticeHeading" dir="rtl">
-                            <header><h2 id="noticeHeading">إشعارات الإدارة</h2><button id="noticeClose" aria-label="إغلاق">×</button></header>
+                        <dialog id="noticeDialog" aria-labelledby="noticeHeading">
+                            <header><h2 id="noticeHeading" data-i18n="notifications_de_l_administration">إشعارات الإدارة</h2><button id="noticeClose" aria-label="إغلاق">×</button></header>
                             <div class="notice-tools">
-                                <button id="noticeAll">تحديد الكل كمقروء</button>
-                                <button id="noticePush" hidden>تفعيل إشعارات الجهاز</button>
+                                <button id="noticeAll" data-i18n="tout_marquer_comme_lu">تحديد الكل كمقروء</button>
+                                <button id="noticePush" hidden data-i18n="activer_les_notifications_sur_cet_appareil">تفعيل إشعارات الجهاز</button>
                             </div>
                             <p id="noticeStatus" role="status"></p>
                             <div id="noticeFeed"></div>
-                            <button id="noticeMore" hidden>عرض المزيد</button>
+                            <button id="noticeMore" hidden data-i18n="afficher_plus">عرض المزيد</button>
                         </dialog>
                         <nav class="admin-tabs" aria-label="الخدمات">
                             <button type="button" class="tab-btn is-active" aria-pressed="true" aria-controls="teacherProfileTab" data-tab-target="teacherProfileTab">
@@ -217,7 +220,7 @@
                             </button>
                             <button type="button" class="tab-btn" aria-pressed="false" aria-controls="teacherAbsenceTab" data-tab-target="teacherAbsenceTab">
                                 <svg class="faculty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9l6 6M9 15l6-6"/></svg>تسجيل الغياب
-                                <span id="teacherAbsenceTabBadge" style="display:none">رد جديد</span>
+                                <span id="teacherAbsenceTabBadge" style="display:none" data-i18n="nouvelle_reponse">رد جديد</span>
                             </button>
                             <button type="button" class="tab-btn" aria-pressed="false" aria-controls="teacherHomeworkTab" data-tab-target="teacherHomeworkTab">
                                 <svg class="faculty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5q-1 0-1 1v14q0 1 1 1h14q1 0 1-1V6q0-1-1-1h-3M8 3h8v4H8ZM8 14l3 3 5-6"/></svg>الواجبات
@@ -238,34 +241,34 @@
                                     <form id="teacherProfileForm" action="backend/teacher_profile.php" method="post">
                                         <div class="form-grid">
                                             <div class="field">
-                                                <label for="teacher_full_name">الاسم الكامل *</label>
+                                                <label for="teacher_full_name" data-i18n="nom_complet_2">الاسم الكامل *</label>
                                                 <input id="teacher_full_name" name="full_name" type="text" maxlength="120" dir="auto" autocomplete="name" required>
                                             </div>
                                             <div class="field">
-                                                <label for="teacher_phone">الهاتف</label>
+                                                <label for="teacher_phone" data-i18n="telephone">الهاتف</label>
                                                 <input id="teacher_phone" name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="06xxxxxxxx">
                                             </div>
                                             <div class="field">
-                                                <label for="teacher_subject_name">المادة الدراسية</label>
+                                                <label for="teacher_subject_name" data-i18n="matiere_enseignee_2">المادة الدراسية</label>
                                                 <select id="teacher_subject_name" name="subject_name">
-                                                    <option value="">اختر المادة</option>
-                                                    <option value="اللغة العربية">اللغة العربية</option>
-                                                    <option value="اللغة الفرنسية">اللغة الفرنسية</option>
-                                                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                                                    <option value="الرياضيات">الرياضيات</option>
-                                                    <option value="العلوم الفيزيائية">العلوم الفيزيائية</option>
-                                                    <option value="علوم الحياة والأرض">علوم الحياة والأرض</option>
-                                                    <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
-                                                    <option value="التربية الفنية">التربية الفنية</option>
-                                                    <option value="التربية الموسيقية">التربية الموسيقية</option>
-                                                    <option value="التربية البدنية">التربية البدنية</option>
-                                                    <option value="الإعلاميات">الإعلاميات</option>
-                                                    <option value="التربية الإسلامية">التربية الإسلامية</option>
-                                                    <option value="التربية المدنية">التربية المدنية</option>
+                                                    <option value="" data-i18n="choisir_la_matiere">اختر المادة</option>
+                                                    <option value="اللغة العربية" data-i18n="arabe_2">اللغة العربية</option>
+                                                    <option value="اللغة الفرنسية" data-i18n="francais_2">اللغة الفرنسية</option>
+                                                    <option value="اللغة الإنجليزية" data-i18n="anglais_2">اللغة الإنجليزية</option>
+                                                    <option value="الرياضيات" data-i18n="mathematiques_2">الرياضيات</option>
+                                                    <option value="العلوم الفيزيائية" data-i18n="sciences_physiques_2">العلوم الفيزيائية</option>
+                                                    <option value="علوم الحياة والأرض" data-i18n="sciences_de_la_vie_et_de_la">علوم الحياة والأرض</option>
+                                                    <option value="التاريخ والجغرافيا" data-i18n="histoire_geographie_2">التاريخ والجغرافيا</option>
+                                                    <option value="التربية الفنية" data-i18n="arts_plastiques">التربية الفنية</option>
+                                                    <option value="التربية الموسيقية" data-i18n="education_musicale">التربية الموسيقية</option>
+                                                    <option value="التربية البدنية" data-i18n="education_physique_2">التربية البدنية</option>
+                                                    <option value="الإعلاميات" data-i18n="informatique_2">الإعلاميات</option>
+                                                    <option value="التربية الإسلامية" data-i18n="education_islamique_2">التربية الإسلامية</option>
+                                                    <option value="التربية المدنية" data-i18n="education_civique">التربية المدنية</option>
                                                 </select>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="teacher_bio">نبذة تعريفية</label>
+                                                <label for="teacher_bio" data-i18n="presentation">نبذة تعريفية</label>
                                                 <textarea id="teacher_bio" name="bio" rows="3" maxlength="2000" dir="auto" placeholder="اكتب نبذة عن مسارك التعليمي…"></textarea>
                                             </div>
                                         </div>
@@ -281,15 +284,15 @@
                                     <form id="teacherCodeForm" action="backend/teacher_profile.php" method="post">
                                         <div class="form-grid compact">
                                             <div class="field">
-                                                <label for="teacher_old_code">كلمة المرور الحالية *</label>
+                                                <label for="teacher_old_code" data-i18n="mot_de_passe_actuel_2">كلمة المرور الحالية *</label>
                                                 <div class="input-with-toggle" dir="ltr"><input id="teacher_old_code" name="old_code" type="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-toggle-target="teacher_old_code" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div>
                                             </div>
                                             <div class="field">
-                                                <label for="teacher_new_code">كلمة المرور الجديدة *</label>
+                                                <label for="teacher_new_code" data-i18n="nouveau_mot_de_passe_2">كلمة المرور الجديدة *</label>
                                                 <div class="input-with-toggle" dir="ltr"><input id="teacher_new_code" name="new_code" type="password" required minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل"><button class="password-toggle" type="button" data-toggle-target="teacher_new_code" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div>
                                             </div>
                                             <div class="field">
-                                                <label for="teacher_confirm_code">تأكيد كلمة المرور *</label>
+                                                <label for="teacher_confirm_code" data-i18n="confirmer_le_mot_de_passe_2">تأكيد كلمة المرور *</label>
                                                 <div class="input-with-toggle" dir="ltr"><input id="teacher_confirm_code" name="confirm_code" type="password" required minlength="6" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle-target="teacher_confirm_code" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div>
                                             </div>
                                         </div>
@@ -310,24 +313,24 @@
                                     <form id="teacherTimetableForm" action="backend/teacher_timetable.php" method="post">
                                         <div class="form-grid compact">
                                             <div class="field">
-                                                <label for="tt_day_of_week">اليوم *</label>
+                                                <label for="tt_day_of_week" data-i18n="jour">اليوم *</label>
                                                 <select id="tt_day_of_week" name="day_of_week" required>
-                                                    <option value="">اختر</option>
-                                                    <option value="1">الإثنين</option>
-                                                    <option value="2">الثلاثاء</option>
-                                                    <option value="3">الأربعاء</option>
-                                                    <option value="4">الخميس</option>
-                                                    <option value="5">الجمعة</option>
-                                                    <option value="6">السبت</option>
-                                                    <option value="7">الأحد</option>
+                                                    <option value="" data-i18n="choisir">اختر</option>
+                                                    <option value="1" data-i18n="lundi">الإثنين</option>
+                                                    <option value="2" data-i18n="mardi">الثلاثاء</option>
+                                                    <option value="3" data-i18n="mercredi">الأربعاء</option>
+                                                    <option value="4" data-i18n="jeudi">الخميس</option>
+                                                    <option value="5" data-i18n="vendredi">الجمعة</option>
+                                                    <option value="6" data-i18n="samedi">السبت</option>
+                                                    <option value="7" data-i18n="dimanche">الأحد</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="tt_start_time">من *</label>
+                                                <label for="tt_start_time" data-i18n="de">من *</label>
                                                 <input id="tt_start_time" name="start_time" type="time" required>
                                             </div>
                                             <div class="field">
-                                                <label for="tt_end_time">إلى *</label>
+                                                <label for="tt_end_time" data-i18n="a">إلى *</label>
                                                 <input id="tt_end_time" name="end_time" type="time" required>
                                             </div>
                                             <div class="field">
@@ -335,30 +338,30 @@
                                                 <input id="tt_class_name" name="class_name" type="text" placeholder="مثال: 3AC-2" required>
                                             </div>
                                             <div class="field">
-                                                <label for="tt_subject_name">المادة *</label>
+                                                <label for="tt_subject_name" data-i18n="matiere">المادة *</label>
                                                 <select id="tt_subject_name" name="subject_name" required>
-                                                    <option value="">اختر المادة</option>
-                                                    <option value="اللغة العربية">اللغة العربية</option>
-                                                    <option value="اللغة الفرنسية">اللغة الفرنسية</option>
-                                                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                                                    <option value="الرياضيات">الرياضيات</option>
-                                                    <option value="العلوم الفيزيائية">العلوم الفيزيائية</option>
-                                                    <option value="علوم الحياة والأرض">علوم الحياة والأرض</option>
-                                                    <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
-                                                    <option value="التربية الفنية">التربية الفنية</option>
-                                                    <option value="التربية الموسيقية">التربية الموسيقية</option>
-                                                    <option value="التربية البدنية">التربية البدنية</option>
-                                                    <option value="الإعلاميات">الإعلاميات</option>
-                                                    <option value="التربية الإسلامية">التربية الإسلامية</option>
-                                                    <option value="التربية المدنية">التربية المدنية</option>
+                                                    <option value="" data-i18n="choisir_la_matiere">اختر المادة</option>
+                                                    <option value="اللغة العربية" data-i18n="arabe_2">اللغة العربية</option>
+                                                    <option value="اللغة الفرنسية" data-i18n="francais_2">اللغة الفرنسية</option>
+                                                    <option value="اللغة الإنجليزية" data-i18n="anglais_2">اللغة الإنجليزية</option>
+                                                    <option value="الرياضيات" data-i18n="mathematiques_2">الرياضيات</option>
+                                                    <option value="العلوم الفيزيائية" data-i18n="sciences_physiques_2">العلوم الفيزيائية</option>
+                                                    <option value="علوم الحياة والأرض" data-i18n="sciences_de_la_vie_et_de_la">علوم الحياة والأرض</option>
+                                                    <option value="التاريخ والجغرافيا" data-i18n="histoire_geographie_2">التاريخ والجغرافيا</option>
+                                                    <option value="التربية الفنية" data-i18n="arts_plastiques">التربية الفنية</option>
+                                                    <option value="التربية الموسيقية" data-i18n="education_musicale">التربية الموسيقية</option>
+                                                    <option value="التربية البدنية" data-i18n="education_physique_2">التربية البدنية</option>
+                                                    <option value="الإعلاميات" data-i18n="informatique_2">الإعلاميات</option>
+                                                    <option value="التربية الإسلامية" data-i18n="education_islamique_2">التربية الإسلامية</option>
+                                                    <option value="التربية المدنية" data-i18n="education_civique">التربية المدنية</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="tt_room">القاعة</label>
+                                                <label for="tt_room" data-i18n="salle">القاعة</label>
                                                 <input id="tt_room" name="room" type="text" placeholder="A1 / Salle 2">
                                             </div>
                                             <div class="field field-full">
-                                                <label for="tt_notes">ملاحظات</label>
+                                                <label for="tt_notes" data-i18n="remarques">ملاحظات</label>
                                                 <input id="tt_notes" name="notes" type="text" placeholder="اختياري">
                                             </div>
                                         </div>
@@ -376,18 +379,18 @@
                                         <table class="result-table">
                                             <thead>
                                                 <tr>
-                                                    <th>اليوم</th>
-                                                    <th>الوقت</th>
-                                                    <th>القسم</th>
-                                                    <th>المادة</th>
-                                                    <th>القاعة</th>
-                                                    <th>ملاحظات</th>
-                                                    <th>الإجراءات</th>
+                                                    <th data-i18n="jour_2">اليوم</th>
+                                                    <th data-i18n="horaire">الوقت</th>
+                                                    <th data-i18n="classe">القسم</th>
+                                                    <th data-i18n="matiere_2">المادة</th>
+                                                    <th data-i18n="salle">القاعة</th>
+                                                    <th data-i18n="remarques">ملاحظات</th>
+                                                    <th data-i18n="actions">الإجراءات</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="teacherTimetableTableBody">
                                                 <tr>
-                                                    <td colspan="7">قم بتسجيل الدخول أولا.</td>
+                                                    <td colspan="7" data-i18n="connectez_vous_d_abord">قم بتسجيل الدخول أولا.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -404,27 +407,27 @@
                                     <form id="teacherAbsenceForm" action="backend/teacher_absence.php" method="post">
                                         <div class="form-grid">
                                             <div class="field">
-                                                <label for="absence_date">تاريخ الغياب *</label>
+                                                <label for="absence_date" data-i18n="date_de_l_absence">تاريخ الغياب *</label>
                                                 <input id="absence_date" name="absence_date" type="date" required>
                                             </div>
                                             <div class="field">
-                                                <label for="absence_type">نوع الغياب *</label>
+                                                <label for="absence_type" data-i18n="type_d_absence">نوع الغياب *</label>
                                                 <select id="absence_type" name="absence_type" required>
-                                                    <option value="">اختر</option>
-                                                    <option value="sick">مرضي (مع وصل طبي)</option>
-                                                    <option value="family">عائلي</option>
-                                                    <option value="admin">إداري</option>
-                                                    <option value="other">آخر</option>
+                                                    <option value="" data-i18n="choisir">اختر</option>
+                                                    <option value="sick" data-i18n="maladie_avec_certificat_medical">مرضي (مع وصل طبي)</option>
+                                                    <option value="family" data-i18n="motif_familial">عائلي</option>
+                                                    <option value="admin" data-i18n="motif_administratif">إداري</option>
+                                                    <option value="other" data-i18n="autre_2">آخر</option>
                                                 </select>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="absence_reason">السبب/التفاصيل *</label>
+                                                <label for="absence_reason" data-i18n="motif_details">السبب/التفاصيل *</label>
                                                 <textarea id="absence_reason" name="reason" rows="3" placeholder="اشرح سبب الغياب..." required></textarea>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="absence_document">مرفق (وصل طبي أو مستند)</label>
+                                                <label for="absence_document" data-i18n="piece_jointe_certificat_medical_ou_justificatif">مرفق (وصل طبي أو مستند)</label>
                                                 <input id="absence_document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png">
-                                                <small style="color: #666;">PDF أو صورة (اختياري)</small>
+                                                <small style="color: #666;" data-i18n="pdf_ou_image_facultatif">PDF أو صورة (اختياري)</small>
                                             </div>
                                         </div>
                                         <button class="btn btn-primary" type="submit">
@@ -443,16 +446,16 @@
                                         <table class="result-table">
                                             <thead>
                                                 <tr>
-                                                    <th>التاريخ</th>
-                                                    <th>النوع</th>
-                                                    <th>السبب</th>
-                                                    <th>الحالة</th>
-                                                    <th>ملاحظات الإدارة</th>
+                                                    <th data-i18n="date">التاريخ</th>
+                                                    <th data-i18n="type_2">النوع</th>
+                                                    <th data-i18n="motif">السبب</th>
+                                                    <th data-i18n="statut">الحالة</th>
+                                                    <th data-i18n="remarques_de_l_administration">ملاحظات الإدارة</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="teacherAbsenceTableBody">
                                                 <tr>
-                                                    <td colspan="5">قم بتسجيل الدخول أولا.</td>
+                                                    <td colspan="5" data-i18n="connectez_vous_d_abord">قم بتسجيل الدخول أولا.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -469,44 +472,44 @@
                                     <form id="teacherHomeworkForm" action="backend/teacher_homework.php" method="post">
                                         <div class="form-grid">
                                             <div class="field">
-                                                <label for="hw_title">عنوان الواجب *</label>
+                                                <label for="hw_title" data-i18n="titre_du_devoir">عنوان الواجب *</label>
                                                 <input id="hw_title" name="title" type="text" placeholder="مثال: واجب الرياضيات - الفصل 3" required>
                                             </div>
                                             <div class="field">
-                                                <label for="hw_class">القسم المستهدف *</label>
+                                                <label for="hw_class" data-i18n="classe_concernee">القسم المستهدف *</label>
                                                 <input id="hw_class" name="class_name" type="text" placeholder="مثال: 3AC-1, 3AC-2" required>
                                             </div>
                                             <div class="field">
-                                                <label for="hw_subject">المادة *</label>
+                                                <label for="hw_subject" data-i18n="matiere">المادة *</label>
                                                 <select id="hw_subject" name="subject" required>
-                                                    <option value="">اختر المادة</option>
-                                                    <option value="اللغة العربية">اللغة العربية</option>
-                                                    <option value="اللغة الفرنسية">اللغة الفرنسية</option>
-                                                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                                                    <option value="الرياضيات">الرياضيات</option>
-                                                    <option value="العلوم الفيزيائية">العلوم الفيزيائية</option>
-                                                    <option value="علوم الحياة والأرض">علوم الحياة والأرض</option>
-                                                    <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
-                                                    <option value="التربية الفنية">التربية الفنية</option>
-                                                    <option value="التربية الموسيقية">التربية الموسيقية</option>
-                                                    <option value="التربية البدنية">التربية البدنية</option>
-                                                    <option value="الإعلاميات">الإعلاميات</option>
-                                                    <option value="التربية الإسلامية">التربية الإسلامية</option>
-                                                    <option value="التربية المدنية">التربية المدنية</option>
+                                                    <option value="" data-i18n="choisir_la_matiere">اختر المادة</option>
+                                                    <option value="اللغة العربية" data-i18n="arabe_2">اللغة العربية</option>
+                                                    <option value="اللغة الفرنسية" data-i18n="francais_2">اللغة الفرنسية</option>
+                                                    <option value="اللغة الإنجليزية" data-i18n="anglais_2">اللغة الإنجليزية</option>
+                                                    <option value="الرياضيات" data-i18n="mathematiques_2">الرياضيات</option>
+                                                    <option value="العلوم الفيزيائية" data-i18n="sciences_physiques_2">العلوم الفيزيائية</option>
+                                                    <option value="علوم الحياة والأرض" data-i18n="sciences_de_la_vie_et_de_la">علوم الحياة والأرض</option>
+                                                    <option value="التاريخ والجغرافيا" data-i18n="histoire_geographie_2">التاريخ والجغرافيا</option>
+                                                    <option value="التربية الفنية" data-i18n="arts_plastiques">التربية الفنية</option>
+                                                    <option value="التربية الموسيقية" data-i18n="education_musicale">التربية الموسيقية</option>
+                                                    <option value="التربية البدنية" data-i18n="education_physique_2">التربية البدنية</option>
+                                                    <option value="الإعلاميات" data-i18n="informatique_2">الإعلاميات</option>
+                                                    <option value="التربية الإسلامية" data-i18n="education_islamique_2">التربية الإسلامية</option>
+                                                    <option value="التربية المدنية" data-i18n="education_civique">التربية المدنية</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="hw_due_date">تاريخ التسليم *</label>
+                                                <label for="hw_due_date" data-i18n="date_de_remise">تاريخ التسليم *</label>
                                                 <input id="hw_due_date" name="due_date" type="date" required>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="hw_description">وصف التمرين/الواجب *</label>
+                                                <label for="hw_description" data-i18n="description_de_l_exercice_ou_du_devoir">وصف التمرين/الواجب *</label>
                                                 <textarea id="hw_description" name="description" rows="4" placeholder="اشرح الواجب بالتفصيل..." required></textarea>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="hw_file">ملف مرفق (PDF, Word, صورة)</label>
+                                                <label for="hw_file" data-i18n="piece_jointe_pdf_word_ou_image">ملف مرفق (PDF, Word, صورة)</label>
                                                 <input id="hw_file" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                                <small style="color: #666;">يمكنك إرفاق ملف التمرين</small>
+                                                <small style="color: #666;" data-i18n="vous_pouvez_joindre_le_fichier_de_l">يمكنك إرفاق ملف التمرين</small>
                                             </div>
                                         </div>
                                         <button class="btn btn-primary" type="submit">
@@ -522,7 +525,7 @@
                                     <div id="homeworkList" style="max-height: 400px; overflow-y: auto;">
                                         <div style="padding: 2rem; text-align: center; color: #666;">
                                             <i class="fa-solid fa-book-open" style="font-size: 3rem; margin-bottom: 1rem;"></i>
-                                            <p>قم بتسجيل الدخول لعرض واجباتك</p>
+                                            <p data-i18n="connectez_vous_pour_consulter_vos_devoirs">قم بتسجيل الدخول لعرض واجباتك</p>
                                         </div>
                                     </div>
                                 </article>
@@ -537,68 +540,68 @@
                                     <form id="teacherLessonForm" action="backend/teacher_lessons.php" method="post" enctype="multipart/form-data">
                                         <div class="form-grid">
                                             <div class="field">
-                                                <label for="lesson_title">عنوان الدرس *</label>
+                                                <label for="lesson_title" data-i18n="titre_du_cours">عنوان الدرس *</label>
                                                 <input id="lesson_title" name="title" type="text" placeholder="مثال: الدرس التمهيدي في المعادلات" required>
                                             </div>
                                             <div class="field">
-                                                <label for="lesson_type">نوع المحتوى *</label>
+                                                <label for="lesson_type" data-i18n="type_de_contenu">نوع المحتوى *</label>
                                                 <select id="lesson_type" name="lesson_type" required>
-                                                    <option value="">اختر النوع</option>
-                                                    <option value="video">فيديو (YouTube/Vimeo/MP4)</option>
-                                                    <option value="pdf">ملف PDF</option>
-                                                    <option value="image">صورة/محتوى بصري</option>
+                                                    <option value="" data-i18n="choisir_le_type">اختر النوع</option>
+                                                    <option value="video" data-i18n="video_youtube_vimeo_ou_mp4">فيديو (YouTube/Vimeo/MP4)</option>
+                                                    <option value="pdf" data-i18n="fichier_pdf">ملف PDF</option>
+                                                    <option value="image" data-i18n="image_ou_support_visuel">صورة/محتوى بصري</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="lesson_level">المستوى الدراسي</label>
+                                                <label for="lesson_level" data-i18n="niveau_scolaire">المستوى الدراسي</label>
                                                 <select id="lesson_level" name="level">
-                                                    <option value="">اختر المستوى (اختياري)</option>
-                                                    <option value="الأولى إبتدائي">الأولى إبتدائي</option>
-                                                    <option value="الثانية إبتدائي">الثانية إبتدائي</option>
-                                                    <option value="الثالثة إبتدائي">الثالثة إبتدائي</option>
-                                                    <option value="الرابعة إبتدائي">الرابعة إبتدائي</option>
-                                                    <option value="الخامسة إبتدائي">الخامسة إبتدائي</option>
-                                                    <option value="السادسة إبتدائي">السادسة إبتدائي</option>
-                                                    <option value="الأولى ثانوي">الأولى ثانوي</option>
-                                                    <option value="الثانية ثانوي">الثانية ثانوي</option>
-                                                    <option value="الثالثة ثانوي">الثالثة ثانوي</option>
+                                                    <option value="" data-i18n="choisir_le_niveau_facultatif">اختر المستوى (اختياري)</option>
+                                                    <option value="الأولى إبتدائي" data-i18n="1re_annee_du_primaire">الأولى إبتدائي</option>
+                                                    <option value="الثانية إبتدائي" data-i18n="2e_annee_du_primaire">الثانية إبتدائي</option>
+                                                    <option value="الثالثة إبتدائي" data-i18n="3e_annee_du_primaire">الثالثة إبتدائي</option>
+                                                    <option value="الرابعة إبتدائي" data-i18n="4e_annee_du_primaire">الرابعة إبتدائي</option>
+                                                    <option value="الخامسة إبتدائي" data-i18n="5e_annee_du_primaire">الخامسة إبتدائي</option>
+                                                    <option value="السادسة إبتدائي" data-i18n="6e_annee_du_primaire">السادسة إبتدائي</option>
+                                                    <option value="الأولى ثانوي" data-i18n="1re_annee_du_secondaire">الأولى ثانوي</option>
+                                                    <option value="الثانية ثانوي" data-i18n="2e_annee_du_secondaire">الثانية ثانوي</option>
+                                                    <option value="الثالثة ثانوي" data-i18n="3e_annee_du_secondaire">الثالثة ثانوي</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="lesson_subject">المادة</label>
+                                                <label for="lesson_subject" data-i18n="matiere_2">المادة</label>
                                                 <select id="lesson_subject" name="subject_name">
-                                                    <option value="">اختر المادة (اختياري)</option>
-                                                    <option value="اللغة العربية">اللغة العربية</option>
-                                                    <option value="اللغة الفرنسية">اللغة الفرنسية</option>
-                                                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                                                    <option value="الرياضيات">الرياضيات</option>
-                                                    <option value="العلوم الفيزيائية">العلوم الفيزيائية</option>
-                                                    <option value="علوم الحياة والأرض">علوم الحياة والأرض</option>
-                                                    <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
-                                                    <option value="التربية الفنية">التربية الفنية</option>
-                                                    <option value="التربية الموسيقية">التربية الموسيقية</option>
-                                                    <option value="التربية البدنية">التربية البدنية</option>
-                                                    <option value="الإعلاميات">الإعلاميات</option>
-                                                    <option value="التربية الإسلامية">التربية الإسلامية</option>
-                                                    <option value="التربية المدنية">التربية المدنية</option>
+                                                    <option value="" data-i18n="choisir_la_matiere_facultatif">اختر المادة (اختياري)</option>
+                                                    <option value="اللغة العربية" data-i18n="arabe_2">اللغة العربية</option>
+                                                    <option value="اللغة الفرنسية" data-i18n="francais_2">اللغة الفرنسية</option>
+                                                    <option value="اللغة الإنجليزية" data-i18n="anglais_2">اللغة الإنجليزية</option>
+                                                    <option value="الرياضيات" data-i18n="mathematiques_2">الرياضيات</option>
+                                                    <option value="العلوم الفيزيائية" data-i18n="sciences_physiques_2">العلوم الفيزيائية</option>
+                                                    <option value="علوم الحياة والأرض" data-i18n="sciences_de_la_vie_et_de_la">علوم الحياة والأرض</option>
+                                                    <option value="التاريخ والجغرافيا" data-i18n="histoire_geographie_2">التاريخ والجغرافيا</option>
+                                                    <option value="التربية الفنية" data-i18n="arts_plastiques">التربية الفنية</option>
+                                                    <option value="التربية الموسيقية" data-i18n="education_musicale">التربية الموسيقية</option>
+                                                    <option value="التربية البدنية" data-i18n="education_physique_2">التربية البدنية</option>
+                                                    <option value="الإعلاميات" data-i18n="informatique_2">الإعلاميات</option>
+                                                    <option value="التربية الإسلامية" data-i18n="education_islamique_2">التربية الإسلامية</option>
+                                                    <option value="التربية المدنية" data-i18n="education_civique">التربية المدنية</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="lesson_content_url">رابط المحتوى (YouTube, Vimeo, PDF)</label>
+                                                <label for="lesson_content_url" data-i18n="lien_du_contenu_youtube_vimeo_ou_pdf">رابط المحتوى (YouTube, Vimeo, PDF)</label>
                                                 <input id="lesson_content_url" name="content_url" type="url" placeholder="https://youtube.com/... أو رابط PDF">
-                                                <small style="color: #666;">للفيديو: YouTube أو Vimeo. للـ PDF: رابط ينتهي بـ .pdf. أو اتركه فارغاً لاستخدام الملف المرفق.</small>
+                                                <small style="color: #666;" data-i18n="pour_une_video_utilisez_youtube_ou_vimeo">للفيديو: YouTube أو Vimeo. للـ PDF: رابط ينتهي بـ .pdf. أو اتركه فارغاً لاستخدام الملف المرفق.</small>
                                             </div>
                                             <div class="field">
-                                                <label for="lesson_thumbnail">رابط الصورة المصغرة (اختياري)</label>
+                                                <label for="lesson_thumbnail" data-i18n="lien_de_la_miniature_facultatif">رابط الصورة المصغرة (اختياري)</label>
                                                 <input id="lesson_thumbnail" name="thumbnail_url" type="url" placeholder="https://example.com/thumbnail.jpg">
                                             </div>
                                             <div class="field field-full">
-                                                <label for="lesson_file">ملف مرفق</label>
+                                                <label for="lesson_file" data-i18n="fichier_joint">ملف مرفق</label>
                                                 <input id="lesson_file" name="lesson_file" type="file" accept=".pdf,.mp4,.webm,.ogg,.jpg,.jpeg,.png,.webp,.gif">
-                                                <small style="color: #666;">PDF للدروس الورقية، MP4 للفيديو، أو صور للمحتوى البصري. الحد الأقصى 250MB.</small>
+                                                <small style="color: #666;" data-i18n="pdf_pour_les_documents_mp4_pour_les">PDF للدروس الورقية، MP4 للفيديو، أو صور للمحتوى البصري. الحد الأقصى 250MB.</small>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="lesson_description">وصف الدرس (اختياري)</label>
+                                                <label for="lesson_description" data-i18n="description_du_cours_facultatif">وصف الدرس (اختياري)</label>
                                                 <textarea id="lesson_description" name="description" rows="3" placeholder="وصف مختصر للدرس..."></textarea>
                                             </div>
                                         </div>
@@ -616,17 +619,17 @@
                                         <table class="result-table">
                                             <thead>
                                                 <tr>
-                                                    <th>العنوان</th>
-                                                    <th>النوع</th>
-                                                    <th>المستوى</th>
-                                                    <th>المادة</th>
-                                                    <th>تاريخ النشر</th>
-                                                    <th>الإجراءات</th>
+                                                    <th data-i18n="adresse">العنوان</th>
+                                                    <th data-i18n="type_2">النوع</th>
+                                                    <th data-i18n="niveau_2">المستوى</th>
+                                                    <th data-i18n="matiere_2">المادة</th>
+                                                    <th data-i18n="date_de_publication">تاريخ النشر</th>
+                                                    <th data-i18n="actions">الإجراءات</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="teacherLessonsTableBody">
                                                 <tr>
-                                                    <td colspan="6">قم بتسجيل الدخول لعرض دروسك.</td>
+                                                    <td colspan="6" data-i18n="connectez_vous_pour_consulter_vos_cours">قم بتسجيل الدخول لعرض دروسك.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -646,28 +649,28 @@
                                     <form id="teacherAnnouncementForm" action="backend/teacher_announcements.php" method="post" enctype="multipart/form-data">
                                         <div class="form-grid">
                                             <div class="field field-full">
-                                                <label for="ann_title">عنوان الإعلان *</label>
+                                                <label for="ann_title" data-i18n="titre_de_l_annonce">عنوان الإعلان *</label>
                                                 <input id="ann_title" name="title" type="text" placeholder="مثال: تأجيل حصة أو إعلان عن اختبار" required>
                                             </div>
                                             <div class="field">
-                                                <label for="ann_type">النوع *</label>
+                                                <label for="ann_type" data-i18n="type">النوع *</label>
                                                 <select id="ann_type" name="type" required>
-                                                    <option value="normal">إعلان عادي</option>
-                                                    <option value="urgent">عاجل / هام جداً</option>
+                                                    <option value="normal" data-i18n="annonce_ordinaire">إعلان عادي</option>
+                                                    <option value="urgent" data-i18n="urgent_tres_important">عاجل / هام جداً</option>
                                                 </select>
                                             </div>
                                             <div class="field">
-                                                <label for="ann_class">القسم المستهدف *</label>
+                                                <label for="ann_class" data-i18n="classe_concernee">القسم المستهدف *</label>
                                                 <input id="ann_class" name="class_name" type="text" placeholder="مثال: 3AC-1 (أو اترك 'all' للجميع)" value="all" required>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="ann_content">محتوى الإعلان *</label>
+                                                <label for="ann_content" data-i18n="contenu_de_l_annonce">محتوى الإعلان *</label>
                                                 <textarea id="ann_content" name="content" rows="4" placeholder="اكتب تفاصيل الإعلان هنا..." required></textarea>
                                             </div>
                                             <div class="field field-full">
-                                                <label for="ann_file">مرفق (صورة، PDF، Word، Excel...) — اختياري</label>
+                                                <label for="ann_file" data-i18n="piece_jointe_facultative_image_pdf_word_excel">مرفق (صورة، PDF، Word، Excel...) — اختياري</label>
                                                 <input id="ann_file" name="file" type="file" accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
-                                                <small style="color: #666;">الحد الأقصى للحجم 10 ميغابايت</small>
+                                                <small style="color: #666;" data-i18n="taille_maximale_de_10_mo">الحد الأقصى للحجم 10 ميغابايت</small>
                                             </div>
                                         </div>
                                         <button class="btn btn-primary" type="submit">
@@ -684,17 +687,17 @@
                                         <table class="result-table">
                                             <thead>
                                                 <tr>
-                                                    <th>العنوان</th>
-                                                    <th>النوع</th>
-                                                    <th>القسم</th>
-                                                    <th>التاريخ</th>
-                                                    <th>مرفق</th>
-                                                    <th>الإجراءات</th>
+                                                    <th data-i18n="adresse">العنوان</th>
+                                                    <th data-i18n="type_2">النوع</th>
+                                                    <th data-i18n="classe">القسم</th>
+                                                    <th data-i18n="date">التاريخ</th>
+                                                    <th data-i18n="piece_jointe">مرفق</th>
+                                                    <th data-i18n="actions">الإجراءات</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="teacherAnnouncementsTableBody">
                                                 <tr>
-                                                    <td colspan="5">قم بتسجيل الدخول أولا.</td>
+                                                    <td colspan="5" data-i18n="connectez_vous_d_abord">قم بتسجيل الدخول أولا.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -753,7 +756,7 @@
                 background: #f8f9fa;
                 border-radius: 20px 20px 0 0;
             ">
-                <h4 id="filePreviewTitle" style="margin: 0; font-size: 1rem; color: #333;">عرض الملف</h4>
+                <h4 id="filePreviewTitle" style="margin: 0; font-size: 1rem; color: #333;" data-i18n="afficher_le_fichier">عرض الملف</h4>
                 <div style="display: flex; gap: 0.5rem;">
                     <a id="filePreviewDownload" href="#" target="_blank" style="
                         background: #667eea;
@@ -767,7 +770,7 @@
                         display: flex;
                         align-items: center;
                         gap: 0.4rem;
-                    ">تحميل</a>
+                    " data-i18n="telecharger">تحميل</a>
                     <button onclick="closeFilePreview()" style="
                         background: #e74c3c;
                         color: white;

@@ -293,7 +293,7 @@ body.inner-page .container { max-width: 1100px; }
 #profileName {
     color: white;
     font: 800 clamp(1.6rem, 3vw, 2.2rem)/1.45 Cairo, sans-serif;
-    text-align: right;
+    text-align: start;
 }
 .profile-tags {
     display: flex;
@@ -313,7 +313,7 @@ body.inner-page .container { max-width: 1100px; }
     font-size: .94rem;
     font-weight: 700;
 }
-#profileBio { text-align: right; line-height: 1.85; white-space: pre-line; }
+#profileBio { text-align: start; line-height: 1.85; white-space: pre-line; }
 
 .profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .profile-actions a {
@@ -364,11 +364,11 @@ body.inner-page .container { max-width: 1100px; }
 #profileView .info-grid > div { padding: 24px; min-width: 0; background: white; }
 #profileView dt { color: var(--ip-muted); font-size: .92rem; font-weight: 600; }
 #profileView dt svg { color: var(--faculty-teal); }
-#profileView dd { margin-top: 8px; font-weight: 700; text-align: right; }
+#profileView dd { margin-top: 8px; font-weight: 700; text-align: start; }
 #profileView .profile-content a { color: #1948ba; text-underline-offset: 4px; }
 #profileView .profile-content a:hover { text-decoration-thickness: 2px; }
 #profileView .timetable-table { width: 100%; border-collapse: collapse; }
-#profileView :is(td, th) { text-align: right; padding: 14px 20px; }
+#profileView :is(td, th) { text-align: start; padding: 14px 20px; }
 #profileView th { background: #eaf1fa; color: var(--school-ink); }
 #profileView td { border-top: 1px solid var(--school-line); }
 #profileView td:first-child { font-weight: 700; }

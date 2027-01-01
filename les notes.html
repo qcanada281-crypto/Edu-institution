@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بيان النقط | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="releve_de_notes_etablissement_kawkab_al_ouloum">بيان النقط | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="استخراج بيان النقط عبر كود الطالب.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +21,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page">
 
@@ -30,16 +33,16 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="les notes.html" class="active">استخراج بيان النقط</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="les notes.html" class="active" data-i18n="obtenir_le_releve_de_notes">استخراج بيان النقط</a>
             </div>
         </div>
     </nav>
 
     <section class="page-hero">
         <div class="container" data-reveal>
-            <p class="section-subtitle">الخدمة 02</p>
-            <h1>استخراج بيان النقط</h1>
+            <p class="section-subtitle" data-i18n="service_02">الخدمة 02</p>
+            <h1 data-i18n="obtenir_le_releve_de_notes">استخراج بيان النقط</h1>
            
         </div>
     </section>
@@ -53,21 +56,21 @@
                             <i class="fa-solid fa-shield-halved"></i> نظام آمن ومحمي
                         </span>
                     </div>
-                    <h3>إدخال معلومات التلميذ</h3>
-                    <p class="helper">أدخل كود الطالب وتاريخ ازدياده للتحقق من الصلاحية واستخراج كشف النقاط.</p>
+                    <h3 data-i18n="informations_sur_l_eleve_2">إدخال معلومات التلميذ</h3>
+                    <p class="helper" data-i18n="saisissez_le_code_et_la_date_de">أدخل كود الطالب وتاريخ ازدياده للتحقق من الصلاحية واستخراج كشف النقاط.</p>
 
                     <div style="background: rgba(14, 165, 233, 0.07); border: 1px solid rgba(14, 165, 233, 0.25); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.88rem; color: #0369a1; line-height: 1.5;">
-                        <i class="fa-solid fa-user-lock"></i> <strong>حماية الخصوصية:</strong> لضمان سرية النتائج ومنع أي اطلاع غير مصرح به، يتطلب استخراج البيان ترخيصاً مسبقاً من إدارة المؤسسة.
+                        <i class="fa-solid fa-user-lock"></i> <strong data-i18n="confidentialite">حماية الخصوصية:</strong> لضمان سرية النتائج ومنع أي اطلاع غير مصرح به، يتطلب استخراج البيان ترخيصاً مسبقاً من إدارة المؤسسة.
                     </div>
 
                     <form id="transcriptForm" action="backend/transcript_lookup.php" method="post">
                         <div class="form-grid compact">
                             <div class="field">
-                                <label for="transcript_student_code">كود الطالب (رمز مسار) *</label>
+                                <label for="transcript_student_code" data-i18n="code_eleve_massar">كود الطالب (رمز مسار) *</label>
                                 <input id="transcript_student_code" name="student_code" type="text" placeholder="مثال: G145000000 أو STU2026001" autocomplete="off" required dir="ltr" spellcheck="false" autocapitalize="characters">
                             </div>
                             <div class="field">
-                                <label for="transcript_birth_date">تاريخ الازدياد *</label>
+                                <label for="transcript_birth_date" data-i18n="date_de_naissance">تاريخ الازدياد *</label>
                                 <input id="transcript_birth_date" name="birth_date" type="date" required autocomplete="bday">
                             </div>
                         </div>
@@ -79,9 +82,9 @@
                 </div>
 
                 <div class="panel result-panel" data-reveal style="--delay: 0.12s;">
-                    <h3>النتيجة وحالة الترخيص</h3>
+                    <h3 data-i18n="resultat_et_etat_de_l_autorisation">النتيجة وحالة الترخيص</h3>
                     <div id="transcriptResult" class="result-box">
-                        <p class="muted">أدخل كود الطالب وتاريخ ازدياده للتحقق من ترخيص الإدارة وعرض النقط.</p>
+                        <p class="muted" data-i18n="saisissez_le_code_et_la_date_de_2">أدخل كود الطالب وتاريخ ازدياده للتحقق من ترخيص الإدارة وعرض النقط.</p>
                     </div>
                 </div>
             </div>
@@ -89,11 +92,11 @@
 
         <section class="section-panel section-soft">
             <div class="container" data-reveal>
-                <h3>كيف يعمل نظام الترخيص الآمن لسحب النقط؟</h3>
+                <h3 data-i18n="comment_fonctionne_l_autorisation_de_retrait_du">كيف يعمل نظام الترخيص الآمن لسحب النقط؟</h3>
                 <ul class="info-list">
-                    <li><i class="fa-solid fa-shield-check"></i> <strong>التحقق المزدوج:</strong> كود الطالب وتاريخ ازدياده يضمنان عدم تمكن أي طرف غريب من طلب النقط.</li>
-                    <li><i class="fa-solid fa-paper-plane"></i> <strong>طلب ترخيص فوري:</strong> في حال لم يكن لديك إذن مسبق، يمكنك إرسال طلب إذن للإدارة بنقرة زر واحدة من هذه الصفحة.</li>
-                    <li><i class="fa-solid fa-circle-check"></i> <strong>الموافقة الرسمية:</strong> تراجع الإدارة الطلب وتمنح ترخيصاً مؤقتاً لسحب وتحميل بيان النقط بصيغة PDF الرسمية.</li>
+                    <li><i class="fa-solid fa-shield-check"></i> <strong data-i18n="double_verification">التحقق المزدوج:</strong> كود الطالب وتاريخ ازدياده يضمنان عدم تمكن أي طرف غريب من طلب النقط.</li>
+                    <li><i class="fa-solid fa-paper-plane"></i> <strong data-i18n="demande_immediate">طلب ترخيص فوري:</strong> في حال لم يكن لديك إذن مسبق، يمكنك إرسال طلب إذن للإدارة بنقرة زر واحدة من هذه الصفحة.</li>
+                    <li><i class="fa-solid fa-circle-check"></i> <strong data-i18n="accord_officiel">الموافقة الرسمية:</strong> تراجع الإدارة الطلب وتمنح ترخيصاً مؤقتاً لسحب وتحميل بيان النقط بصيغة PDF الرسمية.</li>
                 </ul>
             </div>
         </section>
@@ -101,8 +104,8 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <p>© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
-            <a href="index.html">الصفحة الرئيسية</a>
+            <p data-i18n="2026_etablissement_kawkab_al_ouloum_tous_droits">© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
+            <a href="index.html" data-i18n="accueil_2">الصفحة الرئيسية</a>
         </div>
     </footer>
 

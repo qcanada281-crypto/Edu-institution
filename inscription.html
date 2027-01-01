@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <script src="js/messages.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل التلاميذ | مؤسسة Kawkab Al Ouloum</title>
+    <title data-i18n="inscription_des_eleves_etablissement_kawkab_al_ouloum">تسجيل التلاميذ | مؤسسة Kawkab Al Ouloum</title>
     <meta name="description" content="صفحة تسجيل التلاميذ الجدد بمؤسسة Kawkab Al Ouloum التعليمية.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,6 +168,7 @@
     <link rel="icon" type="image/x-icon" href="images/school-64 (1).png">
     <link rel="stylesheet" media="screen" href="css/mobile-public.css?v=1">
     <script defer src="js/mobile-public.js?v=1"></script>
+    <link rel="stylesheet" href="css/i18n.css">
 </head>
 <body class="inner-page">
 
@@ -177,16 +180,16 @@
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="فتح القائمة"><span></span></button>
             <div class="nav-menu" id="navMenu">
-                <a href="index.html">الرئيسية</a>
-                <a href="inscription.html" class="active">التسجيل الأولي</a>
+                <a href="index.html" data-i18n="accueil">الرئيسية</a>
+                <a href="inscription.html" class="active" data-i18n="preinscription">التسجيل الأولي</a>
             </div>
         </div>
     </nav>
 
     <section class="page-hero">
         <div class="container" data-reveal>
-            <p class="section-subtitle">الخدمة 01</p>
-            <h1>استمارة تسجيل التلاميذ الجدد</h1>
+            <p class="section-subtitle" data-i18n="service_01">الخدمة 01</p>
+            <h1 data-i18n="formulaire_d_inscription_des_nouveaux_eleves">استمارة تسجيل التلاميذ الجدد</h1>
                   </div>
     </section>
 
@@ -194,8 +197,8 @@
         <section class="section-panel">
             <div class="container panel-layout">
                 <div class="panel" data-reveal>
-                    <h3>بيانات التلميذ وولي الأمر</h3>
-                    <p class="helper">املأ الاستمارة بدقة. الحقول المميزة بـ * إجبارية.</p>
+                    <h3 data-i18n="informations_sur_l_eleve_et_son_responsable">بيانات التلميذ وولي الأمر</h3>
+                    <p class="helper" data-i18n="remplissez_soigneusement_le_formulaire_les_champs_marques">املأ الاستمارة بدقة. الحقول المميزة بـ * إجبارية.</p>
                     <form id="studentRegistrationForm" action="backend/student_register.php" method="post">
                         <div class="form-grid">
                             <div class="field">
@@ -207,57 +210,57 @@
                                 <input id="class_name" name="class_name" type="text" placeholder="مثال: 3AM-2" required>
                             </div>
                             <div class="field">
-                                <label for="first_name">الاسم *</label>
+                                <label for="first_name" data-i18n="prenom">الاسم *</label>
                                 <input id="first_name" name="first_name" type="text" required autocomplete="given-name">
                             </div>
                             <div class="field">
-                                <label for="last_name">اللقب *</label>
+                                <label for="last_name" data-i18n="nom">اللقب *</label>
                                 <input id="last_name" name="last_name" type="text" required autocomplete="family-name">
                             </div>
                             <div class="field">
-                                <label for="birth_date">تاريخ الازدياد *</label>
+                                <label for="birth_date" data-i18n="date_de_naissance">تاريخ الازدياد *</label>
                                 <input id="birth_date" name="birth_date" type="date" required onchange="fillTestDate()" autocomplete="bday">
-                                <small style="color: #666; font-size: 0.8rem;">مثال: 2008-04-16</small>
+                                <small style="color: #666; font-size: 0.8rem;" data-i18n="ex_2008_04_16">مثال: 2008-04-16</small>
                             </div>
                             <div class="field">
-                                <label for="gender">الجنس *</label>
+                                <label for="gender" data-i18n="sexe">الجنس *</label>
                                 <select id="gender" name="gender" required>
-                                    <option value="">اختر</option>
-                                    <option value="male">ذكر</option>
-                                    <option value="female">أنثى</option>
+                                    <option value="" data-i18n="choisir">اختر</option>
+                                    <option value="male" data-i18n="masculin">ذكر</option>
+                                    <option value="female" data-i18n="feminin">أنثى</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="level">المستوى *</label>
+                                <label for="level" data-i18n="niveau">المستوى *</label>
                                 <select id="level" name="level" required>
-                                    <option value="">اختر المستوى</option>
-                                    <option value="Collège">Collège</option>
-                                    <option value="Lycée">Lycée</option>
-                                    <option value="Baccalauréat">Baccalauréat</option>
+                                    <option value="" data-i18n="choisir_le_niveau">اختر المستوى</option>
+                                    <option value="Collège" data-i18n="college">Collège</option>
+                                    <option value="Lycée" data-i18n="lycee">Lycée</option>
+                                    <option value="Baccalauréat" data-i18n="baccalaureat">Baccalauréat</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="phone">هاتف التلميذ</label>
+                                <label for="phone" data-i18n="telephone_de_l_eleve_2">هاتف التلميذ</label>
                                 <input id="phone" name="phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel" dir="ltr">
                             </div>
                             <div class="field">
-                                <label for="email">بريد التلميذ</label>
+                                <label for="email" data-i18n="e_mail_de_l_eleve_2">بريد التلميذ</label>
                                 <input id="email" name="email" type="email" placeholder="student@email.com" autocomplete="email" dir="ltr">
                             </div>
                             <div class="field field-full">
-                                <label for="address">العنوان</label>
+                                <label for="address" data-i18n="adresse">العنوان</label>
                                 <input id="address" name="address" type="text" placeholder="الحي / المدينة" autocomplete="street-address">
                             </div>
                             <div class="field">
-                                <label for="guardian_name">اسم ولي الأمر *</label>
+                                <label for="guardian_name" data-i18n="nom_du_responsable_legal">اسم ولي الأمر *</label>
                                 <input id="guardian_name" name="guardian_name" type="text" required autocomplete="section-guardian name">
                             </div>
                             <div class="field">
-                                <label for="guardian_phone">هاتف ولي الأمر *</label>
+                                <label for="guardian_phone" data-i18n="telephone_du_responsable_legal">هاتف ولي الأمر *</label>
                                 <input id="guardian_phone" name="guardian_phone" type="tel" required autocomplete="section-guardian tel" dir="ltr">
                             </div>
                             <div class="field field-full">
-                                <label for="guardian_email">بريد ولي الأمر</label>
+                                <label for="guardian_email" data-i18n="e_mail_du_responsable_legal">بريد ولي الأمر</label>
                                 <input id="guardian_email" name="guardian_email" type="email" autocomplete="section-guardian email" dir="ltr">
                             </div>
                         </div>
@@ -270,23 +273,23 @@
                 </div>
 
                 <aside class="panel" data-reveal style="--delay: 0.12s;">
-                    <h3>تعليمات التسجيل</h3>
+                    <h3 data-i18n="consignes_d_inscription">تعليمات التسجيل</h3>
                     <ul class="info-list">
                         <li>
                             <i class="fa-solid fa-id-card"></i>
-                            <strong>كود المسار:</strong> المرجو إدخال كود مسار الخاص بالتلميذ بدقة.
+                            <strong data-i18n="code_massar">كود المسار:</strong> المرجو إدخال كود مسار الخاص بالتلميذ بدقة.
                         </li>
                         <li>
                             <i class="fa-solid fa-phone-volume"></i>
-                            <strong>هاتف الولي:</strong> ضروري للتوصل بإشعارات النقط والغياب.
+                            <strong data-i18n="telephone_du_responsable_legal_2">هاتف الولي:</strong> ضروري للتوصل بإشعارات النقط والغياب.
                         </li>
                         <li>
                             <i class="fa-solid fa-calendar-check"></i>
-                            <strong>السن القانوني:</strong> تم فتح التسجيل لجميع المستويات المذكورة.
+                            <strong data-i18n="age_legal">السن القانوني:</strong> تم فتح التسجيل لجميع المستويات المذكورة.
                         </li>
                     </ul>
                     <div class="result-box premium-result-box">
-                        <p class="muted">خدمة التسجيل الإلكتروني تمنحكم الأسبقية في دراسة الملف.</p>
+                        <p class="muted" data-i18n="l_inscription_en_ligne_donne_la_priorite">خدمة التسجيل الإلكتروني تمنحكم الأسبقية في دراسة الملف.</p>
                         <hr style="opacity: 0.1; margin: 1rem 0;">
                         <a href="index.html" class="btn btn-outline btn-block">
                             <i class="fa-solid fa-house"></i> العودة للرئيسية
@@ -299,8 +302,8 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <p>© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
-            <a href="index.html">الصفحة الرئيسية</a>
+            <p data-i18n="2026_etablissement_kawkab_al_ouloum_tous_droits">© 2026 مؤسسة Kawkab Al Ouloum التعليمية. جميع الحقوق محفوظة.</p>
+            <a href="index.html" data-i18n="accueil_2">الصفحة الرئيسية</a>
         </div>
     </footer>
 

@@ -27,7 +27,7 @@ session_destroy();
 // Return JSON response
 header('Content-Type: application/json; charset=utf-8');
 
-echo json_encode([
+echo school_json([
     'success' => true,
     'message' => 'تم تسجيل الخروج بنجاح.'
 ]);

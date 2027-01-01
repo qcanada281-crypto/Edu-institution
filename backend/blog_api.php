@@ -42,7 +42,7 @@ try {
             }
             unset($post);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'count' => count($posts),
                 'data' => $posts
@@ -78,7 +78,7 @@ try {
             }
             unset($post);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'count' => count($posts),
                 'data' => $posts
@@ -117,7 +117,7 @@ try {
             }
             unset($post);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'count' => count($posts),
                 'data' => $posts
@@ -151,7 +151,7 @@ try {
             }
             unset($post['gallery_json']);
             
-            echo json_encode([
+            echo school_json([
                 'success' => true,
                 'data' => $post
             ]);
@@ -163,7 +163,7 @@ try {
     
 } catch (Exception $e) {
     http_response_code(400);
-    echo json_encode([
+    echo school_json([
         'success' => false,
         'error' => $e->getMessage()
     ]);

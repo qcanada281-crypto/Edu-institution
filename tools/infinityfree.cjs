@@ -14,7 +14,7 @@ fs.copyFileSync('uploads/.htaccess',path.join(web,'uploads/.htaccess'));
 write('.htaccess', 'RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://kawkab-alouloum.site.je%{REQUEST_URI} [R=302,L]\n');
 write('backend/.htaccess','<FilesMatch "^(config|database)\\.php$">\nOrder allow,deny\nDeny from all\n</FilesMatch>\n');
 write('backend/database.php', "<?php\n// Replace only the placeholder inside the quotes on the hosting account.\nreturn 'MYSQL_PASSWORD_HERE';\n");
-const endpoints = new Set(['config','notice_store','notice_push']);
+const endpoints = new Set(['config','i18n','notice_store','notice_push']);
 for (const file of [...fs.readdirSync('.').filter(f=>f.endsWith('.html')),
     ...fs.readdirSync('js').filter(f=>f.endsWith('.js')&&!f.endsWith('-demo.js')).map(f=>'js/'+f)]) {
     const s = require('./production-client.cjs')(file, read(file));

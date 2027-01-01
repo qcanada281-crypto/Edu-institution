@@ -69,23 +69,24 @@
             icons.push({ src: logo.src, sizes: '160x143', type: 'image/jpeg' });
         }
         const manifest = {
-            name: 'مؤسسة كوكب العلوم', short_name: 'كوكب العلوم',
-            lang: 'ar', dir: 'rtl', id: base.href, scope: base.href,
+            name: schoolI18n.translate('مؤسسة كوكب العلوم'), short_name: schoolI18n.translate('كوكب العلوم'),
+            lang: document.documentElement.lang, dir: document.documentElement.dir, id: base.href, scope: base.href,
             start_url: href('index.html'), display: 'standalone',
             theme_color: '#172e59', background_color: '#ffffff', icons,
             shortcuts: [
-                { name: 'بيان النقط', url: href('les notes.html') },
-                { name: 'تتبع الغياب', url: href('programs.html') },
-                { name: 'فضاء الأساتذة', url: href('teacher.html') },
-                { name: 'الإدارة', url: href('admin.html') }
+                { name: schoolI18n.translate('بيان النقط'), url: href('les notes.html') },
+                { name: schoolI18n.translate('تتبع الغياب'), url: href('programs.html') },
+                { name: schoolI18n.translate('فضاء الأساتذة'), url: href('teacher.html') },
+                { name: schoolI18n.translate('الإدارة'), url: href('admin.html') }
             ]
         };
-        const link = document.createElement('link');
+        const link = document.querySelector('link[rel=manifest]') || document.createElement('link');
         link.rel = 'manifest';
         link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
         document.head.append(link);
     }
     if (isSecureContext) {
+        window.addEventListener('school:language', setManifest);
         void setManifest();
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register(href('sw.js')).catch(() => {

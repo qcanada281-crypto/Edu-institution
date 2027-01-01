@@ -377,7 +377,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td><span class="chip">${item.class_name}</span></td>
                 <td>${item.subject_name}</td>
                 <td>${item.room || "-"}</td>
-                <td>${item.notes || "-"}</td>
+                <td translate="no">${item.notes || "-"}</td>
                 <td>
                     <button class="btn btn-danger btn-small delete-tt-btn" data-id="${item.id}" title="حذف">
                         <i class="fa-solid fa-trash"></i>
@@ -389,7 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         tbody.querySelectorAll(".delete-tt-btn").forEach(btn => {
             btn.addEventListener("click", async (e) => {
-                if (!confirm("هل أنت متأكد من حذف هذه الحصة؟")) return;
+                if (!schoolI18n.confirm("هل أنت متأكد من حذف هذه الحصة؟")) return;
                 const id = e.currentTarget.getAttribute("data-id");
                 const formData = new FormData();
                 formData.append("action", "delete");
@@ -400,10 +400,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (payload && payload.success) {
                         void loadTeacherTimetable();
                     } else {
-                        alert((payload && payload.message) ? payload.message : "تعذر حذف الحصة.");
+                        schoolI18n.alert((payload && payload.message) ? payload.message : "تعذر حذف الحصة.");
                     }
                 } catch(err) {
-                    alert(err.message);
+                    schoolI18n.alert(err.message);
                 }
             });
         });
@@ -507,12 +507,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="chip chip-primary">${a.type}</span>
                         ${a.is_urgent ? '<span style="background:#fee2e2; color:#dc2626; padding:0.15rem 0.5rem; border-radius:10px; font-size:0.75rem; font-weight:bold; margin-right:0.3rem;">🚨 عاجل</span>' : ''}
                     </td>
-                    <td>${a.reason}</td>
+                    <td translate="no">${a.reason}</td>
                     <td>
                         <span class="chip ${a.status === 'مقبول' ? 'chip-success' : (a.status === 'مرفوض' ? 'chip-danger' : 'chip-warning')}">${a.status}</span>
                         ${responseBadge}
                     </td>
-                    <td>${a.admin_notes || '-'}</td>
+                    <td translate="no">${a.admin_notes || '-'}</td>
                 </tr>
             `}).join('');
             
@@ -659,13 +659,13 @@ document.addEventListener("DOMContentLoaded", () => {
              
              tbody.innerHTML = lessons.map(lesson => `
                  <tr>
-                     <td><strong>${lesson.title}</strong></td>
+                     <td><strong translate="no">${lesson.title}</strong></td>
                      <td><span class="chip ${lesson.lesson_type === 'video' ? 'chip-primary' : (lesson.lesson_type === 'pdf' ? 'chip-success' : 'chip-warning')}">${
                          lesson.lesson_type === 'video' ? 'فيديو' : (lesson.lesson_type === 'pdf' ? 'PDF' : 'صورة')
                      }</span></td>
                      <td>${lesson.level || '-'}</td>
                      <td>${lesson.subject_name || '-'}</td>
-                     <td>${lesson.created_at ? new Date(lesson.created_at).toLocaleDateString('ar-MA') : '-'}</td>
+                     <td>${lesson.created_at ? new Date(lesson.created_at).toLocaleDateString(window.schoolI18n?.locale || 'ar-MA') : '-'}</td>
                      <td>
                          <a href="${lesson.content_url}" target="_blank" class="btn btn-small btn-primary" title="عرض">
                              <i class="fa-solid fa-eye"></i>
@@ -679,7 +679,7 @@ document.addEventListener("DOMContentLoaded", () => {
              
              tbody.querySelectorAll(".delete-lesson-btn").forEach(btn => {
                  btn.addEventListener("click", async (e) => {
-                     if (!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+                     if (!schoolI18n.confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
                      const id = e.currentTarget.getAttribute("data-id");
                      const deleteData = new FormData();
                      deleteData.append("action", "delete");
@@ -690,10 +690,10 @@ document.addEventListener("DOMContentLoaded", () => {
                          if (payload && payload.success) {
                              void loadTeacherLessons();
                          } else {
-                             alert((payload && payload.message) ? payload.message : "تعذر حذف الدرس.");
+                             schoolI18n.alert((payload && payload.message) ? payload.message : "تعذر حذف الدرس.");
                          }
                      } catch(err) {
-                         alert(err.message);
+                         schoolI18n.alert(err.message);
                      }
                  });
              });
@@ -743,10 +743,10 @@ document.addEventListener("DOMContentLoaded", () => {
              
              tbody.innerHTML = announcements.map(ann => `
                  <tr>
-                     <td><strong>${ann.title}</strong></td>
+                     <td><strong translate="no">${ann.title}</strong></td>
                      <td><span class="chip ${ann.type === 'urgent' ? 'chip-danger' : 'chip-primary'}">${ann.type === 'urgent' ? 'عاجل' : 'عادي'}</span></td>
                      <td>${ann.class_name || 'الجميع'}</td>
-                     <td>${ann.created_at ? new Date(ann.created_at).toLocaleDateString('ar-MA') : '-'}</td>
+                     <td>${ann.created_at ? new Date(ann.created_at).toLocaleDateString(window.schoolI18n?.locale || 'ar-MA') : '-'}</td>
                      <td>${ann.file_path ? `<a href="${ann.file_path}" target="_blank" style="color:#667eea;" title="تحميل المرفق"><i class="fa-solid fa-paperclip"></i> مرفق</a>` : '-'}</td>
                      <td>
                          <button class="btn btn-danger btn-small delete-announcement-btn" data-id="${ann.id}" title="حذف">
@@ -758,7 +758,7 @@ document.addEventListener("DOMContentLoaded", () => {
              
              tbody.querySelectorAll(".delete-announcement-btn").forEach(btn => {
                  btn.addEventListener("click", async (e) => {
-                     if (!confirm("هل أنت متأكد من حذف هذا الإعلان؟")) return;
+                     if (!schoolI18n.confirm("هل أنت متأكد من حذف هذا الإعلان؟")) return;
                      const id = e.currentTarget.getAttribute("data-id");
                      const deleteData = new FormData();
                      deleteData.append("action", "delete");
@@ -769,10 +769,10 @@ document.addEventListener("DOMContentLoaded", () => {
                          if (payload && payload.success) {
                              void loadTeacherAnnouncements();
                          } else {
-                             alert((payload && payload.message) ? payload.message : "تعذر حذف الإعلان.");
+                             schoolI18n.alert((payload && payload.message) ? payload.message : "تعذر حذف الإعلان.");
                          }
                      } catch(err) {
-                         alert(err.message);
+                         schoolI18n.alert(err.message);
                      }
                  });
              });
