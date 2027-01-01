@@ -18,6 +18,10 @@ if (!empty($missing)) {
     json_response(false, 'البريد الإلكتروني والكود إلزاميان.', [], 422);
 }
 
+if (!check_rate_limit('teacher_login', 5, 60)) {
+    json_response(false, 'تم تجاوز الحد الأقصى لمحاولات الدخول. يرجى الانتظار دقيقة واحدة والمحاولة مجدداً.', [], 429);
+}
+
 $email = strtolower(clean_input((string) $_POST['email']));
 $code = (string) ($_POST['code'] ?? '');
 
@@ -54,6 +58,7 @@ try {
         ['id' => (int) $teacher['id']]
     );
 
+    school_begin_login();
     $_SESSION['user_id'] = (int) $teacher['id'];
     $_SESSION['user_name'] = (string) $teacher['full_name'];
     $_SESSION['user_email'] = (string) $teacher['email'];

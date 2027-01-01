@@ -10,7 +10,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 # Publish an explicit list only. Server settings and user uploads stay on the host.
 function Get-PublishBytes([string]$name) {
     if ($name -cin @('sw.js','backend/teacher_profile.php','backend/public_teachers.php', 'backend/parent_attendance.php', 'backend/transcript_lookup.php','backend/admin_records.php','backend/admin_password.php','backend/notice_store.php','backend/notice_push.php',
-        'backend/admin_notices.php','backend/portal_notices.php','backend/portal_auth.php','backend/portal_announcements.php')) {
+        'backend/admin_notices.php','backend/portal_access.php','backend/portal_notices.php','backend/portal_auth.php','backend/portal_announcements.php')) {
         return ,[IO.File]::ReadAllBytes((Join-Path $root $name))
     }
     if ($name -cin @('admin.html','js/admin.js','js/messages.js')) {

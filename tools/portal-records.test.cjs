@@ -44,4 +44,13 @@ test('session restoration fetches fresh records, preserves semester and handles 
     await el('refreshRecords').onclick();
     assert.match(el('recordStatus').textContent,/impossible/);
     assert.match(el('gradesBody').textContent,/Calcul/);
+    window.fetch = async () => ({status:401});
+    await el('refreshRecords').onclick();
+    assert.equal(window.sessionStorage.getItem('portalSessionData'),null);
+    assert.equal(el('dashboardSection').style.display,'none');
+    for (const id of ['displayStudentName','displayStudentClass','greeting','gradesBody',
+        'attendanceBody','announcementsList','semesterSelect','studentLevel','totalAbsences']) {
+        assert.equal(el(id).textContent,'',id);
+    }
+    assert.match(el('loginFeedback').textContent,/expirée/);
 });

@@ -87,7 +87,7 @@ try {
         ['id' => (int) $admin['id']]
     );
 
-    secure_session_regenerate();
+    school_begin_login();
 
     $_SESSION['user_id'] = (int) $admin['id'];
     $_SESSION['user_name'] = $admin['full_name'];

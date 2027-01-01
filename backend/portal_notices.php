@@ -3,6 +3,7 @@ declare(strict_types=1);
 $teacherPortal = ($_POST['portal'] ?? '') === 'teacher';
 if (!$teacherPortal) session_name('SchoolPortal');
 require_once __DIR__.'/config.php';
+require_once __DIR__.'/portal_access.php';
 require_once __DIR__.'/notice_store.php';
 require_once __DIR__.'/notice_push.php';
 ensure_post_request();
@@ -13,8 +14,19 @@ if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest'
     || empty($_SESSION['logged_in']) || empty($_SESSION['user_id'])) {
     json_response(false,'Veuillez vous reconnecter.',[],401);
 }
-$owner = [(int)$_SESSION['user_id'], $teacherPortal ? 'teacher' : $_SESSION['reader']];
 try {
+    if (!$teacherPortal) {
+        $submitted = $_POST['token'] ?? null;
+        if ($action === 'logout') {
+            // Logout must still work if the student record is no longer available.
+            if (!portal_session_matches($_SESSION, $submitted)) {
+                json_response(false, 'Session expirée.', [], 401);
+            }
+        } else {
+            require_portal_student($submitted);
+        }
+    }
+    $owner = [(int)$_SESSION['user_id'], $teacherPortal ? 'teacher' : $_SESSION['reader']];
     if ($teacherPortal) {
         if (!db_query("SELECT 1 FROM teachers WHERE id=? AND status='active'",[$owner[0]])->fetchColumn()) {
             json_response(false,'يرجى تسجيل الدخول مجدداً.',[],401);
@@ -27,11 +39,11 @@ try {
             }
             json_response(true,'',['token'=>$_SESSION['teacher_notice_token']]);
         }
-    }
-    $token = $_SESSION[$teacherPortal ? 'teacher_notice_token' : 'portal_token'] ?? '';
-    if (!$token || !hash_equals($token,(string)($_POST['token'] ?? ''))
-        || ($teacherPortal && ($_SESSION['notice_teacher_id'] ?? null) !== $owner[0])) {
-        json_response(false,'يرجى تسجيل الدخول مجدداً.',[],401);
+        $token = $_SESSION['teacher_notice_token'] ?? '';
+        if (!$token || !is_string($_POST['token'] ?? null) || !hash_equals($token, $_POST['token'])
+            || ($_SESSION['notice_teacher_id'] ?? null) !== $owner[0]) {
+            json_response(false,'يرجى تسجيل الدخول مجدداً.',[],401);
+        }
     }
     if ($action==='logout') {
         $device = $_SESSION['device'] ?? '';

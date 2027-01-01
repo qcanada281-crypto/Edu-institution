@@ -1,9 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("DEBUG: teacher.js loaded - DOMContentLoaded");
     
     // Utility functions
     async function postForm(url, formData) {
-        console.log("DEBUG: postForm called, URL:", url);
         const response = await fetch(url, {
             method: "POST",
             body: formData,
@@ -13,13 +11,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 Accept: "application/json",
             },
         });
-        console.log("DEBUG: fetch response status:", response.status);
 
         let payload = null;
         try {
             payload = await response.json();
         } catch (error) {
-            console.error("DEBUG: JSON parse error:", error);
             throw new Error("Invalid JSON response");
         }
 
@@ -45,7 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const loginPanel = document.getElementById("teacherLoginPanel");
     const registerPanel = document.getElementById("teacherRegisterPanel");
     const dashboardPanel = document.getElementById("teacherDashboard");
-    console.log("DEBUG: Panels found:", { loginPanel: !!loginPanel, registerPanel: !!registerPanel, dashboardPanel: !!dashboardPanel });
 
     // Toggles
     const showRegisterBtn = document.getElementById("showRegisterBtn");
@@ -94,38 +89,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 const formData = new FormData(loginForm);
-                console.log("DEBUG: Sending login request...");
                 const { payload, status } = await postForm(loginForm.action, formData);
-                console.log("DEBUG: Response status:", status);
 
                 if (!payload || !payload.success) {
-                    console.log("DEBUG: Login failed - success is false");
                     showFeedback(loginFeedback, (payload && payload.message) ? payload.message : "فشل تسجيل الدخول.", "error");
                     return;
                 }
 
                 const user = payload.data && payload.data.user ? payload.data.user : null;
                 if (!user) {
-                    console.log("DEBUG: No user data in response");
                     showFeedback(loginFeedback, "تعذر تحميل بيانات الأستاذ.", "error");
                     return;
                 }
 
-                console.log("DEBUG: Login successful, switching panels...");
-                console.log("DEBUG: loginPanel:", loginPanel);
-                console.log("DEBUG: dashboardPanel:", dashboardPanel);
                 showFeedback(loginFeedback, payload.message || "تم تسجيل الدخول بنجاح.", "success");
                 loginPanel.style.display = "none";
                 registerPanel.style.display = "none";
                 dashboardPanel.style.display = "grid";
-                console.log("DEBUG: dashboardPanel display after change:", dashboardPanel.style.display);
                 document.body.classList.add("faculty-active");
                 showTeacherIdentity(user);
                 window.scrollTo({ top: 0, behavior: "instant" });
                 void loadTeacherData();
                 if (typeof portalAlerts !== "undefined") void portalAlerts.connectTeacher(user.id);
             } catch (error) {
-                console.error("DEBUG: Error during login:", error);
                 showFeedback(loginFeedback, error.message, "error");
             } finally {
                 submitBtn.disabled = false;

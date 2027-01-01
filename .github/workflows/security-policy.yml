@@ -1,0 +1,22 @@
+name: Local policy checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        with:
+          persist-credentials: false
+      - name: Check PHP and JS
+        run: |
+          find backend -name '*.php' -print0 | xargs -0 -n1 php -l
+          for file in js/*.js sw.js tools/infinityfree.cjs; do node --check "$file"; done
+      - name: Run isolated policy tests
+        run: |
+          php tools/security-policy.test.php
+          php tools/portal-access.test.php
+          php tools/localization-php.php
+          node tools/infinityfree.cjs --verify-only

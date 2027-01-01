@@ -60,6 +60,6 @@ try {
 
     json_response(true, 'تم إرسال طلب استعادة كلمة المرور بنجاح، ووصلت لإدارة المؤسسة وسيتم التواصل معكم قريباً.');
 } catch (Throwable $e) {
-    error_log('Reset Password Endpoint Error: ' . $e->getMessage());
-    json_response(false, 'وقع خطأ أثناء إرسال الطلب، المرجو المحاولة لاحقاً.', ['debug' => $e->getMessage()], 500);
+    school_security_event('reset_error');
+    json_response(false, 'وقع خطأ أثناء إرسال الطلب، المرجو المحاولة لاحقاً.', [], 500);
 }

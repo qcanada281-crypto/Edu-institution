@@ -2,6 +2,32 @@
 declare(strict_types=1);
 require_once __DIR__ . '/i18n.php';
 
+const SCHOOL_SESSION_LIFETIME = 8 * 3600;
+
+function school_security_event(string $event): void
+{
+    if (in_array($event, ['session_expired', 'http_401', 'http_403', 'http_429', 'reset_error', 'limiter_error', 'database_error', 'gallery_error'], true)) {
+        error_log(json_encode(['source' => 'school', 'event' => $event, 'utc' => gmdate('c')]));
+    }
+}
+
+function school_session_expired(array $session, int $now): bool
+{
+    if (($session['logged_in'] ?? false) !== true) {
+        return false;
+    }
+    $issued = $session['authenticated_at'] ?? null;
+    return !is_int($issued) || $issued > $now || $now - $issued >= SCHOOL_SESSION_LIFETIME;
+}
+
+function school_begin_login(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE || !session_regenerate_id(true)) {
+        throw new RuntimeException('Session unavailable');
+    }
+    $_SESSION = ['authenticated_at' => time()];
+}
+
 // --- Data Security & Hardened Session Config ---
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
@@ -15,12 +41,29 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (school_session_expired($_SESSION ?? [], time())) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    school_security_event('session_expired');
+}
+
 // Global baseline security headers
 if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('X-XSS-Protection: 1; mode=block');
+    header('Cache-Control: private, no-store');
+    header('X-XSS-Protection: 0');
+}
+
+function school_cross_site_write(array $server): bool
+{
+    return ($server['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site'
+        && !in_array($server['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'OPTIONS'], true);
+}
+
+if (school_cross_site_write($_SERVER)) {
+    json_response(false, 'طريقة الطلب غير مسموح بها.', [], 403);
 }
 
 const DB_HOST = '127.0.0.1:3306';
@@ -87,17 +130,16 @@ function db_connection(): PDO
             return $pdo;
         } catch (PDOException $exception) {
             $lastException = $exception;
-            error_log("[DB CONNECT ATTEMPT FAILED: {$candidateHost}] " . $exception->getMessage());
         }
     }
 
-    error_log('[DB ERROR] ' . ($lastException ? $lastException->getMessage() : 'Unknown error'));
+    school_security_event('database_error');
     
     // Return JSON error for API calls, or throw exception for direct use
     if (function_exists('json_response')) {
         json_response(false, 'تعذر الاتصال بقاعدة البيانات. الرجاء التحقق من إعدادات XAMPP.', [], 500);
     }
-    throw new Exception('Database connection failed: ' . ($lastException ? $lastException->getMessage() : 'Unknown error'));
+    throw new Exception('Database connection failed');
 }
 
 /**
@@ -127,6 +169,9 @@ function json_response(bool $success, string $message, array $data = [], int $st
         ob_end_clean();
     }
     
+    if (in_array($statusCode, [401, 403, 429], true)) {
+        school_security_event('http_' . $statusCode);
+    }
     http_response_code($statusCode);
     header('Content-Type: application/json; charset=UTF-8');
     echo school_json([
@@ -149,7 +194,7 @@ function require_fields(array $source, array $required): array
     $missing = [];
 
     foreach ($required as $field) {
-        $value = trim((string) ($source[$field] ?? ''));
+        $value = is_scalar($source[$field] ?? null) ? trim((string)$source[$field]) : '';
         if ($value === '') {
             $missing[] = $field;
         }
@@ -683,6 +728,13 @@ function get_admin_login_profile(string $role): ?array
     return $profiles[$role] ?? null;
 }
 
+function school_admin_allowed(string $role, ?array $roles): bool
+{
+    $admins = ['director', 'secretary'];
+    return in_array($role, $admins, true)
+        && in_array($role, array_map('strtolower', $roles ?? $admins), true);
+}
+
 if (!function_exists('require_admin_access')) {
     function require_admin_access(array $allowedRoles = null): string
     {
@@ -695,11 +747,7 @@ if (!function_exists('require_admin_access')) {
         }
 
         $normalized = strtolower(trim((string) $role));
-        if ($allowedRoles === null) {
-            $allowedRoles = ['director', 'secretary'];
-        }
-        $allowed = array_map('strtolower', $allowedRoles);
-        if (!in_array($normalized, $allowed, true)) {
+        if (!school_admin_allowed($normalized, $allowedRoles)) {
             json_response(false, 'ليس لديك صلاحية للوصول إلى هذه المورد.', [], 403);
         }
 
@@ -1490,8 +1538,11 @@ function check_rate_limit(string $actionKey, int $maxAttempts = 10, int $windowS
     $ip = clean_input((string)($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'));
 
     try {
-        static $rateTableChecked = false;
-        if (!$rateTableChecked) {
+        try {
+            return school_take_attempt(db_connection(), $ip, $actionKey, $maxAttempts, $windowSeconds, time());
+        } catch (PDOException $missing) {
+            // Existing installations need only DML privileges on the counter table.
+            if ($missing->getCode() !== '42S02') throw $missing;
             db_query(
                 "CREATE TABLE IF NOT EXISTS rate_limits (
                     ip_address VARCHAR(45) NOT NULL,
@@ -1501,47 +1552,39 @@ function check_rate_limit(string $actionKey, int $maxAttempts = 10, int $windowS
                     PRIMARY KEY (ip_address, action_key)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
             );
-            $rateTableChecked = true;
         }
 
-        $now = time();
-        $record = db_query(
-            "SELECT attempts, window_start FROM rate_limits WHERE ip_address = :ip AND action_key = :action LIMIT 1",
-            ['ip' => $ip, 'action' => $actionKey]
-        )->fetch();
-
-        if (!$record) {
-            db_query(
-                "INSERT INTO rate_limits (ip_address, action_key, attempts, window_start) VALUES (:ip, :action, 1, :now)",
-                ['ip' => $ip, 'action' => $actionKey, 'now' => $now]
-            );
-            return true;
-        }
-
-        $windowStart = (int)$record['window_start'];
-        $attempts = (int)$record['attempts'];
-
-        if (($now - $windowStart) > $windowSeconds) {
-            // Reset window
-            db_query(
-                "UPDATE rate_limits SET attempts = 1, window_start = :now WHERE ip_address = :ip AND action_key = :action",
-                ['now' => $now, 'ip' => $ip, 'action' => $actionKey]
-            );
-            return true;
-        }
-
-        if ($attempts >= $maxAttempts) {
-            return false;
-        }
-
-        db_query(
-            "UPDATE rate_limits SET attempts = attempts + 1 WHERE ip_address = :ip AND action_key = :action",
-            ['ip' => $ip, 'action' => $actionKey]
-        );
-        return true;
+        return school_take_attempt(db_connection(), $ip, $actionKey, $maxAttempts, $windowSeconds, time());
     } catch (Throwable $e) {
-        error_log('[RATE LIMIT] ' . $e->getMessage());
-        return true; // fail open safely so application doesn't crash on rate limit DB error
+        school_security_event('limiter_error');
+        json_response(false, 'وقع خطأ أثناء إرسال الطلب، المرجو المحاولة لاحقاً.', [], 503);
+    }
+}
+
+// Check and consume the slot in one write, even for concurrent requests.
+function school_take_attempt(PDO $db, string $ip, string $action, int $limit, int $window, int $now): bool
+{
+    if ($limit < 1 || $window < 1) return false;
+    $cutoff = $now - $window;
+    $update = $db->prepare(
+        'UPDATE rate_limits
+         SET attempts = CASE WHEN window_start <= ? THEN 1 ELSE attempts + 1 END,
+             window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END
+         WHERE ip_address = ? AND action_key = ? AND (window_start <= ? OR attempts < ?)'
+    );
+    $update->execute([$cutoff, $cutoff, $now, $ip, $action, $cutoff, $limit]);
+    if ($update->rowCount() === 1) return true;
+
+    $existing = $db->prepare('SELECT 1 FROM rate_limits WHERE ip_address = ? AND action_key = ?');
+    $existing->execute([$ip, $action]);
+    if ($existing->fetchColumn()) return false;
+    try {
+        $insert = $db->prepare('INSERT INTO rate_limits (ip_address, action_key, attempts, window_start) VALUES (?, ?, 1, ?)');
+        return $insert->execute([$ip, $action, $now]);
+    } catch (PDOException $e) {
+        // A simultaneous first request may already have initialized this bucket.
+        if (($e->errorInfo[1] ?? null) === 1062) return false;
+        throw $e;
     }
 }
 
@@ -1580,7 +1623,7 @@ function verify_csrf_token(?string $token): bool
 function require_csrf_token(): void
 {
     $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (!verify_csrf_token((string)$token)) {
+    if (!is_string($token) || !verify_csrf_token($token)) {
         json_response(false, 'رمز التوثيق (CSRF Token) غير صالح أو منتهي الصلاحية. يرجى إعادة تحديث الصفحة.', [], 403);
     }
 }
@@ -1588,6 +1631,24 @@ function require_csrf_token(): void
 /**
  * Strict File Upload MIME Validation using finfo_file
  */
+function school_gallery_extension(string $path): ?string
+{
+    if ($path === '' || !is_file($path) || !is_readable($path) || !class_exists('finfo')) {
+        return null;
+    }
+    $size = filesize($path);
+    if (!$size || $size > 5 * 1024 * 1024) {
+        return null;
+    }
+    $info = @getimagesize($path);
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 25000000) {
+        return null;
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+    return $mime === ($info['mime'] ?? '') ? ($types[$mime] ?? null) : null;
+}
+
 function validate_uploaded_file_mime(string $tmpFilePath, array $allowedMimeTypes): bool
 {
     if (!file_exists($tmpFilePath) || !is_readable($tmpFilePath)) {

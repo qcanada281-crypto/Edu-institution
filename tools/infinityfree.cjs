@@ -2,19 +2,27 @@
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const {execFileSync: run} = require('node:child_process');
 const {randomBytes} = require('node:crypto');
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'Kawkab-'));
+const verifyOnly = process.argv.includes('--verify-only');
+const root = verifyOnly ? '' : fs.mkdtempSync(path.join(os.tmpdir(), 'Kawkab-'));
 const web = path.join(root, 'htdocs');
 const php = 'D:/xammpp/php/php.exe';
-const write = (file, data) => fs.writeFileSync(path.join(web, file), data);
+const write = (file, data) => {
+    if (!verifyOnly) return fs.writeFileSync(path.join(web, file), data);
+    if (file.endsWith('.php')) {
+        run(process.platform === 'win32' ? php : 'php', ['-l'], {input:data, stdio:['pipe','ignore','pipe']});
+    }
+};
 const read = file => fs.readFileSync(file, 'utf8');
-for (const dir of ['backend','js','uploads']) fs.mkdirSync(path.join(web,dir),{recursive:true});
-for (const dir of ['css','images']) fs.cpSync(dir,path.join(web,dir),{recursive:true});
-fs.copyFileSync('sw.js',path.join(web,'sw.js'));
-fs.copyFileSync('uploads/.htaccess',path.join(web,'uploads/.htaccess'));
-write('.htaccess', 'RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://kawkab-alouloum.site.je%{REQUEST_URI} [R=302,L]\n');
+if (!verifyOnly) {
+    for (const dir of ['backend','js','uploads']) fs.mkdirSync(path.join(web,dir),{recursive:true});
+    for (const dir of ['css','images']) fs.cpSync(dir,path.join(web,dir),{recursive:true});
+    fs.copyFileSync('sw.js',path.join(web,'sw.js'));
+    fs.copyFileSync('uploads/.htaccess',path.join(web,'uploads/.htaccess'));
+}
+write('.htaccess', '<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "strict-origin-when-cross-origin"\nHeader always set Content-Security-Policy "frame-ancestors \'self\'; base-uri \'self\'"\n</IfModule>\nRewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://kawkab-alouloum.site.je%{REQUEST_URI} [R=302,L]\n');
 write('backend/.htaccess','<FilesMatch "^(config|database)\\.php$">\nOrder allow,deny\nDeny from all\n</FilesMatch>\n');
 write('backend/database.php', "<?php\n// Replace only the placeholder inside the quotes on the hosting account.\nreturn 'MYSQL_PASSWORD_HERE';\n");
-const endpoints = new Set(['config','i18n','notice_store','notice_push']);
+const endpoints = new Set(['config','i18n','portal_access','notice_store','notice_push']);
 for (const file of [...fs.readdirSync('.').filter(f=>f.endsWith('.html')),
     ...fs.readdirSync('js').filter(f=>f.endsWith('.js')&&!f.endsWith('-demo.js')).map(f=>'js/'+f)]) {
     const s = require('./production-client.cjs')(file, read(file));
@@ -41,6 +49,10 @@ for(const name of endpoints){
         "$databaseName = DB_NAME;\n$requiredTables = ['admins','students','registration_requests','grades','attendance','teachers','messages'];");
     if(/defaultRoleHash|(?:Admin|Secretary)@2026|127\.0\.0\.1:3306/.test(s)) throw Error(file);
     write(file,s);
+}
+if (verifyOnly) {
+    console.log('Transformed PHP modules checked:', endpoints.size);
+    process.exit(0);
 }
 const tables='admins announcements attendance grades lessons messages registration_requests school_courses students teachers teacher_absences teacher_homework teacher_requests teacher_timetable'.split(' ');
 let sql=run('D:/xammpp/mysql/bin/mysqldump.exe',['-h','127.0.0.1','-u','root','--no-data','--skip-triggers','--skip-add-drop-table','--skip-lock-tables','--skip-comments','portfolio_db',...tables],{encoding:'utf8'})

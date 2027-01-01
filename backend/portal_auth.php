@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 session_name('SchoolPortal');
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/portal_access.php';
 header('Cache-Control: no-store');
 
 ensure_students_table();
@@ -51,10 +52,10 @@ function login_portal_student(): array
         ]
     )->fetch();
 
-    $phone = static fn($value) => preg_replace('/[^0-9]/', '', (string)$value);
-    $registered = $phone($student['guardian_phone'] ?? '');
+    $registered = portal_phone((string)($student['guardian_phone'] ?? ''));
+    $submitted = $_POST['guardian_phone'] ?? '';
     if (!$student || ($reader === 'parent' && (strlen($registered)<8
-        || !hash_equals($registered, $phone($_POST['guardian_phone'] ?? ''))))) {
+        || !is_string($submitted) || !hash_equals($registered, portal_phone($submitted))))) {
         json_response(false, 'المعطيات غير صحيحة. تأكد من كود الطالب وتاريخ الازدياد.', [], 401);
     }
     return [$student, $reader];
@@ -63,16 +64,7 @@ function login_portal_student(): array
 try {
     $refresh = ($_POST['action'] ?? '') === 'records';
     if ($refresh) {
-        $token = $_SERVER['HTTP_X_PORTAL_TOKEN'] ?? '';
-        if (empty($_SESSION['portal_token']) || !hash_equals($_SESSION['portal_token'], $token)
-            || ($_SESSION['user_role'] ?? '') !== 'student' || empty($_SESSION['logged_in'])) {
-            json_response(false, 'Session expirée.', [], 401);
-        }
-        $student = db_query(
-            'SELECT id, student_code, first_name, last_name, class_name, level FROM students WHERE id=?',
-            [(int)$_SESSION['user_id']]
-        )->fetch();
-        if (!$student) json_response(false, 'Session expirée.', [], 401);
+        $student = require_portal_student($_SERVER['HTTP_X_PORTAL_TOKEN'] ?? null);
         $reader = $_SESSION['reader'];
         session_write_close();
     } else {
@@ -170,10 +162,11 @@ try {
     sort($semesters);
 
     if (!$refresh) {
-        secure_session_regenerate();
-        $_SESSION = [
+        school_begin_login();
+        $_SESSION += [
             'user_id'=>(int)$student['id'], 'user_role'=>'student', 'logged_in'=>true,
-            'reader'=>$reader, 'portal_token'=>bin2hex(random_bytes(24))
+            'reader'=>$reader, 'portal_token'=>bin2hex(random_bytes(24)),
+            'portal_identity'=>portal_identity_stamp($student, $reader)
         ];
     }
     json_response(true, $refresh ? '' : 'تم تسجيل الدخول بنجاح.', [

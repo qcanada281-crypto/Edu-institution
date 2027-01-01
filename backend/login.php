@@ -44,7 +44,7 @@ try {
         ['id' => (int) $user['id']]
     );
 
-    secure_session_regenerate();
+    school_begin_login();
 
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_name'] = $user['full_name'];

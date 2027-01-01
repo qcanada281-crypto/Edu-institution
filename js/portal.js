@@ -431,6 +431,15 @@ function logout() {
     }
     if (dashboardSection) {
         dashboardSection.style.display = "none";
+        for (const id of [
+            "displayStudentName", "displayStudentClass", "portalRole", "greeting",
+            "journalClass", "journalDate", "averageGrade", "attendanceRate", "totalAbsences",
+            "studentLevel", "recordStatus", "semesterSelect", "gradesBody", "attendanceBody",
+            "announcementsList", "noticeStrip", "noticeStatus", "noticeFeed"
+        ]) {
+            document.getElementById(id)?.replaceChildren();
+        }
+        document.getElementById("presenceRing")?.style.removeProperty("--presence");
     }
     if (form) {
         form.reset();
@@ -495,6 +504,12 @@ async function loadAnnouncements() {
         const response = await fetch("backend/portal_announcements.php", {
             headers: { "X-Portal-Token": session.token }
         });
+        if (session !== currentSession) return;
+        if (response.status === 401) {
+            logout();
+            setLoginFeedback("Session expirée. Veuillez vous reconnecter.", "error");
+            return;
+        }
         const result = await response.json();
         if (session !== currentSession) return;
         if (!result.success) throw new Error("Announcements unavailable");

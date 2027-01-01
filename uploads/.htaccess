@@ -1,10 +1,13 @@
 # Security Hardening for Uploads Directory
 # Disallow execution of scripts (PHP, CGI, Perl, Python, Shell, Executables)
 
-<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phps|cgi|pl|exe|asp|aspx|jsp|sh|py)$">
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar|phps|cgi|pl|exe|asp|aspx|jsp|sh|py|html?|shtml|js)(\.|$)">
     Order allow,deny
     Deny from all
 </FilesMatch>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
 
 <IfModule mod_php.c>
     php_flag engine off

@@ -8,6 +8,8 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/config.php';
 
+final class GalleryInputError extends RuntimeException {}
+
 ensure_gallery_photos_table();
 
 // Get PDO connection
@@ -53,13 +55,13 @@ try {
         case 'get':
             $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
             if ($id <= 0) {
-                throw new Exception('معرف الصورة غير صحيح');
+                throw new GalleryInputError('معرف الصورة غير صحيح');
             }
             $stmt = $pdo->prepare("SELECT * FROM `gallery_photos` WHERE id = ?");
             $stmt->execute([$id]);
             $photo = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$photo) {
-                throw new Exception('الصورة غير موجودة');
+                throw new GalleryInputError('الصورة غير موجودة');
             }
             echo school_json([
                 'success' => true,
@@ -114,8 +116,9 @@ try {
         case 'upload':
             // Handle file upload
             $uploadedFile = $_FILES['photo_file'] ?? $_FILES['image'] ?? null;
-            if (!$uploadedFile || !is_array($uploadedFile)) {
-                throw new Exception('لم يتم اختيار صورة');
+            if (!is_array($uploadedFile) || ($uploadedFile['error'] ?? null) !== UPLOAD_ERR_OK
+                || !is_string($uploadedFile['tmp_name'] ?? null) || !is_uploaded_file($uploadedFile['tmp_name'])) {
+                throw new GalleryInputError('لم يتم اختيار صورة');
             }
             
             $title = trim($_POST['title'] ?? '');
@@ -126,23 +129,21 @@ try {
             $location_label = trim($_POST['location'] ?? $_POST['location_label'] ?? '');
             
             if (empty($title)) {
-                throw new Exception('اسم الصورة مطلوب');
+                throw new GalleryInputError('اسم الصورة مطلوب');
             }
             
             if (!in_array($category, ['trips', 'events', 'ceremonies', 'activities', 'other'])) {
-                throw new Exception('فئة الصورة غير صحيحة');
+                throw new GalleryInputError('فئة الصورة غير صحيحة');
             }
             
             // Validate file
             $file = $uploadedFile;
-            $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
-            
-            if (!in_array($file['type'], $allowed_types)) {
-                throw new Exception('صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP');
-            }
-            
             if ($file['size'] > 5 * 1024 * 1024) { // 5MB max
-                throw new Exception('حجم الصورة أكبر من 5MB');
+                throw new GalleryInputError('حجم الصورة أكبر من 5MB');
+            }
+            $ext = school_gallery_extension($file['tmp_name']);
+            if ($ext === null) {
+                throw new GalleryInputError('صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP');
             }
             
             // Create unique filename
@@ -151,12 +152,11 @@ try {
                 mkdir($upload_dir, 0755, true);
             }
             
-            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $filename = 'photo_' . time() . '_' . uniqid() . '.' . $ext;
+            $filename = 'photo_' . bin2hex(random_bytes(16)) . '.' . $ext;
             $filepath = $upload_dir . $filename;
             
             if (!move_uploaded_file($file['tmp_name'], $filepath)) {
-                throw new Exception('فشل تحميل الصورة');
+                throw new GalleryInputError('فشل تحميل الصورة');
             }
             
             // Save to database
@@ -195,15 +195,15 @@ try {
             $is_published = isset($_POST['is_published']) ? (int)$_POST['is_published'] : 1;
             
             if ($id === 0) {
-                throw new Exception('معرف الصورة غير صحيح');
+                throw new GalleryInputError('معرف الصورة غير صحيح');
             }
             
             if (empty($title)) {
-                throw new Exception('اسم الصورة مطلوب');
+                throw new GalleryInputError('اسم الصورة مطلوب');
             }
             
             if (!in_array($category, ['trips', 'events', 'ceremonies', 'activities', 'other'])) {
-                throw new Exception('فئة الصورة غير صحيحة');
+                throw new GalleryInputError('فئة الصورة غير صحيحة');
             }
             
             // Verify photo exists
@@ -212,7 +212,7 @@ try {
             $photo = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if (!$photo) {
-                throw new Exception('الصورة غير موجودة');
+                throw new GalleryInputError('الصورة غير موجودة');
             }
 
             $image_path = $photo['image_path'];
@@ -220,20 +220,23 @@ try {
 
             // Check if new image file was uploaded
             $uploadedFile = $_FILES['photo_file'] ?? $_FILES['image'] ?? null;
-            if ($uploadedFile && is_array($uploadedFile) && isset($uploadedFile['error']) && $uploadedFile['error'] === UPLOAD_ERR_OK && $uploadedFile['size'] > 0) {
-                $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
-                if (!in_array($uploadedFile['type'], $allowed_types)) {
-                    throw new Exception('صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP');
+            if ($uploadedFile !== null && ($uploadedFile['error'] ?? null) !== UPLOAD_ERR_NO_FILE) {
+                if (($uploadedFile['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($uploadedFile['tmp_name'] ?? null)
+                    || !is_uploaded_file($uploadedFile['tmp_name'])) {
+                    throw new GalleryInputError('لم يتم اختيار صورة');
+                }
+                $ext = school_gallery_extension($uploadedFile['tmp_name']);
+                if ($ext === null) {
+                    throw new GalleryInputError('صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP');
                 }
                 if ($uploadedFile['size'] > 5 * 1024 * 1024) {
-                    throw new Exception('حجم الصورة أكبر من 5MB');
+                    throw new GalleryInputError('حجم الصورة أكبر من 5MB');
                 }
                 $upload_dir = __DIR__ . '/../images/gallery/';
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
-                $ext = pathinfo($uploadedFile['name'], PATHINFO_EXTENSION);
-                $new_filename = 'photo_' . time() . '_' . uniqid() . '.' . $ext;
+                $new_filename = 'photo_' . bin2hex(random_bytes(16)) . '.' . $ext;
                 $new_filepath = $upload_dir . $new_filename;
 
                 if (move_uploaded_file($uploadedFile['tmp_name'], $new_filepath)) {
@@ -275,7 +278,7 @@ try {
             $id = (int)($_POST['id'] ?? 0);
             
             if ($id === 0) {
-                throw new Exception('معرف الصورة غير صحيح');
+                throw new GalleryInputError('معرف الصورة غير صحيح');
             }
             
             // Get photo to delete file
@@ -284,7 +287,7 @@ try {
             $photo = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if (!$photo) {
-                throw new Exception('الصورة غير موجودة');
+                throw new GalleryInputError('الصورة غير موجودة');
             }
             
             // Delete file
@@ -304,18 +307,18 @@ try {
             break;
             
         default:
-            throw new Exception('إجراء غير معروف');
+            throw new GalleryInputError('إجراء غير معروف');
     }
     
 } catch (Throwable $e) {
-    $status = 400;
-    if ($e instanceof PDOException) {
-        error_log('Gallery API DB error: ' . $e->getMessage());
+    $expected = $e instanceof GalleryInputError;
+    if (!$expected) {
+        school_security_event('gallery_error');
     }
-    http_response_code($status);
+    http_response_code($expected ? 400 : 500);
     echo school_json([
         'success' => false,
-        'error' => $e->getMessage()
+        'error' => $expected ? $e->getMessage() : 'وقع خطأ أثناء إرسال الطلب، المرجو المحاولة لاحقاً.'
     ]);
     exit;
 }
